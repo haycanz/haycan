@@ -1,0 +1,48 @@
+{
+  "Registro": {
+    "Language": "brazilian",
+    "SmoothScrollWebViews": 0,
+    "GPUAccelWebViewsV3": 0,
+    "EnableGameOverlay": 1
+  },
+  "IniciarComWindows": false,
+  "ConfigVdf": {
+    "InstallConfigStore/Software/Valve/Steam/AutoUpdateWindowEnabled": "0",
+    "InstallConfigStore/Software/Valve/Steam/CellIDServerOverride": "25"
+  },
+  "LocalConfig": {
+    "UserLocalConfigStore/system/PushToTalkKey": "0",
+    "UserLocalConfigStore/system/InGameOverlayShowFPSCorner": "1",
+    "UserLocalConfigStore/system/InGameOverlayShowFPSScaling": "1.200000",
+    "UserLocalConfigStore/system/AchievementNotificationSound": "1",
+    "UserLocalConfigStore/LibraryLowBandwidthMode": "1",
+    "UserLocalConfigStore/LibraryLowPerfMode": "1",
+    "UserLocalConfigStore/LibraryDisableCommunityContent": "0",
+    "UserLocalConfigStore/CSettingsPanelGameController.Timeout": "9999",
+    "UserLocalConfigStore/Controller_CheckGuideButton": "0",
+    "UserLocalConfigStore/SteamController_Enable_Chord": "0",
+    "UserLocalConfigStore/news/NotifyAvailableGames": "1",
+    "UserLocalConfigStore/streaming_v2/EnableStreaming": "0",
+    "UserLocalConfigStore/friends/Notifications_ShowIngame": "0",
+    "UserLocalConfigStore/friends/Notifications_ShowOnline": "0",
+    "UserLocalConfigStore/friends/Notifications_ShowMessage": "0",
+    "UserLocalConfigStore/friends/Notifications_EventsAndAnnouncements": "1",
+    "UserLocalConfigStore/friends/Sounds_PlayIngame": "0",
+    "UserLocalConfigStore/friends/Sounds_PlayOnline": "0",
+    "UserLocalConfigStore/friends/Sounds_PlayMessage": "1",
+    "UserLocalConfigStore/friends/Sounds_EventsAndAnnouncements": "0",
+    "UserLocalConfigStore/friends/ChatFlashMode": "0",
+    "UserLocalConfigStore/friends/DoNotDisturb": "0",
+    "UserLocalConfigStore/friends/SignIntoFriends": "0",
+    "UserLocalConfigStore/WebStorage/keyboard_haptic_preset": "2",
+    "UserLocalConfigStore/WebStorage/keyboard_haptic_custom": "{\\\"eHapticType\\\":2,\\\"unIntensity\\\":4,\\\"ndBGain\\\":-5}",
+    "UserLocalConfigStore/WebStorage/keyboard_trackpad_typing_scale": "1",
+    "UserLocalConfigStore/WebStorage/keyboard_trackpding_typing_trigger_as_click": "true",
+    "UserLocalConfigStore/WebStorage/keyboard_layout": "{\\\"currentLayout\\\":0,\\\"selectedLayouts\\\":[16]}",
+    "UserLocalConfigStore/WebStorage/keyboard_initial_location_desktop": "\\\"center-bottom\\\"",
+    "UserLocalConfigStore/WebStorage/keyboard_initial_location_overlay": "\\\"center-bottom\\\""
+  },
+  "LocalConfigConta": {
+    "UserLocalConfigStore/WebStorage/SteamVoiceSettings_{conta}": "{\\\"inputGain\\\":1,\\\"outputGain\\\":1,\\\"noiseGateLevel\\\":2,\\\"noiseCancellation\\\":true,\\\"echoCancellation\\\":true,\\\"autoGainControl\\\":true,\\\"selectedMic\\\":\\\"default\\\",\\\"selectedOutput\\\":\\\"default\\\",\\\"pttSoundsEnabled\\\":true,\\\"hasResetOpenMicHotKey\\\":true,\\\"useSteamAudioSpatialization\\\":false,\\\"perUserGain\\\":{}}"
+  }
+}

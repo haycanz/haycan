@@ -1,0 +1,130 @@
+[
+    {
+        "Nome":  "Configuração interna (0x0005F543)",
+        "Valor":  "0"
+    },
+    {
+        "Nome":  "Texture filtering - Negative LOD bias",
+        "Valor":  "0"
+    },
+    {
+        "Nome":  "Texture filtering - Trilinear optimization",
+        "Valor":  "0"
+    },
+    {
+        "Nome":  "Vertical Sync Tear Control",
+        "Valor":  "Standard"
+    },
+    {
+        "Nome":  "Texture filtering - Driver Controlled LOD Bias",
+        "Valor":  "1"
+    },
+    {
+        "Nome":  "Preferred refresh rate",
+        "Valor":  "Highest available"
+    },
+    {
+        "Nome":  "Maximum pre-rendered frames",
+        "Valor":  "0"
+    },
+    {
+        "Nome":  "Texture filtering - Anisotropic filter optimization",
+        "Valor":  "0"
+    },
+    {
+        "Nome":  "Vertical Sync",
+        "Valor":  "Force off"
+    },
+    {
+        "Nome":  "Shader disk cache maximum size",
+        "Valor":  "Unlimited"
+    },
+    {
+        "Nome":  "Texture filtering - Quality",
+        "Valor":  "High performance"
+    },
+    {
+        "Nome":  "Texture filtering - Anisotropic sample optimization",
+        "Valor":  "0"
+    },
+    {
+        "Nome":  "Flag to control smooth AFR behavior",
+        "Valor":  "0"
+    },
+    {
+        "Nome":  "Anisotropic filtering setting",
+        "Valor":  "1"
+    },
+    {
+        "Nome":  "NVIDIA Predefined Ansel Usage",
+        "Valor":  "Disallow"
+    },
+    {
+        "Nome":  "Power management mode",
+        "Valor":  "Prefer maximum performance"
+    },
+    {
+        "Nome":  "Enable Ansel",
+        "Valor":  "Off"
+    },
+    {
+        "Nome":  "Antialiasing - Gamma correction",
+        "Valor":  "Off"
+    },
+    {
+        "Nome":  "Antialiasing - Mode",
+        "Valor":  "Application-controlled"
+    },
+    {
+        "Nome":  "FRL Low Latency",
+        "Valor":  "0"
+    },
+    {
+        "Nome":  "Frame Rate Limiter",
+        "Valor":  "Off"
+    },
+    {
+        "Nome":  "Toggle the VRR global feature",
+        "Valor":  "0"
+    },
+    {
+        "Nome":  "VRR requested state",
+        "Valor":  "0"
+    },
+    {
+        "Nome":  "G-SYNC",
+        "Valor":  "1"
+    },
+    {
+        "Nome":  "Variable refresh Rate",
+        "Valor":  "Enabled"
+    },
+    {
+        "Nome":  "G-SYNC",
+        "Valor":  "1"
+    },
+    {
+        "Nome":  "Anisotropic filtering mode",
+        "Valor":  "Application-controlled"
+    },
+    {
+        "Nome":  "Enable Streamline override",
+        "Valor":  "0"
+    },
+    {
+        "Nome":  "Enable G-SYNC globally",
+        "Valor":  "Off"
+    },
+    {
+        "Nome":  "Antialiasing - Line gamma",
+        "Valor":  "16"
+    },
+    {
+        "Nome":  "Threaded optimization",
+        "Valor":  "Auto"
+    },
+    {
+        "Nome":  "Triple buffering",
+        "Valor":  "Off"
+    }
+]
