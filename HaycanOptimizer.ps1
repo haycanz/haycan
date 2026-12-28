@@ -8,7 +8,7 @@ param([int]$TesteFecharEm = 0, [string]$TestePagina = '', [string]$TesteCaptura 
 
 $ErrorActionPreference = 'Stop'
 # Versão do programa: o build.ps1 usa este número no Haycan.exe e a release do GitHub deve ter a mesma tag (ex.: v1.1.0)
-$AppVersion = '1.1.0'
+$AppVersion = '1.1.1'
 $AppRepo    = 'haycanz/haycan'
 
 # ---------------------------------------------------------------- administrador
@@ -2694,7 +2694,7 @@ $Apps = @(
               <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                 <Button x:Name="DbNoneBtn" Style="{StaticResource Btn}" Content="Limpar" Margin="0,0,8,0"/>
                 <Button x:Name="DbApplyBtn" Style="{StaticResource Btn}" Content="Aplicar selecionados" Margin="0,0,8,0"/>
-                <Button x:Name="DbRecBtn" Style="{StaticResource Primary}" ToolTip="Liga todas as opções do meu preset e aplica">
+                <Button x:Name="DbRecBtn" Style="{StaticResource Primary}" ToolTip="Aplica as opções do meu preset, menos desligar o VBS">
                   <StackPanel Orientation="Horizontal">
                     <TextBlock Text="&#xE735;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" VerticalAlignment="Center" Margin="0,0,8,0"/>
                     <TextBlock Text="Recomendado"/>
@@ -4554,7 +4554,7 @@ function Update-DebloatTotal {
     $sel = @($script:DbChecks | Where-Object { $_.IsChecked })
     $n = 0; foreach ($c in $sel) { $n += $c.Tag.Ajustes }
     $DbTotal.Text = if ($sel.Count -eq 1) { '1 opção selecionada' } else { "$($sel.Count) opções selecionadas" }
-    $DbSub.Text = if ($sel.Count) { "$n ajustes do Windows · de $($script:DbChecks.Count) opções" } else { "Escolha abaixo ou use o Recomendado, que aplica as $($script:DbChecks.Count) opções do meu preset." }
+    $DbSub.Text = if ($sel.Count) { "$n ajustes do Windows · de $($script:DbChecks.Count) opções" } else { "Escolha abaixo ou use o Recomendado, que aplica o meu preset, menos desligar o VBS." }
 }
 try {
     $dbItems = @((Get-Content -LiteralPath $DebloatFile -Raw -Encoding UTF8 | ConvertFrom-Json).Itens)
@@ -4601,7 +4601,8 @@ function Complete-Debloat {
 }
 $DbRecBtn.Add_Click({
     if ($script:Job) { return }
-    foreach ($c in $script:DbChecks) { $c.IsChecked = $true }
+    # Desligar o VBS reduz a segurança e pode barrar anticheats: só entra se a pessoa marcar e usar o Aplicar
+    foreach ($c in $script:DbChecks) { $c.IsChecked = ($c.Tag.Id -ne 'vbs') }
     Start-Debloat 'Debloat recomendado'
 })
 $DbApplyBtn.Add_Click({ Start-Debloat 'Debloat' })

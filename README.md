@@ -5,7 +5,7 @@ Programa para Windows que instala drivers e programas e aplica presets, tudo em 
 - **Drivers:** detecta processador, placa-mãe e placa de vídeo e instala os drivers oficiais (NVIDIA, AMD, Intel e Windows Update).
 - **Programas:** instala os programas escolhidos, a maioria pelo winget.
 - **Presets:** perfil NVIDIA do Counter-Strike 2, OBS, Discord, Steam, Process Lasso, Winhance e plano de energia.
-- **Debloat:** escolhe o que desligar ou ajustar no Windows (privacidade, IA, jogos, serviços, aparência). O botão Recomendado aplica o meu preset, sem precisar do Winhance.
+- **Debloat:** escolhe o que desligar ou ajustar no Windows (privacidade, IA, jogos, serviços, aparência). O botão Recomendado aplica o meu preset, menos desligar o VBS, sem precisar do Winhance.
 - **Backup:** Premiere Pro, After Effects e autoexec do CS2.
 
 ## Como usar
