@@ -1,12 +1,15 @@
 ﻿<#
     Haycan - detecta processador, placa-mãe e placa de vídeo, baixa e instala
     os drivers oficiais (NVIDIA / AMD / Intel / Windows Update), os programas escolhidos (via winget)
-    e aplica presets (Winhance e perfil NVIDIA do Counter-Strike 2).
+    e aplica presets (Winhance e perfil NVIDIA do Counter-Strike 2) e o debloat do Windows.
     Abra pelo "Haycan.exe" (ou "Iniciar.bat") (pede permissão de administrador).
 #>
-param([int]$TesteFecharEm = 0, [string]$TestePagina = '', [string]$TesteCaptura = '')
+param([int]$TesteFecharEm = 0, [string]$TestePagina = '', [string]$TesteCaptura = '', [string]$HaycanExe = '')
 
 $ErrorActionPreference = 'Stop'
+# Versão do programa: o build.ps1 usa este número no Haycan.exe e a release do GitHub deve ter a mesma tag (ex.: v1.1.0)
+$AppVersion = '1.1.0'
+$AppRepo    = 'haycanz/haycan'
 
 # ---------------------------------------------------------------- administrador
 $principal = [Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()
@@ -23,11 +26,11 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Width="460" SizeToContent="Height" WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         ResizeMode="NoResize" WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
-        FontFamily="Segoe UI Variable Text, Segoe UI" Foreground="#ECEEF4" UseLayoutRounding="True">
+        FontFamily="Segoe UI Variable Text, Segoe UI" Foreground="#F5F5F5" UseLayoutRounding="True">
   <Window.Resources>
     <Style x:Key="MBtn" TargetType="Button">
-      <Setter Property="Foreground" Value="#ECEEF4"/>
-      <Setter Property="Background" Value="#22252F"/>
+      <Setter Property="Foreground" Value="#F5F5F5"/>
+      <Setter Property="Background" Value="#262626"/>
       <Setter Property="Padding" Value="18,8"/>
       <Setter Property="MinWidth" Value="88"/>
       <Setter Property="Cursor" Value="Hand"/>
@@ -51,7 +54,7 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
       <Setter Property="FontWeight" Value="SemiBold"/>
     </Style>
   </Window.Resources>
-  <Border Background="#121318" CornerRadius="14" BorderBrush="#2A2E3A" BorderThickness="1" Margin="14" Padding="22,20">
+  <Border Background="#111111" CornerRadius="14" BorderBrush="#2E2E2E" BorderThickness="1" Margin="14" Padding="22,20">
     <Border.Effect><DropShadowEffect BlurRadius="24" ShadowDepth="0" Opacity="0.6" Color="Black"/></Border.Effect>
     <Grid>
       <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
@@ -60,7 +63,7 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
       </Border>
       <StackPanel Grid.Column="1">
         <TextBlock x:Name="MTitle" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,8,0,0"/>
-        <TextBlock x:Name="MText" Foreground="#A3A9B6" FontSize="13" TextWrapping="Wrap" Margin="0,8,0,0" LineHeight="19"/>
+        <TextBlock x:Name="MText" Foreground="#A9A9A9" FontSize="13" TextWrapping="Wrap" Margin="0,8,0,0" LineHeight="19"/>
         <StackPanel x:Name="MButtons" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,22,0,0"/>
       </StackPanel>
     </Grid>
@@ -70,16 +73,17 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase
 # Mesmo uso do MessageBox do Windows: devolve 'OK', 'Cancel', 'Yes' ou 'No'
 function Show-Message($Text, $Title = 'Haycan', $Buttons = 'OK', $Icon = 'Information') {
     $w = [Windows.Markup.XamlReader]::Load((New-Object System.Xml.XmlNodeReader $MsgXaml))
+    $w.FontFamily = $UiFont
     $owner = Get-Variable -Name win -Scope Script -ValueOnly -ErrorAction SilentlyContinue
     if ($owner -and $owner.IsVisible) { $w.Owner = $owner } else { $w.WindowStartupLocation = 'CenterScreen'; $w.Topmost = $true }
     $w.Title = [string]$Title
     $w.FindName('MTitle').Text = [string]$Title
     $w.FindName('MText').Text = [string]$Text
     $ic = switch ([string]$Icon) {
-        'Question' { @([char]0xE9CE, '#7AB0FF', '#1B2333') }
+        'Question' { @([char]0xE9CE, '#4F8CFF', '#262626') }
         'Warning'  { @([char]0xE7BA, '#F5B451', '#3A2A10') }
         'Error'    { @([char]0xEA39, '#F87171', '#3A1618') }
-        default    { @([char]0xE946, '#7AB0FF', '#1B2333') }
+        default    { @([char]0xE946, '#4F8CFF', '#262626') }
     }
     $w.FindName('MIcon').Text = [string]$ic[0]; $w.FindName('MIcon').Foreground = $ic[1]; $w.FindName('MIconBg').Background = $ic[2]
     $all = @{
@@ -112,6 +116,9 @@ function Show-Message($Text, $Title = 'Haycan', $Buttons = 'OK', $Icon = 'Inform
 $Root      = $PSScriptRoot
 $IconDir   = Join-Path $Root 'icons'
 $PresetDir = Join-Path $Root 'presets'
+# Plus Jakarta Sans (licença OFL) vem na pasta fonts; sem ela, usa a fonte do Windows
+$FontDir   = Join-Path $Root 'fonts'
+$UiFont    = New-Object Windows.Media.FontFamily($(if (Test-Path -LiteralPath $FontDir) { "$((New-Object Uri("$FontDir\")).AbsoluteUri)#Plus Jakarta Sans, Segoe UI" } else { 'Segoe UI Variable Text, Segoe UI' }))
 $PluginRoot  = Join-Path $Root 'plugins'
 $PluginDir   = Join-Path $PluginRoot 'premiere'
 $AePluginDir = Join-Path $PluginRoot 'aftereffects'
@@ -700,8 +707,8 @@ function Set-WindowIcon($w) {
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Haycan" Width="500" Height="340" WindowStyle="None" AllowsTransparency="True"
         Background="Transparent" ResizeMode="NoResize" WindowStartupLocation="CenterScreen" Topmost="False"
-        FontFamily="Segoe UI Variable Text, Segoe UI" Foreground="#ECEEF4" UseLayoutRounding="True">
-  <Border Background="#121318" CornerRadius="16" BorderBrush="#262935" BorderThickness="1" Margin="16">
+        FontFamily="Segoe UI Variable Text, Segoe UI" Foreground="#F5F5F5" UseLayoutRounding="True">
+  <Border Background="#111111" CornerRadius="16" BorderBrush="#292929" BorderThickness="1" Margin="16">
     <Border.Effect>
       <DropShadowEffect BlurRadius="26" ShadowDepth="0" Opacity="0.6" Color="Black"/>
     </Border.Effect>
@@ -716,7 +723,7 @@ function Set-WindowIcon($w) {
       <Grid x:Name="Logo" Grid.Row="0" Grid.RowSpan="2" Width="104" Height="99" HorizontalAlignment="Center" VerticalAlignment="Center"
             Margin="0,4,0,18" RenderTransformOrigin="0.5,0.5">
         <Grid.RenderTransform><ScaleTransform ScaleX="1" ScaleY="1"/></Grid.RenderTransform>
-        <Grid.Effect><DropShadowEffect Color="#6D7CFF" BlurRadius="28" ShadowDepth="0" Opacity="0.3"/></Grid.Effect>
+        <Grid.Effect><DropShadowEffect Color="#4F8CFF" BlurRadius="28" ShadowDepth="0" Opacity="0.3"/></Grid.Effect>
         <Viewbox>
           <Canvas Width="82" Height="78">
             <Canvas Canvas.Left="-10" Canvas.Top="-13" Width="100" Height="100">
@@ -771,11 +778,11 @@ function Set-WindowIcon($w) {
         </Grid.Triggers>
       </Grid>
       <DockPanel Grid.Row="2" Margin="0,0,0,12">
-        <TextBlock x:Name="Pct" DockPanel.Dock="Right" Text="0%" Foreground="#8A90A0" FontSize="13" VerticalAlignment="Bottom"/>
+        <TextBlock x:Name="Pct" DockPanel.Dock="Right" Text="0%" Foreground="#929292" FontSize="13" VerticalAlignment="Bottom"/>
         <TextBlock x:Name="StepText" Text="Iniciando..." FontSize="15" FontWeight="SemiBold"/>
       </DockPanel>
       <Grid x:Name="Track" Grid.Row="3" Height="8">
-        <Border CornerRadius="4" Background="#22252F"/>
+        <Border CornerRadius="4" Background="#262626"/>
         <Border x:Name="Fill" CornerRadius="4" HorizontalAlignment="Left" Width="0">
           <Border.Background>
             <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
@@ -785,13 +792,14 @@ function Set-WindowIcon($w) {
           </Border.Background>
         </Border>
       </Grid>
-      <TextBlock x:Name="Detail" Grid.Row="4" Margin="0,10,0,0" Foreground="#6B7180" FontSize="11" Text=" "/>
+      <TextBlock x:Name="Detail" Grid.Row="4" Margin="0,10,0,0" Foreground="#717171" FontSize="11" Text=" "/>
     </Grid>
   </Border>
 </Window>
 '@
 
 $splash  = [Windows.Markup.XamlReader]::Load((New-Object System.Xml.XmlNodeReader $splashXaml))
+$splash.FontFamily = $UiFont
 Set-WindowIcon $splash
 $sStep   = $splash.FindName('StepText')
 $sPct    = $splash.FindName('Pct')
@@ -1018,22 +1026,159 @@ $Worker = {
                     if (-not (Get-ThumbFiles).Count) { break }
                     Start-Sleep -Milliseconds 300
                 }
-                Start-Sleep -Seconds 4
-                if (-not (Get-Process explorer -ErrorAction SilentlyContinue)) {
-                    # Reabre a área de trabalho como o usuário (sem administrador)
-                    $u = (Get-CimInstance Win32_ComputerSystem).UserName
-                    $tn = 'Haycan - reabrir Explorer'
-                    Register-ScheduledTask -TaskName $tn -Action (New-ScheduledTaskAction -Execute (Join-Path $env:WINDIR 'explorer.exe')) `
-                        -Principal (New-ScheduledTaskPrincipal -UserId $u -LogonType Interactive -RunLevel Limited) -Force | Out-Null
-                    Start-ScheduledTask -TaskName $tn; Start-Sleep -Seconds 2
-                    Unregister-ScheduledTask -TaskName $tn -Confirm:$false -ErrorAction SilentlyContinue
-                }
+                Open-Shell
             }
             default { foreach ($d in $sp.Dirs) { Clear-Folder $d $sp.Before } }
         }
         $freed = [math]::Max(0L, $before - (Get-CleanBytes $t.Kind))
         $sync.Freed = [long]$sync.Freed + $freed
         Log "$($t.Name): $(Format-Bytes $freed) liberados."
+    }
+
+    # Depois de fechar o Explorer: o Windows costuma reabrir sozinho; se não, reabre aqui
+    function Open-Shell {
+        Start-Sleep -Seconds 4
+        if (-not (Get-Process explorer -ErrorAction SilentlyContinue)) {
+            # Reabre a área de trabalho como o usuário (sem administrador)
+            $u = (Get-CimInstance Win32_ComputerSystem).UserName
+            $tn = 'Haycan - reabrir Explorer'
+            Register-ScheduledTask -TaskName $tn -Action (New-ScheduledTaskAction -Execute (Join-Path $env:WINDIR 'explorer.exe')) `
+                -Principal (New-ScheduledTaskPrincipal -UserId $u -LogonType Interactive -RunLevel Limited) -Force | Out-Null
+            Start-ScheduledTask -TaskName $tn; Start-Sleep -Seconds 2
+            Unregister-ScheduledTask -TaskName $tn -Confirm:$false -ErrorAction SilentlyContinue
+        }
+    }
+
+    # ---- Debloat: aplica as operações de presets\debloat.json direto no Windows, sem outro programa
+    function Open-DbKey([string]$Path, [bool]$Create) {
+        $hive, $sub = $Path -split '\\', 2
+        $h = switch ($hive) { 'HKLM' { 'LocalMachine' } 'HKCU' { 'CurrentUser' } default { 'ClassesRoot' } }
+        $base = [Microsoft.Win32.RegistryKey]::OpenBaseKey([Microsoft.Win32.RegistryHive]$h, [Microsoft.Win32.RegistryView]::Registry64)
+        try { if ($Create) { $base.CreateSubKey($sub, $true) } else { $base.OpenSubKey($sub, $true) } } finally { $base.Dispose() }
+    }
+    function Set-DbValue([string]$Path, $Op) {
+        # Apagar um valor ou mexer num serviço só faz sentido se a chave já existir
+        $key = Open-DbKey $Path ($null -ne $Op.v -and -not $Op.x)
+        if (-not $key) { return $(if ($Op.x) { 'nd' } else { 'ok' }) }
+        try {
+            if ($null -eq $Op.v) { $key.DeleteValue($Op.n, $false) }
+            elseif ($Op.t -eq 'S') { $key.SetValue($Op.n, [string]$Op.v, [Microsoft.Win32.RegistryValueKind]::String) }
+            else { $key.SetValue($Op.n, [int]$Op.v, [Microsoft.Win32.RegistryValueKind]::DWord) }
+        } finally { $key.Dispose() }
+        'ok'
+    }
+    # Devolve 'ok' ou 'nd' (não existe neste PC); qualquer recusa do Windows vira exceção
+    function Invoke-DbOp($Op) {
+        if ($Op.b -and [Environment]::OSVersion.Version.Build -lt $Op.b) { return 'nd' }
+        switch ($Op.op) {
+            'reg'   { return Set-DbValue $Op.k $Op }
+            'chave' { (Open-DbKey $Op.k $true).Dispose(); return 'ok' }
+            'sub' {
+                # Mesmo valor em cada subchave (placas de rede, monitores)
+                $key = Open-DbKey $Op.k $false
+                if (-not $key) { return 'nd' }
+                $names = $key.GetSubKeyNames(); $key.Dispose()
+                foreach ($n in $names) { [void](Set-DbValue "$($Op.k)\$n" $Op) }
+                return 'ok'
+            }
+            { $_ -in 'bit', 'byte' } {
+                $key = Open-DbKey $Op.k $false
+                if (-not $key) { return 'nd' }
+                try {
+                    $b = [byte[]]$key.GetValue($Op.n)
+                    if (-not $b -or $b.Length -le $Op.i) { return 'nd' }
+                    $b[$Op.i] = if ($Op.op -eq 'byte') { [byte]$Op.v } elseif ($Op.v) { [byte]($b[$Op.i] -bor $Op.m) } else { [byte]($b[$Op.i] -band (255 - $Op.m)) }
+                    $key.SetValue($Op.n, $b, [Microsoft.Win32.RegistryValueKind]::Binary)
+                } finally { $key.Dispose() }
+                return 'ok'
+            }
+            'lista' {
+                # Texto no formato "Nome=1;Outro=0;": troca só o item pedido
+                $key = Open-DbKey $Op.k $true
+                try {
+                    $parts = @("$($key.GetValue($Op.n))" -split ';' | Where-Object { $_ -and $_ -notlike "$($Op.c)=*" }) + "$($Op.c)=$($Op.v)"
+                    $key.SetValue($Op.n, (($parts -join ';') + ';'), [Microsoft.Win32.RegistryValueKind]::String)
+                } finally { $key.Dispose() }
+                return 'ok'
+            }
+            'tarefa' {
+                $svc = New-Object -ComObject Schedule.Service; $svc.Connect()
+                try { $task = $svc.GetFolder('\').GetTask($Op.k.TrimStart('\')) } catch { return 'nd' }
+                $task.Enabled = $false
+                return 'ok'
+            }
+            'servico' {
+                foreach ($s in @(Get-Service -Name $Op.k -ErrorAction SilentlyContinue | Where-Object Status -eq 'Running')) { Restart-Service -InputObject $s -Force -WarningAction SilentlyContinue }
+                return 'ok'
+            }
+            'plano' {
+                $ErrorActionPreference = 'Continue'
+                if ((powercfg /list | Out-String) -notmatch $Op.g) { powercfg /duplicatescheme e9a42b02-d5df-448d-aa00-03f14749eb61 $Op.g 2>&1 | Out-Null }
+                powercfg /setactive $Op.g 2>&1 | Out-Null
+                # Alguns notebooks não têm esse plano: os ajustes vão para o plano que já está ativo
+                if ($LASTEXITCODE -ne 0) { Log '   O Windows não oferece o plano Desempenho Máximo neste PC; ajustando o plano atual.'; return 'nd' }
+                return 'ok'
+            }
+            'energia' {
+                $ErrorActionPreference = 'Continue'
+                powercfg /setacvalueindex SCHEME_CURRENT $Op.s $Op.k $Op.ac 2>&1 | Out-Null
+                if ($LASTEXITCODE -ne 0) { return 'nd' }
+                powercfg /setdcvalueindex SCHEME_CURRENT $Op.s $Op.k $Op.dc 2>&1 | Out-Null
+                return 'ok'
+            }
+            'hibernate-off' {
+                $ErrorActionPreference = 'Continue'
+                powercfg /hibernate off 2>&1 | Out-Null
+                return $(if ($LASTEXITCODE -eq 0) { 'ok' } else { 'nd' })
+            }
+            'dns-auto'   { Get-NetAdapter -Physical | Set-DnsClientServerAddress -ResetServerAddresses; return 'ok' }
+            'restore-on' { Enable-ComputerRestore -Drive "$env:SystemDrive\"; return 'ok' }
+        }
+        throw "operação desconhecida: $($Op.op)"
+    }
+    # O Windows ignora, sem dar erro, um segundo ponto em menos de 24 horas: tira esse limite só durante a criação e confere se o ponto surgiu
+    function New-RestorePoint([string]$Name) {
+        $k = 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore'; $v = 'SystemRestorePointCreationFrequency'
+        $last = { [int](Get-ComputerRestorePoint -ErrorAction SilentlyContinue | Measure-Object SequenceNumber -Maximum).Maximum }
+        $before = & $last
+        $old = (Get-ItemProperty -LiteralPath $k -ErrorAction SilentlyContinue).$v
+        try {
+            Set-ItemProperty -LiteralPath $k -Name $v -Value 0 -Type DWord
+            Checkpoint-Computer -Description $Name -RestorePointType MODIFY_SETTINGS
+        } finally {
+            if ($null -eq $old) { Remove-ItemProperty -LiteralPath $k -Name $v -ErrorAction SilentlyContinue } else { Set-ItemProperty -LiteralPath $k -Name $v -Value $old -Type DWord }
+        }
+        if ((& $last) -le $before) { throw 'o Windows não registrou o ponto novo' }
+    }
+    function Invoke-Debloat($t) {
+        Status "Aplicando: $($t.Name)..." -1
+        $ok = 0; $nd = 0; $bad = @()
+        foreach ($op in $t.Ops) {
+            try { if ((Invoke-DbOp $op) -eq 'ok') { $ok++ } else { $nd++ } }
+            catch {
+                $e = $_.Exception; while ($e.InnerException) { $e = $e.InnerException }
+                $bad += "$(if ($op.n) { "$($op.k)\$($op.n)" } elseif ($op.k) { $op.k } else { $op.op }): $($e.Message)"
+            }
+        }
+        if (@($t.Ops | Where-Object op -eq 'energia').Count) { powercfg /setactive SCHEME_CURRENT | Out-Null }
+        Log "   $ok ajuste(s) aplicado(s)$(if ($nd) { "; $nd não existe(m) neste PC" })$(if ($bad.Count) { "; $($bad.Count) recusado(s) pelo Windows" })."
+        foreach ($b in $bad) { Log "   Recusado: $b" }
+        $sync.DbRefused = [int]$sync.DbRefused + $bad.Count
+        if ($bad.Count -and -not $ok) { throw 'o Windows recusou todos os ajustes' }
+        if ($t.Reinicia) { $sync.NeedReboot = $true }
+    }
+    # Avisa os programas abertos que as configurações mudaram e recarrega a área de trabalho
+    function Update-Desktop {
+        Status 'Atualizando a área de trabalho...' -1
+        if (-not ('HaycanOptimizer.Broadcast' -as [type])) {
+            Add-Type -Name Broadcast -Namespace HaycanOptimizer -MemberDefinition @'
+[DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr SendMessageTimeout(IntPtr hWnd, uint msg, IntPtr wParam, string lParam, uint flags, uint timeout, out IntPtr result);
+'@
+        }
+        $r = [IntPtr]::Zero
+        foreach ($area in 'ImmersiveColorSet', 'intl', 'Policy') { [void][HaycanOptimizer.Broadcast]::SendMessageTimeout([IntPtr]0xFFFF, 0x1A, [IntPtr]::Zero, $area, 2, 1000, [ref]$r) }
+        Get-Process explorer, StartMenuExperienceHost -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+        Open-Shell
     }
 
     # Backup e restauração do Premiere Pro / After Effects (mesma estrutura dos .bat: PR_Backup e AE_Backup)
@@ -1562,6 +1707,8 @@ $Worker = {
                 [void]$sync.Notices.Add("Winhance: abra a opção de importar configuração e escolha `"$dest`".")
             }
             { $_ -like 'clean-*' } { Invoke-Clean $t }
+            'debloat' { Invoke-Debloat $t }
+            'debloat-fim' { Update-Desktop }
             'preset-steam' {
                 $p = Get-Content -LiteralPath $t.File -Raw -Encoding UTF8 | ConvertFrom-Json
                 $exe = Find-SteamExe
@@ -1823,14 +1970,55 @@ $Worker = {
             return
         }
 
+        if ($Mode -eq 'update') {
+            $u = $Tasks[0]
+            $novo = "$($u.Dest).novo"
+            try {
+                Log "Atualizando o Haycan para a versão $($u.Version)"
+                $baixado = Save-File $u.Url 'Haycan-atualizacao.exe'
+                Status 'Conferindo o arquivo...' -1
+                # Confere a cópia que já está na pasta protegida, que é a que vai ser aberta
+                Copy-Item -LiteralPath $baixado -Destination $novo -Force
+                Remove-Item -LiteralPath $baixado -Force -ErrorAction SilentlyContinue
+                if ((Get-FileHash -LiteralPath $novo -Algorithm SHA256).Hash -ne $u.Sha256) { throw 'o arquivo baixado não confere com o do GitHub' }
+                $fv = [Diagnostics.FileVersionInfo]::GetVersionInfo($novo)
+                if ("$($fv.FileMajorPart).$($fv.FileMinorPart).$($fv.FileBuildPart)" -ne $u.Version) { throw "o arquivo da release é da versão $($fv.FileVersion), não da $($u.Version)" }
+                Move-Item -LiteralPath $novo -Destination $u.Dest -Force
+                $sync.UpdateError = $null
+                Log 'Atualização baixada e conferida.'
+                Status 'Pronto.' 0; Detail ''
+            } catch {
+                $sync.UpdateError = $_.Exception.Message
+                Remove-Item -LiteralPath $novo -Force -ErrorAction SilentlyContinue
+                Log "ERRO ao atualizar: $($_.Exception.Message)"
+                Status 'Não foi possível atualizar.' 0; Detail $_.Exception.Message
+            }
+            return
+        }
+
         $sync.NeedReboot = $false
         $sync.Notices.Clear()
         $sync.Fails = 0
         $sync.Done.Clear()   # tarefas que terminaram sem erro (a janela desmarca e mostra "Instalado")
-        if ($Opts.RestorePoint) {
+        if ($Mode -eq 'debloat') {
+            # Debloat: sempre com ponto de restauração; sem ele, nada é alterado
             try {
                 Status 'Criando ponto de restauração...' -1
-                Checkpoint-Computer -Description 'Haycan' -RestorePointType MODIFY_SETTINGS
+                Enable-ComputerRestore -Drive "$env:SystemDrive\"
+                New-RestorePoint 'Haycan - antes do debloat'
+                Log 'Ponto de restauração criado: Haycan - antes do debloat.'
+            } catch {
+                Log "ERRO: não foi possível criar o ponto de restauração ($($_.Exception.Message)). O debloat foi cancelado e nada foi alterado."
+                $sync.Fails = 1
+                [void]$sync.Notices.Add('O debloat foi cancelado porque o Windows não criou o ponto de restauração. Nenhum ajuste foi aplicado.')
+                Status 'Debloat cancelado.' 0
+                Detail 'Não foi possível criar o ponto de restauração'
+                return
+            }
+        } elseif ($Opts.RestorePoint) {
+            try {
+                Status 'Criando ponto de restauração...' -1
+                New-RestorePoint 'Haycan'
                 Log 'Ponto de restauração criado.'
             } catch {
                 Log "Aviso: não foi possível criar o ponto de restauração ($($_.Exception.Message)). A Proteção do Sistema pode estar desligada."
@@ -1861,7 +2049,7 @@ $Worker = {
 
         $sync.Fails = $fails
         if ($fails) { Log "Concluído com $fails erro(s). Veja as mensagens acima." } else { Log 'Tudo concluído!' }
-        if ($sync.NeedReboot) { Log 'Reinicie o computador para terminar a instalação dos drivers.' }
+        if ($sync.NeedReboot) { Log 'Reinicie o computador para concluir as mudanças.' }
         $sync.Item = ''
         Status $(if ($fails) { "Concluído com $fails erro(s)." } else { 'Tudo concluído!' }) 100
         Detail $(if ($fails) { "Último erro: $erro" } else { "$n de $total item(ns) sem erro" })
@@ -1943,8 +2131,8 @@ $Apps = @(
 [xml]$xaml = @'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Haycan" Height="820" Width="1180" MinHeight="620" MinWidth="960"
-        WindowStartupLocation="CenterScreen" Background="#0E0F13" Foreground="#ECEEF4"
+        Title="Haycan" Height="860" Width="1180" MinHeight="620" MinWidth="960"
+        WindowStartupLocation="CenterScreen" Background="#000000" Foreground="#F5F5F5"
         FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13" UseLayoutRounding="True">
   <WindowChrome.WindowChrome>
     <WindowChrome CaptionHeight="44" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/>
@@ -1964,7 +2152,7 @@ $Apps = @(
               <Track.Thumb>
                 <Thumb>
                   <Thumb.Template>
-                    <ControlTemplate TargetType="Thumb"><Border CornerRadius="4" Background="#2E323D"/></ControlTemplate>
+                    <ControlTemplate TargetType="Thumb"><Border CornerRadius="4" Background="#323232"/></ControlTemplate>
                   </Thumb.Template>
                 </Thumb>
               </Track.Thumb>
@@ -1975,14 +2163,14 @@ $Apps = @(
     </Style>
 
     <Style x:Key="Btn" TargetType="Button">
-      <Setter Property="Foreground" Value="#ECEEF4"/>
-      <Setter Property="Background" Value="#22252F"/>
-      <Setter Property="Padding" Value="14,8"/>
+      <Setter Property="Foreground" Value="#F5F5F5"/>
+      <Setter Property="Background" Value="#262626"/>
+      <Setter Property="Padding" Value="16,9"/>
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="Button">
-            <Border x:Name="b" Background="{TemplateBinding Background}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+            <Border x:Name="b" Background="{TemplateBinding Background}" CornerRadius="10" Padding="{TemplateBinding Padding}">
               <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
             </Border>
             <ControlTemplate.Triggers>
@@ -2001,14 +2189,14 @@ $Apps = @(
     </Style>
     <Style x:Key="Link" TargetType="Button" BasedOn="{StaticResource Btn}">
       <Setter Property="Background" Value="Transparent"/>
-      <Setter Property="Foreground" Value="#7AB0FF"/>
+      <Setter Property="Foreground" Value="#4F8CFF"/>
       <Setter Property="Padding" Value="0,4"/>
       <Setter Property="HorizontalAlignment" Value="Left"/>
     </Style>
     <Style x:Key="Caption" TargetType="Button">
       <Setter Property="Width" Value="46"/>
       <Setter Property="Height" Value="44"/>
-      <Setter Property="Foreground" Value="#B8BDC9"/>
+      <Setter Property="Foreground" Value="#BDBDBD"/>
       <Setter Property="FontFamily" Value="{StaticResource Icons}"/>
       <Setter Property="FontSize" Value="10"/>
       <Setter Property="WindowChrome.IsHitTestVisibleInChrome" Value="True"/>
@@ -2017,7 +2205,7 @@ $Apps = @(
           <ControlTemplate TargetType="Button">
             <Border x:Name="b" Background="Transparent"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
             <ControlTemplate.Triggers>
-              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="#22252F"/></Trigger>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="#262626"/></Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
         </Setter.Value>
@@ -2037,16 +2225,17 @@ $Apps = @(
     </Style>
 
     <Style x:Key="Nav" TargetType="RadioButton">
-      <Setter Property="Foreground" Value="#9AA0AE"/>
+      <Setter Property="Foreground" Value="#A0A0A0"/>
+      <Setter Property="FontSize" Value="14"/>
+      <Setter Property="FontWeight" Value="Medium"/>
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="Margin" Value="0,0,0,4"/>
       <Setter Property="GroupName" Value="nav"/>
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="RadioButton">
-            <Border x:Name="b" CornerRadius="8" Background="Transparent" Padding="12,10">
+            <Border x:Name="b" CornerRadius="10" Background="Transparent" Padding="14,11">
               <Grid>
-                <Border x:Name="bar" Width="3" Height="16" CornerRadius="2" Background="#4F8CFF" HorizontalAlignment="Left" Margin="-12,0,0,0" Visibility="Collapsed"/>
                 <StackPanel Orientation="Horizontal">
                   <TextBlock Text="{TemplateBinding Tag}" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" VerticalAlignment="Center" Width="22"/>
                   <ContentPresenter Margin="12,0,0,0" VerticalAlignment="Center"/>
@@ -2054,10 +2243,9 @@ $Apps = @(
               </Grid>
             </Border>
             <ControlTemplate.Triggers>
-              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="#1A1C23"/></Trigger>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="#1C1C1C"/></Trigger>
               <Trigger Property="IsChecked" Value="True">
-                <Setter TargetName="b" Property="Background" Value="#1D2130"/>
-                <Setter TargetName="bar" Property="Visibility" Value="Visible"/>
+                <Setter TargetName="b" Property="Background" Value="#262626"/>
                 <Setter Property="Foreground" Value="#FFFFFF"/>
               </Trigger>
             </ControlTemplate.Triggers>
@@ -2067,7 +2255,7 @@ $Apps = @(
     </Style>
 
     <Style x:Key="Seg" TargetType="RadioButton">
-      <Setter Property="Foreground" Value="#9AA0AE"/>
+      <Setter Property="Foreground" Value="#A0A0A0"/>
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="FontSize" Value="12"/>
       <Setter Property="Template">
@@ -2077,9 +2265,9 @@ $Apps = @(
               <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
             </Border>
             <ControlTemplate.Triggers>
-              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="#1D2029"/></Trigger>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="#202020"/></Trigger>
               <Trigger Property="IsChecked" Value="True">
-                <Setter TargetName="b" Property="Background" Value="#262A36"/>
+                <Setter TargetName="b" Property="Background" Value="#2A2A2A"/>
                 <Setter Property="Foreground" Value="#FFFFFF"/>
               </Trigger>
             </ControlTemplate.Triggers>
@@ -2088,7 +2276,7 @@ $Apps = @(
       </Setter>
     </Style>
     <Style x:Key="Chip" TargetType="CheckBox">
-      <Setter Property="Foreground" Value="#9AA0AE"/>
+      <Setter Property="Foreground" Value="#A0A0A0"/>
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="FontSize" Value="12"/>
       <Setter Property="Template">
@@ -2102,9 +2290,9 @@ $Apps = @(
               </StackPanel>
             </Border>
             <ControlTemplate.Triggers>
-              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="#1D2029"/></Trigger>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="#202020"/></Trigger>
               <Trigger Property="IsChecked" Value="True">
-                <Setter TargetName="b" Property="Background" Value="#262A36"/>
+                <Setter TargetName="b" Property="Background" Value="#2A2A2A"/>
                 <Setter TargetName="d" Property="Opacity" Value="1"/>
                 <Setter Property="Foreground" Value="#FFFFFF"/>
               </Trigger>
@@ -2114,8 +2302,8 @@ $Apps = @(
       </Setter>
     </Style>
     <Style x:Key="SegBox" TargetType="Border">
-      <Setter Property="Background" Value="#16181E"/>
-      <Setter Property="BorderBrush" Value="#23262F"/>
+      <Setter Property="Background" Value="#131313"/>
+      <Setter Property="BorderBrush" Value="#222222"/>
       <Setter Property="BorderThickness" Value="1"/>
       <Setter Property="CornerRadius" Value="9"/>
       <Setter Property="Padding" Value="3"/>
@@ -2124,18 +2312,18 @@ $Apps = @(
     <Style x:Key="EvItem" TargetType="ListBoxItem">
       <Setter Property="Margin" Value="0,0,8,6"/>
       <Setter Property="Cursor" Value="Hand"/>
-      <Setter Property="Foreground" Value="#ECEEF4"/>
+      <Setter Property="Foreground" Value="#F5F5F5"/>
       <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="ListBoxItem">
-            <Border x:Name="b" Background="#16181E" BorderBrush="#23262F" BorderThickness="1" CornerRadius="10" Padding="14,10">
+            <Border x:Name="b" Background="#131313" BorderBrush="#222222" BorderThickness="1" CornerRadius="10" Padding="14,10">
               <ContentPresenter/>
             </Border>
             <ControlTemplate.Triggers>
-              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="#1A1D25"/></Trigger>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="#1D1D1D"/></Trigger>
               <Trigger Property="IsSelected" Value="True">
-                <Setter TargetName="b" Property="Background" Value="#172036"/>
+                <Setter TargetName="b" Property="Background" Value="#121C33"/>
                 <Setter TargetName="b" Property="BorderBrush" Value="#4F8CFF"/>
               </Trigger>
             </ControlTemplate.Triggers>
@@ -2145,10 +2333,10 @@ $Apps = @(
     </Style>
 
     <Style x:Key="Card" TargetType="Border">
-      <Setter Property="Background" Value="#16181E"/>
-      <Setter Property="BorderBrush" Value="#23262F"/>
+      <Setter Property="Background" Value="#131313"/>
+      <Setter Property="BorderBrush" Value="#222222"/>
       <Setter Property="BorderThickness" Value="1"/>
-      <Setter Property="CornerRadius" Value="12"/>
+      <Setter Property="CornerRadius" Value="14"/>
       <Setter Property="Padding" Value="18,14"/>
     </Style>
 
@@ -2158,8 +2346,8 @@ $Apps = @(
         <Setter.Value>
           <ControlTemplate TargetType="CheckBox">
             <Grid Width="44" Height="24" Background="Transparent">
-              <Border x:Name="track" CornerRadius="12" Background="#2C303B"/>
-              <Ellipse x:Name="thumb" Width="16" Height="16" Fill="#C9CED9" HorizontalAlignment="Left" Margin="4,0,0,0"/>
+              <Border x:Name="track" CornerRadius="12" Background="#303030"/>
+              <Ellipse x:Name="thumb" Width="16" Height="16" Fill="#CECECE" HorizontalAlignment="Left" Margin="4,0,0,0"/>
             </Grid>
             <ControlTemplate.Triggers>
               <Trigger Property="IsChecked" Value="True">
@@ -2177,27 +2365,27 @@ $Apps = @(
 
     <Style x:Key="Tile" TargetType="CheckBox">
       <Setter Property="Cursor" Value="Hand"/>
-      <Setter Property="Foreground" Value="#ECEEF4"/>
+      <Setter Property="Foreground" Value="#F5F5F5"/>
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="CheckBox">
-            <Border x:Name="b" Height="68" Margin="0,0,12,12" CornerRadius="12" Background="#16181E"
-                    BorderBrush="#23262F" BorderThickness="1.5" Padding="14,0,12,0">
+            <Border x:Name="b" Height="68" Margin="0,0,12,12" CornerRadius="12" Background="#131313"
+                    BorderBrush="#222222" BorderThickness="1.5" Padding="14,0,12,0">
               <Grid>
                 <ContentPresenter VerticalAlignment="Center"/>
                 <Border x:Name="tick" Width="20" Height="20" CornerRadius="10" Background="#4F8CFF"
                         HorizontalAlignment="Right" VerticalAlignment="Center" Visibility="Collapsed">
                   <Path Data="M5,10 L8.5,13.5 L15,6.5" Stroke="White" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
                 </Border>
-                <Border x:Name="ring" Width="20" Height="20" CornerRadius="10" BorderBrush="#3A3E4A" BorderThickness="1.5"
+                <Border x:Name="ring" Width="20" Height="20" CornerRadius="10" BorderBrush="#3E3E3E" BorderThickness="1.5"
                         HorizontalAlignment="Right" VerticalAlignment="Center"/>
               </Grid>
             </Border>
             <ControlTemplate.Triggers>
-              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="#1B1E26"/></Trigger>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="#1E1E1E"/></Trigger>
               <Trigger Property="IsChecked" Value="True">
                 <Setter TargetName="b" Property="BorderBrush" Value="#4F8CFF"/>
-                <Setter TargetName="b" Property="Background" Value="#172036"/>
+                <Setter TargetName="b" Property="Background" Value="#121C33"/>
                 <Setter TargetName="tick" Property="Visibility" Value="Visible"/>
                 <Setter TargetName="ring" Property="Visibility" Value="Collapsed"/>
               </Trigger>
@@ -2213,7 +2401,7 @@ $Apps = @(
         <Setter.Value>
           <ControlTemplate TargetType="ProgressBar">
             <Grid>
-              <Border x:Name="PART_Track" CornerRadius="3" Background="#22252F"/>
+              <Border x:Name="PART_Track" CornerRadius="3" Background="#262626"/>
               <Border x:Name="PART_Indicator" CornerRadius="3" Background="#4F8CFF" HorizontalAlignment="Left"/>
             </Grid>
           </ControlTemplate>
@@ -2222,17 +2410,16 @@ $Apps = @(
     </Style>
 
     <Style x:Key="H1" TargetType="TextBlock">
-      <Setter Property="FontSize" Value="26"/>
-      <Setter Property="FontWeight" Value="SemiBold"/>
-      <Setter Property="FontFamily" Value="Segoe UI Variable Display, Segoe UI"/>
+      <Setter Property="FontSize" Value="32"/>
+      <Setter Property="FontWeight" Value="ExtraBold"/>
     </Style>
     <Style x:Key="Sub" TargetType="TextBlock">
-      <Setter Property="Foreground" Value="#8A90A0"/>
+      <Setter Property="Foreground" Value="#929292"/>
       <Setter Property="Margin" Value="0,4,0,20"/>
       <Setter Property="TextWrapping" Value="Wrap"/>
     </Style>
     <Style x:Key="Small" TargetType="TextBlock">
-      <Setter Property="Foreground" Value="#7D8494"/>
+      <Setter Property="Foreground" Value="#858585"/>
       <Setter Property="FontSize" Value="11"/>
       <Setter Property="FontWeight" Value="SemiBold"/>
     </Style>
@@ -2241,24 +2428,29 @@ $Apps = @(
   <Border x:Name="RootBorder">
   <Grid>
     <Grid.ColumnDefinitions>
-      <ColumnDefinition Width="236"/>
+      <ColumnDefinition Width="228"/>
       <ColumnDefinition Width="*"/>
     </Grid.ColumnDefinitions>
 
     <!-- Barra lateral -->
-    <Border Grid.Column="0" Background="#121318" BorderBrush="#1E2028" BorderThickness="0,0,1,0">
+    <Border Grid.Column="0" Background="#111111" BorderBrush="#1C1C1C" BorderThickness="0,0,1,0">
       <DockPanel Margin="14,0,14,16">
         <!-- espaço da barra de título -->
-        <Border DockPanel.Dock="Top" Height="56"/>
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="12,24,0,26" IsHitTestVisible="False">
+          <Path Data="M26,16 L42,16 42,42 58,42 58,16 82,16 82,74 72,84 58,84 58,58 42,58 42,84 18,84 18,26 Z" Stretch="Uniform" Height="22" VerticalAlignment="Center">
+            <Path.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#4F8CFF" Offset="0"/><GradientStop Color="#8B5CF6" Offset="1"/></LinearGradientBrush></Path.Fill>
+            <Path.LayoutTransform><SkewTransform AngleX="-12"/></Path.LayoutTransform>
+          </Path>
+        </StackPanel>
 
         <StackPanel DockPanel.Dock="Bottom" Margin="12,0,8,2">
           <StackPanel Orientation="Horizontal">
-            <Border x:Name="SidePill" CornerRadius="9" Background="#1D2130" Padding="7,1" MinWidth="20" VerticalAlignment="Center">
-              <TextBlock x:Name="SideCount" Text="0" FontSize="11" FontWeight="SemiBold" Foreground="#7AB0FF" HorizontalAlignment="Center"/>
+            <Border x:Name="SidePill" CornerRadius="9" Background="#262626" Padding="7,1" MinWidth="20" VerticalAlignment="Center">
+              <TextBlock x:Name="SideCount" Text="0" FontSize="11" FontWeight="SemiBold" Foreground="#4F8CFF" HorizontalAlignment="Center"/>
             </Border>
-            <TextBlock x:Name="SideLabel" Text="selecionados" FontSize="12" Foreground="#9AA0AE" Margin="8,0,0,0" VerticalAlignment="Center"/>
+            <TextBlock x:Name="SideLabel" Text="selecionados" FontSize="12" Foreground="#A0A0A0" Margin="8,0,0,0" VerticalAlignment="Center"/>
           </StackPanel>
-          <TextBlock x:Name="SideDetail" Text="" Foreground="#5F6573" FontSize="11" Margin="0,6,0,0" TextWrapping="Wrap"/>
+          <TextBlock x:Name="SideDetail" Text="" Foreground="#656565" FontSize="11" Margin="0,6,0,0" TextWrapping="Wrap"/>
         </StackPanel>
 
         <StackPanel>
@@ -2266,6 +2458,7 @@ $Apps = @(
           <RadioButton x:Name="NavDrivers" Style="{StaticResource Nav}" Tag="&#xE950;" Content="Drivers"/>
           <RadioButton x:Name="NavApps"    Style="{StaticResource Nav}" Tag="&#xE71D;" Content="Programas"/>
           <RadioButton x:Name="NavPresets" Style="{StaticResource Nav}" Tag="&#xE7FC;" Content="Presets"/>
+          <RadioButton x:Name="NavDebloat" Style="{StaticResource Nav}" Tag="&#xE74D;" Content="Debloat"/>
           <RadioButton x:Name="NavPlugins" Style="{StaticResource Nav}" Tag="&#xEA86;" Content="Plugins"/>
           <RadioButton x:Name="NavBackup"  Style="{StaticResource Nav}" Tag="&#xE777;" Content="Backup"/>
           <RadioButton x:Name="NavClean"   Style="{StaticResource Nav}" Tag="&#xEA99;" Content="Limpeza"/>
@@ -2278,12 +2471,19 @@ $Apps = @(
     <!-- Conteúdo -->
     <Grid Grid.Column="1">
       <Grid.RowDefinitions>
-        <RowDefinition Height="44"/>
+        <RowDefinition Height="60"/>
         <RowDefinition Height="*"/>
         <RowDefinition Height="Auto"/>
       </Grid.RowDefinitions>
 
+      <Border Grid.Row="0" Background="#0A0A0A" Height="44" VerticalAlignment="Top"/>
       <StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+        <Border Background="#161616" CornerRadius="13" Padding="11,5" Margin="0,0,10,0" VerticalAlignment="Center" ToolTip="O programa está rodando com permissão de administrador">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Text="&#xEA18;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="12" Foreground="#4F8CFF" VerticalAlignment="Center" Margin="0,0,7,0"/>
+            <TextBlock Text="Administrador" FontSize="11.5" FontWeight="SemiBold" Foreground="#C4C4C4" VerticalAlignment="Center"/>
+          </StackPanel>
+        </Border>
         <Button x:Name="MinBtn"   Style="{StaticResource Caption}" Content="&#xE921;"/>
         <Button x:Name="MaxBtn"   Style="{StaticResource Caption}" Content="&#xE922;"/>
         <Button x:Name="CloseBtn" Style="{StaticResource CaptionClose}" Content="&#xE8BB;"/>
@@ -2292,8 +2492,78 @@ $Apps = @(
       <!-- Visão geral -->
       <ScrollViewer x:Name="PageHome" Grid.Row="1" VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="36,0,36,24">
-          <TextBlock Text="Seu PC" Style="{StaticResource H1}"/>
-          <TextBlock Text="Hardware detectado automaticamente. Escolha os drivers, programas e presets nas abas ao lado." Style="{StaticResource Sub}"/>
+          <Border x:Name="UpdBar" Style="{StaticResource Card}" BorderBrush="#4F8CFF" Margin="0,4,0,12" Visibility="Collapsed">
+            <DockPanel>
+              <Button x:Name="UpdBtn" DockPanel.Dock="Right" Style="{StaticResource Primary}" Content="Atualizar agora" VerticalAlignment="Center" Margin="16,0,0,0"/>
+              <TextBlock Text="&#xE896;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="20" Foreground="#4F8CFF" VerticalAlignment="Center" Margin="0,0,14,0"/>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock x:Name="UpdTitle" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                <TextBlock x:Name="UpdSub" FontSize="12" Foreground="#A3A3A3" TextWrapping="Wrap" Margin="0,2,0,0"/>
+              </StackPanel>
+            </DockPanel>
+          </Border>
+          <TextBlock Text="Bom te ver de volta." FontSize="15" FontWeight="Medium" Margin="0,8,0,0"/>
+          <TextBlock x:Name="HeroTitle" FontSize="44" FontWeight="ExtraBold" Foreground="#FFFFFF" TextWrapping="Wrap" Margin="-2,0,0,0"/>
+          <StackPanel Orientation="Horizontal" Margin="0,4,0,24">
+            <TextBlock x:Name="HeroIcon" Text="&#xE930;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="17" Foreground="#4F8CFF" VerticalAlignment="Center" Margin="0,0,10,0"/>
+            <TextBlock x:Name="HeroSub" FontSize="14" Foreground="#A3A3A3" VerticalAlignment="Center"/>
+          </StackPanel>
+          <UniformGrid Columns="4" Margin="-6,0,-6,0">
+            <Border Style="{StaticResource Card}" Margin="6">
+              <Grid>
+                <StackPanel>
+                  <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE950;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="15" Foreground="#A3A3A3" VerticalAlignment="Center" Margin="0,0,9,0"/>
+                    <TextBlock Text="CPU" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                  </StackPanel>
+                  <TextBlock x:Name="CpuUse" Text="–" FontSize="24" FontWeight="Bold" Margin="0,7,0,0"/>
+                  <TextBlock x:Name="CpuUseSub" Text="Em uso" FontSize="12" Foreground="#929292" Margin="0,1,0,0"/>
+                </StackPanel>
+                <Polyline x:Name="CpuLine" Stroke="#4F8CFF" StrokeThickness="1.8" StrokeLineJoin="Round" Width="48" Height="24" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,0,20"/>
+              </Grid>
+            </Border>
+            <Border Style="{StaticResource Card}" Margin="6">
+              <Grid>
+                <StackPanel>
+                  <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE964;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="15" Foreground="#A3A3A3" VerticalAlignment="Center" Margin="0,0,9,0"/>
+                    <TextBlock Text="RAM" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                  </StackPanel>
+                  <TextBlock x:Name="RamUse" Text="–" FontSize="24" FontWeight="Bold" Margin="0,7,0,0"/>
+                  <TextBlock x:Name="RamSub" Text="" FontSize="12" Foreground="#929292" Margin="0,1,0,0"/>
+                </StackPanel>
+                <Polyline x:Name="RamLine" Stroke="#4F8CFF" StrokeThickness="1.8" StrokeLineJoin="Round" Width="48" Height="24" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,0,20"/>
+              </Grid>
+            </Border>
+            <Border Style="{StaticResource Card}" Margin="6">
+              <Grid>
+                <StackPanel>
+                  <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE701;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="15" Foreground="#A3A3A3" VerticalAlignment="Center" Margin="0,0,9,0"/>
+                    <TextBlock Text="Rede" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" Margin="0,7,0,0">
+                    <Ellipse x:Name="NetDot" Width="8" Height="8" Fill="#555555" VerticalAlignment="Center" Margin="0,3,9,0"/>
+                    <TextBlock x:Name="NetUse" Text="–" FontSize="24" FontWeight="Bold"/>
+                  </StackPanel>
+                  <TextBlock x:Name="NetSub" Text="" FontSize="12" Foreground="#929292" Margin="0,1,0,0"/>
+                </StackPanel>
+              </Grid>
+            </Border>
+            <Border Style="{StaticResource Card}" Margin="6">
+              <Grid>
+                <StackPanel>
+                  <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xEDA2;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="15" Foreground="#A3A3A3" VerticalAlignment="Center" Margin="0,0,9,0"/>
+                    <TextBlock Text="Disco" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                  </StackPanel>
+                  <TextBlock x:Name="DiskUse" Text="–" FontSize="24" FontWeight="Bold" Margin="0,7,0,0"/>
+                  <TextBlock x:Name="DiskSub" Text="" FontSize="12" Foreground="#929292" Margin="0,1,0,0"/>
+                </StackPanel>
+                <ProgressBar x:Name="DiskBar" Width="48" Height="5" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,0,28"/>
+              </Grid>
+            </Border>
+          </UniformGrid>
           <UniformGrid Columns="3" Margin="-6,0,-6,0">
             <Border Style="{StaticResource Card}" Margin="6">
               <StackPanel>
@@ -2302,7 +2572,7 @@ $Apps = @(
                   <TextBlock Text="PROCESSADOR" Style="{StaticResource Small}" VerticalAlignment="Center"/>
                 </DockPanel>
                 <TextBlock x:Name="CpuText" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,10,0,4"/>
-                <TextBlock x:Name="CpuSub" Foreground="#8A90A0"/>
+                <TextBlock x:Name="CpuSub" Foreground="#929292"/>
               </StackPanel>
             </Border>
             <Border Style="{StaticResource Card}" Margin="6">
@@ -2312,7 +2582,7 @@ $Apps = @(
                   <TextBlock Text="PLACA-MÃE" Style="{StaticResource Small}" VerticalAlignment="Center"/>
                 </DockPanel>
                 <TextBlock x:Name="BoardText" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,10,0,4"/>
-                <TextBlock x:Name="BoardSub" Foreground="#8A90A0"/>
+                <TextBlock x:Name="BoardSub" Foreground="#929292"/>
                 <Button x:Name="BoardBtn" Style="{StaticResource Link}" Content="Página de suporte  &#x2192;" Margin="0,6,0,0"/>
               </StackPanel>
             </Border>
@@ -2323,24 +2593,24 @@ $Apps = @(
                   <TextBlock Text="PLACA DE VÍDEO" Style="{StaticResource Small}" VerticalAlignment="Center"/>
                 </DockPanel>
                 <TextBlock x:Name="GpuText" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,10,0,4"/>
-                <TextBlock x:Name="GpuSub" Foreground="#8A90A0" TextWrapping="Wrap"/>
+                <TextBlock x:Name="GpuSub" Foreground="#929292" TextWrapping="Wrap"/>
               </StackPanel>
             </Border>
           </UniformGrid>
 
-          <TextBlock Text="Situação" FontSize="17" FontWeight="SemiBold" Margin="0,26,0,10"/>
+          <TextBlock Text="Situação" FontSize="17" FontWeight="SemiBold" Margin="0,16,0,8"/>
           <StackPanel x:Name="HomeStatus"/>
 
           <StackPanel x:Name="HomeTools"/>
 
-          <TextBlock Text="Antes de instalar" FontSize="17" FontWeight="SemiBold" Margin="0,16,0,10"/>
+          <TextBlock Text="Antes de instalar" FontSize="17" FontWeight="SemiBold" Margin="0,8,0,8"/>
           <Border Style="{StaticResource Card}">
             <DockPanel>
               <CheckBox x:Name="RestoreCb" DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="True" VerticalAlignment="Center"/>
-              <TextBlock DockPanel.Dock="Left" Text="&#xE777;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="22" Foreground="#7AB0FF" VerticalAlignment="Center" Margin="0,0,16,0"/>
+              <TextBlock DockPanel.Dock="Left" Text="&#xE777;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="22" Foreground="#4F8CFF" VerticalAlignment="Center" Margin="0,0,16,0"/>
               <StackPanel>
                 <TextBlock Text="Criar ponto de restauração" FontWeight="SemiBold" FontSize="14"/>
-                <TextBlock Text="Permite desfazer as mudanças pelo Windows se algo der errado." Foreground="#8A90A0" Margin="0,2,0,0"/>
+                <TextBlock Text="Permite desfazer as mudanças pelo Windows se algo der errado." Foreground="#929292" Margin="0,2,0,0"/>
               </StackPanel>
             </DockPanel>
           </Border>
@@ -2380,11 +2650,11 @@ $Apps = @(
           <DockPanel Margin="0,0,0,14">
             <Button x:Name="NoneBtn" DockPanel.Dock="Right" Style="{StaticResource Btn}" Content="Limpar" Margin="8,0,0,0"/>
             <Button x:Name="AllBtn" DockPanel.Dock="Right" Style="{StaticResource Btn}" Content="Selecionar todos" Margin="8,0,0,0"/>
-            <Border Background="#16181E" CornerRadius="8" BorderBrush="#23262F" BorderThickness="1" Height="36">
+            <Border Background="#131313" CornerRadius="8" BorderBrush="#222222" BorderThickness="1" Height="36">
               <Grid Margin="12,0">
-                <TextBlock Text="&#xE721;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Foreground="#7D8494" VerticalAlignment="Center"/>
-                <TextBlock x:Name="SearchHint" Text="Buscar programa..." Foreground="#5F6573" VerticalAlignment="Center" Margin="26,0,0,0" IsHitTestVisible="False"/>
-                <TextBox x:Name="SearchBox" Background="Transparent" BorderThickness="0" Foreground="#ECEEF4" CaretBrush="#ECEEF4"
+                <TextBlock Text="&#xE721;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Foreground="#858585" VerticalAlignment="Center"/>
+                <TextBlock x:Name="SearchHint" Text="Buscar programa..." Foreground="#656565" VerticalAlignment="Center" Margin="26,0,0,0" IsHitTestVisible="False"/>
+                <TextBox x:Name="SearchBox" Background="Transparent" BorderThickness="0" Foreground="#F5F5F5" CaretBrush="#F5F5F5"
                          VerticalAlignment="Center" Margin="22,0,0,0"/>
               </Grid>
             </Border>
@@ -2411,6 +2681,33 @@ $Apps = @(
             </StackPanel>
           </DockPanel>
           <StackPanel x:Name="PresetPanel"/>
+        </StackPanel>
+      </ScrollViewer>
+
+      <!-- Debloat -->
+      <ScrollViewer x:Name="PageDebloat" Grid.Row="1" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
+        <StackPanel Margin="36,0,36,24">
+          <TextBlock Text="Debloat" Style="{StaticResource H1}"/>
+          <TextBlock Text="Deixa o Windows mais leve e privado. Ligue o que quiser aplicar; o que ficar desligado não é alterado." Style="{StaticResource Sub}"/>
+          <Border Style="{StaticResource Card}" Margin="0,0,0,8">
+            <DockPanel>
+              <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button x:Name="DbNoneBtn" Style="{StaticResource Btn}" Content="Limpar" Margin="0,0,8,0"/>
+                <Button x:Name="DbApplyBtn" Style="{StaticResource Btn}" Content="Aplicar selecionados" Margin="0,0,8,0"/>
+                <Button x:Name="DbRecBtn" Style="{StaticResource Primary}" ToolTip="Liga todas as opções do meu preset e aplica">
+                  <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE735;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <TextBlock Text="Recomendado"/>
+                  </StackPanel>
+                </Button>
+              </StackPanel>
+              <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                <TextBlock x:Name="DbTotal" FontWeight="SemiBold" FontSize="17"/>
+                <TextBlock x:Name="DbSub" Foreground="#929292" FontSize="12" Margin="0,3,0,0" TextWrapping="Wrap"/>
+              </StackPanel>
+            </DockPanel>
+          </Border>
+          <StackPanel x:Name="DbPanel"/>
         </StackPanel>
       </ScrollViewer>
 
@@ -2455,7 +2752,7 @@ $Apps = @(
               </StackPanel>
               <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
                 <TextBlock Text="Pasta do backup" FontWeight="SemiBold" FontSize="13"/>
-                <TextBlock x:Name="BkFolderText" Foreground="#8A90A0" FontSize="12" TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
+                <TextBlock x:Name="BkFolderText" Foreground="#929292" FontSize="12" TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
               </StackPanel>
             </DockPanel>
           </Border>
@@ -2484,12 +2781,12 @@ $Apps = @(
                   </StackPanel>
                 </Button>
               </StackPanel>
-              <Border DockPanel.Dock="Left" Width="40" Height="40" CornerRadius="10" Background="#1B2333" Margin="0,0,16,0" VerticalAlignment="Center">
-                <TextBlock Text="&#xEDA2;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18" Foreground="#7AB0FF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+              <Border DockPanel.Dock="Left" Width="40" Height="40" CornerRadius="10" Background="#262626" Margin="0,0,16,0" VerticalAlignment="Center">
+                <TextBlock Text="&#xEDA2;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="18" Foreground="#4F8CFF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
               </Border>
               <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
                 <TextBlock x:Name="CleanTotal" Text="Analisando..." FontWeight="SemiBold" FontSize="17"/>
-                <TextBlock x:Name="CleanSub" Foreground="#8A90A0" FontSize="12" Margin="0,3,0,0"/>
+                <TextBlock x:Name="CleanSub" Foreground="#929292" FontSize="12" Margin="0,3,0,0"/>
               </StackPanel>
             </DockPanel>
           </Border>
@@ -2512,7 +2809,7 @@ $Apps = @(
               <TextBlock Text="Atualizar"/>
             </StackPanel>
           </Button>
-          <TextBlock x:Name="EvCount" DockPanel.Dock="Right" Foreground="#8A90A0" FontSize="12" VerticalAlignment="Top" Margin="16,13,14,0"/>
+          <TextBlock x:Name="EvCount" DockPanel.Dock="Right" Foreground="#929292" FontSize="12" VerticalAlignment="Top" Margin="16,13,14,0"/>
           <StackPanel>
             <TextBlock Text="Eventos do Windows" Style="{StaticResource H1}"/>
             <TextBlock Text="Erros e falhas críticas do Windows, com a causa mais provável de cada um." Style="{StaticResource Sub}" Margin="0,4,0,14" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
@@ -2542,8 +2839,8 @@ $Apps = @(
             </Border>
             <Border Style="{StaticResource SegBox}">
               <StackPanel Orientation="Horizontal">
-                <CheckBox x:Name="EvGroup" Style="{StaticResource Chip}" Tag="#7AB0FF" Content="Agrupar iguais" IsChecked="True"/>
-                <CheckBox x:Name="EvHide" Style="{StaticResource Chip}" Tag="#4ADE80" Content="Ocultar inofensivos"/>
+                <CheckBox x:Name="EvGroup" Style="{StaticResource Chip}" Tag="#4F8CFF" Content="Agrupar iguais" IsChecked="True"/>
+                <CheckBox x:Name="EvHide" Style="{StaticResource Chip}" Tag="#4F8CFF" Content="Ocultar inofensivos"/>
               </StackPanel>
             </Border>
           </WrapPanel>
@@ -2571,12 +2868,12 @@ $Apps = @(
                       <TextBlock Text="{Binding SevText}" FontSize="10.5" FontWeight="SemiBold" Foreground="{Binding SevFg}"/>
                     </Border>
                   </StackPanel>
-                  <TextBlock Text="{Binding Meta}" FontSize="11.5" Foreground="#7D8494" Margin="0,3,0,0" TextTrimming="CharacterEllipsis"/>
+                  <TextBlock Text="{Binding Meta}" FontSize="11.5" Foreground="#858585" Margin="0,3,0,0" TextTrimming="CharacterEllipsis"/>
                 </StackPanel>
                 <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="16,0,0,0">
-                  <TextBlock Text="{Binding When}" FontSize="12" Foreground="#A9AFBF" HorizontalAlignment="Right"/>
-                  <Border Background="#23262F" CornerRadius="6" Padding="7,1" Margin="0,4,0,0" HorizontalAlignment="Right" Visibility="{Binding CountVis}">
-                    <TextBlock Text="{Binding CountText}" FontSize="10.5" Foreground="#A9AFBF"/>
+                  <TextBlock Text="{Binding When}" FontSize="12" Foreground="#AFAFAF" HorizontalAlignment="Right"/>
+                  <Border Background="#222222" CornerRadius="6" Padding="7,1" Margin="0,4,0,0" HorizontalAlignment="Right" Visibility="{Binding CountVis}">
+                    <TextBlock Text="{Binding CountText}" FontSize="10.5" Foreground="#AFAFAF"/>
                   </Border>
                 </StackPanel>
               </Grid>
@@ -2584,14 +2881,14 @@ $Apps = @(
           </ListBox.ItemTemplate>
         </ListBox>
         <StackPanel x:Name="EvEmpty" Grid.Row="2" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed">
-          <TextBlock x:Name="EvEmptyIcon" Text="&#xE73E;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="28" Foreground="#4ADE80" HorizontalAlignment="Center"/>
-          <TextBlock x:Name="EvEmptyText" Foreground="#8A90A0" Margin="0,10,0,0" HorizontalAlignment="Center" TextAlignment="Center"/>
+          <TextBlock x:Name="EvEmptyIcon" Text="&#xE73E;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="28" Foreground="#4F8CFF" HorizontalAlignment="Center"/>
+          <TextBlock x:Name="EvEmptyText" Foreground="#929292" Margin="0,10,0,0" HorizontalAlignment="Center" TextAlignment="Center"/>
         </StackPanel>
         <Border x:Name="EvDetail" Grid.Row="3" Style="{StaticResource Card}" Margin="0,8,0,0" Padding="20,16">
           <Grid>
             <StackPanel x:Name="EvNoSel" Orientation="Horizontal">
-              <TextBlock Text="&#xE7C9;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" Foreground="#7AB0FF" VerticalAlignment="Center" Margin="0,0,12,0"/>
-              <TextBlock Text="Clique num erro da lista para ver aqui a causa mais provável e o que fazer." Foreground="#8A90A0" VerticalAlignment="Center"/>
+              <TextBlock Text="&#xE7C9;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="16" Foreground="#4F8CFF" VerticalAlignment="Center" Margin="0,0,12,0"/>
+              <TextBlock Text="Clique num erro da lista para ver aqui a causa mais provável e o que fazer." Foreground="#929292" VerticalAlignment="Center"/>
             </StackPanel>
             <ScrollViewer x:Name="EvInfo" MaxHeight="235" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
               <StackPanel Margin="0,0,8,0">
@@ -2603,13 +2900,13 @@ $Apps = @(
                         <TextBlock x:Name="EvSevText" FontSize="11" FontWeight="SemiBold"/>
                       </Border>
                     </WrapPanel>
-                    <TextBlock x:Name="EvMeta" FontSize="12" Foreground="#8A90A0" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                    <TextBlock x:Name="EvMeta" FontSize="12" Foreground="#929292" Margin="0,4,0,0" TextWrapping="Wrap"/>
                   </StackPanel>
                 </DockPanel>
-                <Border x:Name="EvClue" Background="#16264A" CornerRadius="8" Padding="12,9" Margin="0,12,0,0" Visibility="Collapsed">
+                <Border x:Name="EvClue" Background="#2A2A2A" CornerRadius="8" Padding="12,9" Margin="0,12,0,0" Visibility="Collapsed">
                   <DockPanel>
-                    <TextBlock Text="&#xE82F;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Foreground="#7AB0FF" FontSize="14" Margin="0,2,10,0" VerticalAlignment="Top"/>
-                    <TextBlock x:Name="EvClueText" TextWrapping="Wrap" Foreground="#C9D8FF" LineHeight="19"/>
+                    <TextBlock Text="&#xE82F;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Foreground="#4F8CFF" FontSize="14" Margin="0,2,10,0" VerticalAlignment="Top"/>
+                    <TextBlock x:Name="EvClueText" TextWrapping="Wrap" Foreground="#F5F5F5" LineHeight="19"/>
                   </DockPanel>
                 </Border>
                 <Grid Margin="0,14,0,0">
@@ -2619,12 +2916,12 @@ $Apps = @(
                     <ColumnDefinition Width="*"/>
                   </Grid.ColumnDefinitions>
                   <StackPanel>
-                    <TextBlock Text="CAUSA MAIS PROVÁVEL" FontSize="11" FontWeight="SemiBold" Foreground="#7AB0FF"/>
-                    <TextBlock x:Name="EvCause" TextWrapping="Wrap" Foreground="#C9CEDA" Margin="0,6,0,0" LineHeight="19"/>
+                    <TextBlock Text="CAUSA MAIS PROVÁVEL" FontSize="11" FontWeight="SemiBold" Foreground="#4F8CFF"/>
+                    <TextBlock x:Name="EvCause" TextWrapping="Wrap" Foreground="#CECECE" Margin="0,6,0,0" LineHeight="19"/>
                   </StackPanel>
                   <StackPanel Grid.Column="2">
-                    <TextBlock Text="O QUE FAZER" FontSize="11" FontWeight="SemiBold" Foreground="#4ADE80"/>
-                    <TextBlock x:Name="EvFix" TextWrapping="Wrap" Foreground="#C9CEDA" Margin="0,6,0,0" LineHeight="19"/>
+                    <TextBlock Text="O QUE FAZER" FontSize="11" FontWeight="SemiBold" Foreground="#4F8CFF"/>
+                    <TextBlock x:Name="EvFix" TextWrapping="Wrap" Foreground="#CECECE" Margin="0,6,0,0" LineHeight="19"/>
                   </StackPanel>
                 </Grid>
                 <StackPanel x:Name="EvBtns" Orientation="Horizontal" Margin="0,14,0,0">
@@ -2642,8 +2939,8 @@ $Apps = @(
                     </Button>
                 </StackPanel>
                 <TextBox x:Name="EvMsg" Visibility="Collapsed" Margin="0,14,0,0" IsReadOnly="True" TextWrapping="Wrap"
-                         FontFamily="Cascadia Mono, Consolas" FontSize="12" Background="#0A0B0E" Foreground="#C3C8D4"
-                         BorderBrush="#23262F" BorderThickness="1" Padding="10"/>
+                         FontFamily="Cascadia Mono, Consolas" FontSize="12" Background="#0B0B0B" Foreground="#C8C8C8"
+                         BorderBrush="#222222" BorderThickness="1" Padding="10"/>
               </StackPanel>
             </ScrollViewer>
           </Grid>
@@ -2660,26 +2957,26 @@ $Apps = @(
           <TextBlock Text="Registro" Style="{StaticResource H1}"/>
           <TextBlock Text="Tudo o que o instalador fez, em ordem." Style="{StaticResource Sub}" Margin="0,4,0,14"/>
         </StackPanel>
-        <Border Grid.Row="1" Background="#0A0B0E" CornerRadius="12" BorderBrush="#23262F" BorderThickness="1" Padding="4">
+        <Border Grid.Row="1" Background="#0B0B0B" CornerRadius="12" BorderBrush="#222222" BorderThickness="1" Padding="4">
           <TextBox x:Name="LogBox" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
-                   FontFamily="Cascadia Mono, Consolas" FontSize="12" Background="Transparent" Foreground="#C3C8D4"
+                   FontFamily="Cascadia Mono, Consolas" FontSize="12" Background="Transparent" Foreground="#C8C8C8"
                    BorderThickness="0" Padding="10"/>
         </Border>
       </Grid>
 
       <!-- Barra de ação -->
-      <Border Grid.Row="2" Background="#121318" BorderBrush="#1E2028" BorderThickness="0,1,0,0" Padding="36,14">
+      <Border Grid.Row="2" Background="#0A0A0A" BorderBrush="#1C1C1C" BorderThickness="0,1,0,0" Padding="36,8">
         <DockPanel>
-          <Button x:Name="InstallBtn" DockPanel.Dock="Right" Style="{StaticResource Primary}" Padding="26,11" FontSize="14">
+          <Button x:Name="InstallBtn" DockPanel.Dock="Right" Style="{StaticResource Primary}" Padding="24,8" FontSize="14">
             <StackPanel Orientation="Horizontal">
               <TextBlock Text="&#xE896;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" VerticalAlignment="Center" Margin="0,0,10,0"/>
               <TextBlock x:Name="InstallText" Text="Instalar"/>
             </StackPanel>
           </Button>
           <StackPanel VerticalAlignment="Center" Margin="0,0,24,0">
-            <TextBlock x:Name="StatusText" Text="Pronto." Foreground="#B8BDC9" TextTrimming="CharacterEllipsis"/>
+            <TextBlock x:Name="StatusText" Text="Pronto." Foreground="#BDBDBD" TextTrimming="CharacterEllipsis"/>
             <ProgressBar x:Name="Progress" Height="6" Margin="0,8,0,0" Minimum="0" Maximum="100" Value="0"/>
-            <TextBlock x:Name="StatusDetail" Foreground="#7E8596" FontSize="12" Margin="0,7,0,0" TextTrimming="CharacterEllipsis" Visibility="Collapsed"/>
+            <TextBlock x:Name="StatusDetail" Foreground="#858585" FontSize="12" Margin="0,7,0,0" TextTrimming="CharacterEllipsis" Visibility="Collapsed"/>
           </StackPanel>
         </DockPanel>
       </Border>
@@ -2690,7 +2987,9 @@ $Apps = @(
 '@
 
 $win = [Windows.Markup.XamlReader]::Load((New-Object System.Xml.XmlNodeReader $xaml))
-foreach ($n in 'RootBorder','NavHome','NavDrivers','NavApps','NavPresets','NavPlugins','NavBackup','NavClean','NavEvents','NavLog','PageEvents','EvRefreshBtn','EvCount','EvP1','EvP7','EvP30','EvLAll','EvLSys','EvLApp','EvCrit','EvErr','EvGroup','EvHide','EvList','EvEmpty','EvEmptyIcon','EvEmptyText','EvNoSel','EvInfo','EvMsgBtn','EvMsgBtnText','EvSearchBtn','EvTitle','EvSev','EvSevText','EvMeta','EvCause','EvFix','EvClue','EvClueText','EvMsg','PageClean','CleanPanel','CleanTotal','CleanSub','CleanScanBtn','CleanBtn','SideCount','SideDetail','SideLabel','SidePill',
+$win.FontFamily = $UiFont
+$win.Height = [Math]::Min($win.Height, [Windows.SystemParameters]::WorkArea.Height)   # telas baixas
+foreach ($n in 'UpdBar','UpdBtn','UpdTitle','UpdSub','HeroTitle','HeroIcon','HeroSub','CpuUse','CpuLine','RamUse','RamSub','RamLine','NetDot','NetUse','NetSub','DiskUse','DiskSub','DiskBar','NavDebloat','PageDebloat','DbPanel','DbTotal','DbSub','DbNoneBtn','DbApplyBtn','DbRecBtn','RootBorder','NavHome','NavDrivers','NavApps','NavPresets','NavPlugins','NavBackup','NavClean','NavEvents','NavLog','PageEvents','EvRefreshBtn','EvCount','EvP1','EvP7','EvP30','EvLAll','EvLSys','EvLApp','EvCrit','EvErr','EvGroup','EvHide','EvList','EvEmpty','EvEmptyIcon','EvEmptyText','EvNoSel','EvInfo','EvMsgBtn','EvMsgBtnText','EvSearchBtn','EvTitle','EvSev','EvSevText','EvMeta','EvCause','EvFix','EvClue','EvClueText','EvMsg','PageClean','CleanPanel','CleanTotal','CleanSub','CleanScanBtn','CleanBtn','SideCount','SideDetail','SideLabel','SidePill',
                'MinBtn','MaxBtn','CloseBtn','PageHome','PageDrivers','PageApps','PagePresets','PagePlugins','PageBackup','PageLog',
                'CpuIcon','CpuText','CpuSub','BoardIcon','BoardText','BoardSub','BoardBtn','GpuIcon','GpuText','GpuSub',
                'HomeStatus','RestoreCb','ScanBtn','DriverPanel','WUPanel','AppPanel','AllBtn','NoneBtn','SearchBox','SearchHint',
@@ -2712,7 +3011,7 @@ $script:WUChecks = New-Object Collections.ArrayList
 $script:Tiles    = New-Object Collections.ArrayList   # @{ Check; Name; Wrap; Header }
 $script:CheckUi  = @{}   # seletor -> @{ Sub (texto do cartão de programa) | Head (título + badge da linha) }
 
-function New-Text([string]$Text, [double]$Size = 13, [string]$Color = '#ECEEF4', [string]$Weight = 'Normal') {
+function New-Text([string]$Text, [double]$Size = 13, [string]$Color = '#F5F5F5', [string]$Weight = 'Normal') {
     $t = New-Object Windows.Controls.TextBlock
     $t.Text = $Text; $t.FontSize = $Size; $t.Foreground = $Color; $t.FontWeight = $Weight
     $t.TextWrapping = 'Wrap'
@@ -2730,8 +3029,8 @@ function New-Icon([string]$Name, [int]$Size, [string]$Fallback = '?') {
         return $img
     }
     $b = New-Object Windows.Controls.Border
-    $b.Width = $Size; $b.Height = $Size; $b.CornerRadius = 8; $b.Background = '#2A2E3A'
-    $t = New-Text $Fallback.Substring(0, 1).ToUpper() ($Size * 0.45) '#ECEEF4' 'Bold'
+    $b.Width = $Size; $b.Height = $Size; $b.CornerRadius = 8; $b.Background = '#2E2E2E'
+    $t = New-Text $Fallback.Substring(0, 1).ToUpper() ($Size * 0.45) '#F5F5F5' 'Bold'
     $t.HorizontalAlignment = 'Center'; $t.VerticalAlignment = 'Center'
     $b.Child = $t
     $b
@@ -2739,7 +3038,7 @@ function New-Icon([string]$Name, [int]$Size, [string]$Fallback = '?') {
 
 function New-Glyph([string]$Glyph, [int]$Size, [string]$Color) {
     $b = New-Object Windows.Controls.Border
-    $b.Width = $Size; $b.Height = $Size; $b.CornerRadius = 10; $b.Background = '#1F2330'
+    $b.Width = $Size; $b.Height = $Size; $b.CornerRadius = 10; $b.Background = '#262626'
     $t = New-Object Windows.Controls.TextBlock
     $t.Text = $Glyph; $t.FontFamily = 'Segoe Fluent Icons, Segoe MDL2 Assets'; $t.FontSize = $Size * 0.48; $t.Foreground = $Color
     $t.HorizontalAlignment = 'Center'; $t.VerticalAlignment = 'Center'
@@ -2748,10 +3047,10 @@ function New-Glyph([string]$Glyph, [int]$Size, [string]$Color) {
 }
 
 $BadgeColors = @{
-    ok   = @('#14301F', '#4ADE80')
-    new  = @('#16264A', '#7AB0FF')
+    ok   = @('#14233F', '#4F8CFF')
+    new  = @('#2A2A2A', '#FFFFFF')
     warn = @('#3A2A10', '#F5B451')
-    info = @('#23262F', '#A9AFBF')
+    info = @('#222222', '#AFAFAF')
 }
 function New-Badge([string]$Text, [string]$Kind = 'info') {
     $c = $BadgeColors[$Kind]
@@ -2781,10 +3080,10 @@ function Add-Row($Panel, $Icon, [string]$Title, [string]$Sub, $Task, [bool]$Chec
     $sp.VerticalAlignment = 'Center'
     [Windows.Controls.Grid]::SetColumn($sp, 1)
     $head = New-Object Windows.Controls.WrapPanel
-    [void]$head.Children.Add((New-Text $Title 14 '#ECEEF4' 'SemiBold'))
+    [void]$head.Children.Add((New-Text $Title 14 '#F5F5F5' 'SemiBold'))
     if ($Badge) { [void]$head.Children.Add((New-Badge $Badge $BadgeKind)) }
     [void]$sp.Children.Add($head)
-    if ($Sub) { $s = New-Text $Sub 12 '#8A90A0'; $s.Margin = '0,3,0,0'; [void]$sp.Children.Add($s) }
+    if ($Sub) { $s = New-Text $Sub 12 '#929292'; $s.Margin = '0,3,0,0'; [void]$sp.Children.Add($s) }
     [void]$g.Children.Add($sp)
 
     $cb = $null
@@ -2804,7 +3103,7 @@ function Add-Row($Panel, $Icon, [string]$Title, [string]$Sub, $Task, [bool]$Chec
 }
 
 function Add-Section($Panel, [string]$Text) {
-    $t = New-Text $Text.ToUpper() 11 '#7D8494' 'SemiBold'
+    $t = New-Text $Text.ToUpper() 11 '#858585' 'SemiBold'
     $t.Margin = '2,14,0,10'
     [void]$Panel.Children.Add($t)
     $t
@@ -2822,9 +3121,9 @@ function Add-AppTile($Wrap, $App, [bool]$Installed, $Header) {
     $sp = New-Object Windows.Controls.StackPanel
     $sp.Margin = '12,0,26,0'; $sp.VerticalAlignment = 'Center'
     [Windows.Controls.Grid]::SetColumn($sp, 1)
-    $nm = New-Text $App.Name 13 '#ECEEF4' 'SemiBold'; $nm.TextWrapping = 'NoWrap'; $nm.TextTrimming = 'CharacterEllipsis'
+    $nm = New-Text $App.Name 13 '#F5F5F5' 'SemiBold'; $nm.TextWrapping = 'NoWrap'; $nm.TextTrimming = 'CharacterEllipsis'
     [void]$sp.Children.Add($nm)
-    $sub = if ($Installed) { New-Text 'Instalado · atualizar' 11 '#4ADE80' } else { New-Text $App.Cat 11 '#7D8494' }
+    $sub = if ($Installed) { New-Text 'Instalado · atualizar' 11 '#4F8CFF' } else { New-Text $App.Cat 11 '#858585' }
     $sub.TextWrapping = 'NoWrap'; $sub.TextTrimming = 'CharacterEllipsis'
     [void]$sp.Children.Add($sub)
     [void]$g.Children.Add($sp)
@@ -2862,8 +3161,8 @@ function Update-Summary {
     $pre = @($t | Where-Object { $_.Kind -like 'preset-*' }).Count
     $SideCount.Text = "$($t.Count)"
     $SideLabel.Text = if ($t.Count -eq 1) { 'selecionado' } else { 'selecionados' }
-    $SidePill.Background = if ($t.Count) { '#1D2130' } else { '#1A1C22' }
-    $SideCount.Foreground = if ($t.Count) { '#7AB0FF' } else { '#5F6573' }
+    $SidePill.Background = if ($t.Count) { '#262626' } else { '#1C1C1C' }
+    $SideCount.Foreground = if ($t.Count) { '#4F8CFF' } else { '#656565' }
     $pl = { param($n, $s, $p) if ($n -eq 1) { "1 $s" } else { "$n $p" } }
     $parts = @()
     if ($drv) { $parts += & $pl $drv 'driver' 'drivers' }
@@ -2881,7 +3180,7 @@ $wingetPath = $boot.Winget
 Set-WindowIcon $win
 Set-Splash 96
 
-$CpuText.Text = $hw.CpuName
+$CpuText.Text = ($hw.CpuName -replace '\s+\d+-Core Processor$|\s+CPU @.*$', '')
 $CpuSub.Text = "$($hw.CpuCores) núcleos · $($hw.CpuThreads) threads"
 $CpuIcon.Content = New-Icon (Get-VendorIcon $hw.CpuName) 36 'C'
 $BoardText.Text = "$($hw.BoardMfr -replace ' Technology Co\., Ltd\.| Co\., Ltd\.| Inc\.| Corporation', '') $($hw.Board)".Trim()
@@ -2899,7 +3198,9 @@ $BoardBtn.Add_Click({
 })
 
 # Situação (página inicial): linhas sem interruptor
+$script:HomePend = 0
 function Add-Status([string]$Glyph, [string]$Color, [string]$Title, [string]$Sub, [string]$Badge, [string]$Kind) {
+    if ($Kind -in 'new', 'warn') { $script:HomePend++ }
     [void](Add-Row $HomeStatus (New-Glyph $Glyph 40 $Color) $Title $Sub $null $false $Badge $Kind)
 }
 
@@ -2920,10 +3221,10 @@ switch ($hw.CpuVendor) {
             try { $state = if ([version]$cur -ge [version]$ver) { 'ok' } else { 'old' } } catch { $state = if ($cur -eq $ver) { 'ok' } else { 'old' } }
         } elseif (-not $cur) { $state = 'missing' }
         switch ($state) {
-            'ok'      { $badge = 'Atualizado'; $kind = 'ok'; $col = '#4ADE80'; $sub = "Você já tem a versão mais recente ($cur)." }
-            'old'     { $badge = 'Atualização disponível'; $kind = 'new'; $col = '#7AB0FF'; $sub = "Instalado: $cur  →  disponível: $ver" }
+            'ok'      { $badge = 'Atualizado'; $kind = 'ok'; $col = '#4F8CFF'; $sub = "Você já tem a versão mais recente ($cur)." }
+            'old'     { $badge = 'Atualização disponível'; $kind = 'new'; $col = '#FFFFFF'; $sub = "Instalado: $cur  →  disponível: $ver" }
             'missing' { $badge = 'Não instalado'; $kind = 'warn'; $col = '#F5B451'; $sub = "Versão mais recente: $(if ($ver) { $ver } else { 'consultada na hora de instalar' })" }
-            default   { $badge = 'Recomendado'; $kind = 'new'; $col = '#7AB0FF'; $sub = "Instalado: $cur · não consegui consultar a versão mais recente agora." }
+            default   { $badge = 'Recomendado'; $kind = 'new'; $col = '#FFFFFF'; $sub = "Instalado: $cur · não consegui consultar a versão mais recente agora." }
         }
         $rowSub = 'Driver de chipset oficial da AMD para Ryzen (AM4 e AM5)' + $(if ($cur) { " · instalado: $cur" } else { '' }) + ' · instalação silenciosa.'
         [void](Add-Row $DriverPanel (New-Icon 'vendor-amd' 40 'A') $title $rowSub `
@@ -2934,13 +3235,13 @@ switch ($hw.CpuVendor) {
         [void](Add-Row $DriverPanel (New-Icon 'vendor-intel' 40 'I') 'Intel Driver & Support Assistant' 'Assistente oficial da Intel: chipset, vídeo integrado, Wi-Fi e Bluetooth.' `
             (New-Task 'inteldsa' 'Intel Driver & Support Assistant' 1) $false 'Recomendado' 'new')
         $intelDsaAdded = $true
-        Add-Status ([string][char]0xE950) '#7AB0FF' 'Drivers Intel' 'O Intel Driver & Support Assistant mantém o chipset atualizado.' 'Recomendado' 'new'
+        Add-Status ([string][char]0xE950) '#FFFFFF' 'Drivers Intel' 'O Intel Driver & Support Assistant mantém o chipset atualizado.' 'Recomendado' 'new'
     }
-    default { [void](Add-Row $DriverPanel (New-Glyph ([char]0xE950) 40 '#8A90A0') 'Processador não reconhecido' 'Use a busca do Windows Update abaixo.' $null $false) }
+    default { [void](Add-Row $DriverPanel (New-Glyph ([char]0xE950) 40 '#929292') 'Processador não reconhecido' 'Use a busca do Windows Update abaixo.' $null $false) }
 }
 
 [void](Add-Section $DriverPanel 'Placa de vídeo')
-if (-not $hw.Gpus.Count) { [void](Add-Row $DriverPanel (New-Glyph ([char]0xE7F4) 40 '#8A90A0') 'Nenhuma placa de vídeo física encontrada' '' $null $false) }
+if (-not $hw.Gpus.Count) { [void](Add-Row $DriverPanel (New-Glyph ([char]0xE7F4) 40 '#929292') 'Nenhuma placa de vídeo física encontrada' '' $null $false) }
 foreach ($g in $hw.Gpus) {
     switch ($g.Vendor) {
         'NVIDIA' {
@@ -2953,17 +3254,18 @@ foreach ($g in $hw.Gpus) {
                 [void](Add-Row $DriverPanel (New-Icon 'vendor-nvidia' 40 'N') "Driver NVIDIA $($info.Version)" `
                     "$($g.Name) · instalado: $cur · download direto da NVIDIA, instalação silenciosa." `
                     (New-Task 'nvidia' "Driver NVIDIA $($info.Version)" 2 @{ Url = $info.Url; DevId = $g.DevId }) $false $badge $kind)
-                Add-Status ([string][char]0xE7F4) $(if ($upToDate) { '#4ADE80' } else { '#7AB0FF' }) "Driver de vídeo NVIDIA" `
+                Add-Status ([string][char]0xE7F4) $(if ($upToDate) { '#4F8CFF' } else { '#FFFFFF' }) "Driver de vídeo NVIDIA" `
                     $(if ($upToDate) { "Você já tem a versão mais recente ($cur)." } else { "Instalado: $cur  →  disponível: $($info.Version)" }) $badge $kind
             } else {
                 [void](Add-Row $DriverPanel (New-Icon 'vendor-nvidia' 40 'N') 'NVIDIA App' "Não consegui consultar a NVIDIA agora. O NVIDIA App baixa o driver da $($g.Name)." `
                     (New-Task 'nvapp' 'NVIDIA App' 2) $false)
+                Add-Status ([string][char]0xE7F4) '#F5B451' 'Driver de vídeo NVIDIA' "Instalado: $cur · não consegui consultar a versão mais recente agora." 'Não verificado' 'warn'
             }
         }
         'AMD' {
             [void](Add-Row $DriverPanel (New-Icon 'vendor-amd' 40 'A') 'AMD Software: Adrenalin Edition' "$($g.Name) · abre o assistente oficial, que detecta a placa e instala o driver." `
                 (New-Task 'amdgpu' 'Driver de vídeo AMD (Adrenalin)' 2) $false 'Recomendado' 'new')
-            Add-Status ([string][char]0xE7F4) '#7AB0FF' 'Driver de vídeo AMD' 'O assistente da AMD instala a versão mais recente.' 'Recomendado' 'new'
+            Add-Status ([string][char]0xE7F4) '#FFFFFF' 'Driver de vídeo AMD' 'O assistente da AMD instala a versão mais recente.' 'Recomendado' 'new'
         }
         'Intel' {
             if (-not $intelDsaAdded) {
@@ -2972,7 +3274,7 @@ foreach ($g in $hw.Gpus) {
                 $intelDsaAdded = $true
             }
         }
-        default { [void](Add-Row $DriverPanel (New-Glyph ([char]0xE7F4) 40 '#8A90A0') $g.Name 'Fabricante sem instalador automático: use o Windows Update abaixo.' $null $false) }
+        default { [void](Add-Row $DriverPanel (New-Glyph ([char]0xE7F4) 40 '#929292') $g.Name 'Fabricante sem instalador automático: use o Windows Update abaixo.' $null $false) }
     }
 }
 
@@ -3026,14 +3328,14 @@ $AppPanel.Add_SizeChanged({ Update-TileWidth })
 function Add-Details($Row, $Rows) {
     if (-not @($Rows).Count) { return }
     $details = New-Object Windows.Controls.Border
-    $details.Background = '#101116'; $details.CornerRadius = 8; $details.Padding = '14,10'; $details.Margin = '0,10,0,0'; $details.Visibility = 'Collapsed'
+    $details.Background = '#111111'; $details.CornerRadius = 8; $details.Padding = '14,10'; $details.Margin = '0,10,0,0'; $details.Visibility = 'Collapsed'
     $grid = New-Object Windows.Controls.Grid
     foreach ($w in '*', 'Auto') { $cd = New-Object Windows.Controls.ColumnDefinition; $cd.Width = $w; $grid.ColumnDefinitions.Add($cd) }
     $i = 0
     foreach ($item in $Rows) {
         $rd = New-Object Windows.Controls.RowDefinition; $rd.Height = 'Auto'; $grid.RowDefinitions.Add($rd)
-        $a = New-Text $item.Nome 12 '#A9AFBF'; $a.Margin = '0,2'
-        $b = New-Text "$($item.Valor)" 12 '#ECEEF4' 'SemiBold'; $b.Margin = '20,2,0,2'; $b.TextAlignment = 'Right'
+        $a = New-Text $item.Nome 12 '#AFAFAF'; $a.Margin = '0,2'
+        $b = New-Text "$($item.Valor)" 12 '#F5F5F5' 'SemiBold'; $b.Margin = '20,2,0,2'; $b.TextAlignment = 'Right'
         [Windows.Controls.Grid]::SetRow($a, $i); [Windows.Controls.Grid]::SetRow($b, $i); [Windows.Controls.Grid]::SetColumn($b, 1)
         [void]$grid.Children.Add($a); [void]$grid.Children.Add($b)
         $i++
@@ -3176,14 +3478,14 @@ $shIc = New-Icon 'game.cs2' 40 'CS'; $shIc.VerticalAlignment = 'Top'; $shIc.Marg
 [void]$shG.Children.Add($shIc)
 $shSp = New-Object Windows.Controls.StackPanel
 [Windows.Controls.Grid]::SetColumn($shSp, 1)
-[void]$shSp.Children.Add((New-Text 'Limpar Shaders' 14 '#ECEEF4' 'SemiBold'))
+[void]$shSp.Children.Add((New-Text 'Limpar Shaders' 14 '#F5F5F5' 'SemiBold'))
 $shDesc = if ($script:ShHasNvidia) {
     'Verifica os arquivos do CS2 na Steam, desliga o cache de shaders da NVIDIA, reinicia o PC, apaga os shaders da NVIDIA e da Steam, religa o cache e reinicia de novo. O programa abre sozinho depois de cada reinício e continua de onde parou.'
 } else {
     'Verifica os arquivos do CS2 na Steam e apaga os shaders do driver de vídeo e da Steam. Bom depois de toda atualização do CS2.'
 }
-$shD = New-Text $shDesc 12 '#8A90A0'; $shD.Margin = '0,4,16,0'; [void]$shSp.Children.Add($shD)
-$script:ShStatus = New-Text '' 12 '#7D8494'; $script:ShStatus.Margin = '0,8,0,0'; [void]$shSp.Children.Add($script:ShStatus)
+$shD = New-Text $shDesc 12 '#929292'; $shD.Margin = '0,4,16,0'; [void]$shSp.Children.Add($shD)
+$script:ShStatus = New-Text '' 12 '#858585'; $script:ShStatus.Margin = '0,8,0,0'; [void]$shSp.Children.Add($script:ShStatus)
 [void]$shG.Children.Add($shSp)
 $shBp = New-Object Windows.Controls.StackPanel
 $shBp.Orientation = 'Horizontal'; $shBp.VerticalAlignment = 'Center'
@@ -3203,7 +3505,7 @@ function Update-ShaderCard {
         $script:ShBtn.Content = 'Continuar'
     } else {
         $script:ShStatus.Text = $(if ($script:ShHasNvidia) { 'Leva alguns minutos e reinicia o PC duas vezes.' } else { 'Leva alguns minutos, sem reiniciar o PC.' })
-        $script:ShStatus.Foreground = '#7D8494'
+        $script:ShStatus.Foreground = '#858585'
         $script:ShCancel.Visibility = 'Collapsed'
         $script:ShBtn.Content = 'Limpar shaders'
     }
@@ -3211,7 +3513,9 @@ function Update-ShaderCard {
 
 function Register-ShaderResume {
     $me = [Security.Principal.WindowsIdentity]::GetCurrent().Name
-    $act = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -ExecutionPolicy Bypass -STA -WindowStyle Hidden -File `"$PSCommandPath`""
+    $arg = "-NoProfile -ExecutionPolicy Bypass -STA -WindowStyle Hidden -File `"$PSCommandPath`""
+    if ($HaycanExe) { $arg += " -HaycanExe `"$HaycanExe`"" }
+    $act = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument $arg
     $trg = New-ScheduledTaskTrigger -AtLogOn -User $me
     $pr  = New-ScheduledTaskPrincipal -UserId $me -LogonType Interactive -RunLevel Highest
     $set = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Hours 4)
@@ -3496,20 +3800,20 @@ function Set-ObsIni([string]$Path, [string]$Section, [string]$Key, [string]$Valu
 # ---- Campo de atalho (OBS e Discord): clique para gravar, aperte a tecla; as teclas aparecem como "keycaps"
 function New-KeyCap([string]$Text) {
     $b = New-Object Windows.Controls.Border
-    $b.Background = '#22252F'; $b.BorderBrush = '#363B48'; $b.BorderThickness = '1,1,1,2'; $b.CornerRadius = 6
+    $b.Background = '#262626'; $b.BorderBrush = '#3B3B3B'; $b.BorderThickness = '1,1,1,2'; $b.CornerRadius = 6
     $b.Padding = '9,3'; $b.MinWidth = 28; $b.VerticalAlignment = 'Center'
-    $t = New-Text $Text 12 '#ECEEF4' 'SemiBold'; $t.HorizontalAlignment = 'Center'; $t.TextWrapping = 'NoWrap'
+    $t = New-Text $Text 12 '#F5F5F5' 'SemiBold'; $t.HorizontalAlignment = 'Center'; $t.TextWrapping = 'NoWrap'
     $b.Child = $t
     return $b
 }
 function New-HotkeyField([string]$Caption, [string]$Kind, [string]$Tip) {
     $wrap = [Windows.Markup.XamlReader]::Parse(@'
 <StackPanel xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" Margin="0,12,0,0" HorizontalAlignment="Left">
-  <TextBlock Name="Caption" FontSize="10" FontWeight="SemiBold" Foreground="#6B7180"/>
+  <TextBlock Name="Caption" FontSize="10" FontWeight="SemiBold" Foreground="#717171"/>
   <Border Name="Box" Focusable="True" Cursor="Hand" Margin="0,6,0,0" HorizontalAlignment="Left"
-          Background="#101116" BorderBrush="#2A2E3A" BorderThickness="1" CornerRadius="8" Padding="10,6">
+          Background="#111111" BorderBrush="#2E2E2E" BorderThickness="1" CornerRadius="8" Padding="10,6">
     <StackPanel Orientation="Horizontal">
-      <TextBlock Text="&#xE765;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="14" Foreground="#7AB0FF"
+      <TextBlock Text="&#xE765;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="14" Foreground="#4F8CFF"
                  VerticalAlignment="Center" Margin="0,0,10,0"/>
       <StackPanel Name="Caps" Orientation="Horizontal" MinHeight="24" VerticalAlignment="Center" Margin="0,0,2,0"/>
     </StackPanel>
@@ -3562,21 +3866,21 @@ function New-HotkeyField([string]$Caption, [string]$Kind, [string]$Tip) {
 function Update-HotkeyField($Box) {
     $st = $Box.Tag; $b = $st.Border; $c = $st.Caps; $c.Children.Clear()
     if ($st.Rec) {
-        $b.BorderBrush = '#4F8CFF'; $b.Background = '#121A2B'
-        $t = New-Text 'Pressione uma tecla…' 12 '#7AB0FF' 'SemiBold'; $t.VerticalAlignment = 'Center'; [void]$c.Children.Add($t)
+        $b.BorderBrush = '#4F8CFF'; $b.Background = '#121C33'
+        $t = New-Text 'Pressione uma tecla…' 12 '#4F8CFF' 'SemiBold'; $t.VerticalAlignment = 'Center'; [void]$c.Children.Add($t)
         $esc = New-KeyCap 'Esc'; $esc.Margin = '10,0,0,0'; $esc.Opacity = 0.6; [void]$c.Children.Add($esc)
         return
     }
     $hover = $b.IsMouseOver
-    $b.BorderBrush = $(if ($hover) { '#3A3F4C' } else { '#2A2E3A' }); $b.Background = $(if ($hover) { '#14161C' } else { '#101116' })
+    $b.BorderBrush = $(if ($hover) { '#3F3F3F' } else { '#2E2E2E' }); $b.Background = $(if ($hover) { '#161616' } else { '#111111' })
     if ($st.Key) {
         $parts = @($st.Key.Text -split '\s*\+\s*')
         for ($i = 0; $i -lt $parts.Count; $i++) {
-            if ($i) { $p = New-Text '+' 12 '#5F6573'; $p.Margin = '5,0'; $p.VerticalAlignment = 'Center'; [void]$c.Children.Add($p) }
+            if ($i) { $p = New-Text '+' 12 '#656565'; $p.Margin = '5,0'; $p.VerticalAlignment = 'Center'; [void]$c.Children.Add($p) }
             [void]$c.Children.Add((New-KeyCap $parts[$i]))
         }
     } else {
-        $t = New-Text 'Escolher atalho' 12 '#7D8494'; $t.VerticalAlignment = 'Center'; [void]$c.Children.Add($t)
+        $t = New-Text 'Escolher atalho' 12 '#858585'; $t.VerticalAlignment = 'Center'; [void]$c.Children.Add($t)
     }
 }
 function Stop-HotkeyRec($Box) { if ($Box.Tag.Rec) { $Box.Tag.Rec = $false; Update-HotkeyField $Box } }
@@ -3606,12 +3910,12 @@ $obIc = New-Icon 'OBSProject.OBSStudio' 40 'OBS'; $obIc.VerticalAlignment = 'Top
 [void]$obG.Children.Add($obIc)
 $obSp = New-Object Windows.Controls.StackPanel
 [Windows.Controls.Grid]::SetColumn($obSp, 1)
-[void]$obSp.Children.Add((New-Text 'Usar o OBS para clipar' 14 '#ECEEF4' 'SemiBold'))
-$obD = New-Text 'O OBS abre junto com o Windows, minimizado na bandeja e com o Replay Buffer ligado. Aperte o atalho abaixo para salvar os últimos segundos (Salvar replay).' 12 '#8A90A0'
+[void]$obSp.Children.Add((New-Text 'Usar o OBS para clipar' 14 '#F5F5F5' 'SemiBold'))
+$obD = New-Text 'O OBS abre junto com o Windows, minimizado na bandeja e com o Replay Buffer ligado. Aperte o atalho abaixo para salvar os últimos segundos (Salvar replay).' 12 '#929292'
 $obD.Margin = '0,4,16,0'; [void]$obSp.Children.Add($obD)
 $script:ObsKeyBox = New-HotkeyField 'ATALHO PARA SALVAR REPLAY' 'obs' 'Clique e aperte a tecla ou combinação (ex.: F9, Ctrl+Shift+S ou o botão lateral do mouse): ela vai direto para o Salvar replay do OBS.'
 [void]$obSp.Children.Add($script:ObsKeyBox)
-$script:ObsStatus = New-Text '' 12 '#7D8494'; $script:ObsStatus.Margin = '0,8,0,0'; [void]$obSp.Children.Add($script:ObsStatus)
+$script:ObsStatus = New-Text '' 12 '#858585'; $script:ObsStatus.Margin = '0,8,0,0'; [void]$obSp.Children.Add($script:ObsStatus)
 $script:ObsKeyBox.Tag.Status = $script:ObsStatus
 [void]$obG.Children.Add($obSp)
 $script:ObsBtn = New-Object Windows.Controls.Button; $script:ObsBtn.Style = $win.FindResource('Primary'); $script:ObsBtn.Content = 'Iniciar com o Windows'
@@ -3699,7 +4003,7 @@ function Save-ObsHotkey {
     }
     Write-ObsHotkey
     if ($wasOpen) { Start-ObsTray; Write-Log 'OBS reaberto com o novo atalho.' }
-    $script:ObsStatus.Text = "Atalho gravado no OBS (Salvar replay): $($script:ObsKey.Text)"; $script:ObsStatus.Foreground = '#5BD18B'
+    $script:ObsStatus.Text = "Atalho gravado no OBS (Salvar replay): $($script:ObsKey.Text)"; $script:ObsStatus.Foreground = '#4F8CFF'
 }
 
 $script:ObsBtn.Add_Click({ try { Invoke-ObsSetup } catch { [void](Show-Message ("Erro ao configurar o OBS:`n$($_.Exception.Message)") ('Usar o OBS para clipar') ('OK') ('Error')) } })
@@ -3791,7 +4095,7 @@ function Invoke-ObsSetup([switch]$NoAsk) {
     Start-ObsTray
     Write-Log 'OBS aberto na bandeja com o Replay Buffer ligado.'
     $txt = if ($script:ObsKey) { " Salvar replay: $($script:ObsKey.Text)" } else { '' }
-    $script:ObsStatus.Text = "Configurado: o OBS abre com o Windows, minimizado e com o Replay Buffer ligado.$txt"; $script:ObsStatus.Foreground = '#5BD18B'
+    $script:ObsStatus.Text = "Configurado: o OBS abre com o Windows, minimizado e com o Replay Buffer ligado.$txt"; $script:ObsStatus.Foreground = '#4F8CFF'
     [void](Show-Message ("Pronto!`n`nO OBS abre com o Windows, minimizado e com o Replay Buffer ligado.$(if ($script:ObsKey) { "`nAperte $($script:ObsKey.Text) para salvar o replay (clipe)." })") ($t) ('OK') ('Information'))
 }
 
@@ -3841,7 +4145,7 @@ function Save-DiscordHotkey {
     Write-DiscordStorage @{ keybinds = (ConvertTo-Json $kb -Depth 20 -Compress) }
     Write-Log "Discord: atalho de mutar = $($k.Text)"
     if ($was) { $de = Find-DiscordExe; if ($de) { Start-AsUser $de; Write-Log 'Discord reaberto com o novo atalho.' } }
-    $st.Text = "Atalho gravado no Discord (Ativar/desativar microfone): $($k.Text)"; $st.Foreground = '#5BD18B'
+    $st.Text = "Atalho gravado no Discord (Ativar/desativar microfone): $($k.Text)"; $st.Foreground = '#4F8CFF'
 }
 
 if (Test-Path -LiteralPath $discordFile) {
@@ -3851,7 +4155,7 @@ if (Test-Path -LiteralPath $discordFile) {
         (New-Task 'preset-discord' 'Preset do Discord' 9 @{ File = $discordFile }) $false 'Seu perfil atual' 'ok'
     $script:DcKeyBox = New-HotkeyField 'ATALHO PARA MUTAR O MICROFONE' 'discord' 'Clique e aperte a tecla ou combinação (ex.: PageDown, Ctrl+M ou o botão lateral do mouse): ela vai direto para o atalho "Ativar/desativar microfone" do Discord.'
     [void]$r.Stack.Children.Add($script:DcKeyBox)
-    $dcStatus = New-Text 'A tecla escolhida já é gravada no Discord e também vai junto quando o preset for importado.' 12 '#7D8494'; $dcStatus.Margin = '0,8,0,0'
+    $dcStatus = New-Text 'A tecla escolhida já é gravada no Discord e também vai junto quando o preset for importado.' 12 '#858585'; $dcStatus.Margin = '0,8,0,0'
     [void]$r.Stack.Children.Add($dcStatus)
     $script:DcKeyBox.Tag.Status = $dcStatus
     # Atalho atual: o salvo no programa ou o do preset
@@ -3980,10 +4284,15 @@ function Save-Config {
 }
 if (-not $script:Config) { $script:Config = [pscustomobject]@{} }
 if (-not $script:Config.PSObject.Properties['BackupDir']) {
-    # Padrão: uma pasta que já tenha PR_Backup/AE_Backup (ex.: E:\BACKUPS); senão, a pasta do programa
+    # Padrão: uma pasta que já tenha PR_Backup/AE_Backup (ex.: E:\BACKUPS); depois, a "Backup Adobe" que as versões antigas
+    # criavam ao lado do programa; senão, Documentos
     $guess = @(Get-PSDrive -PSProvider FileSystem -ErrorAction SilentlyContinue | ForEach-Object { Join-Path $_.Root 'BACKUPS' } |
                Where-Object { (Test-Path -LiteralPath (Join-Path $_ 'PR_Backup')) -or (Test-Path -LiteralPath (Join-Path $_ 'AE_Backup')) })[0]
-    $script:Config | Add-Member -NotePropertyName BackupDir -NotePropertyValue $(if ($guess) { $guess } else { Join-Path $Root 'Backup Adobe' })
+    if (-not $guess) {
+        $guess = @(@($(if ($HaycanExe) { Split-Path $HaycanExe }), $Root) | Where-Object { $_ } | ForEach-Object { Join-Path $_ 'Backup Adobe' } |
+                   Where-Object { Test-Path -LiteralPath $_ })[0]
+    }
+    $script:Config | Add-Member -NotePropertyName BackupDir -NotePropertyValue $(if ($guess) { $guess } else { Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Backup Adobe' })
 }
 $script:BkCards = @{}
 
@@ -3996,11 +4305,11 @@ function Update-BackupStatus {
             $marker = Join-Path $root $(switch ($app) { 'cs2' { 'autoexec.cfg' } default { 'haycan-backup.txt' } })
             $quando = if (Test-Path -LiteralPath $marker) { (Get-Item -LiteralPath $marker).LastWriteTime } else { (Get-Item -LiteralPath $root).LastWriteTime }
             $c.Status.Text = "Backup encontrado · de $($quando.ToString('dd/MM/yyyy HH:mm'))"
-            $c.Status.Foreground = '#4ADE80'
+            $c.Status.Foreground = '#4F8CFF'
             $c.Restore.IsEnabled = $true
         } else {
             $c.Status.Text = 'Nenhum backup nesta pasta ainda'
-            $c.Status.Foreground = '#7D8494'
+            $c.Status.Foreground = '#858585'
             $c.Restore.IsEnabled = $false
         }
     }
@@ -4033,9 +4342,9 @@ function Add-BackupCard([string]$App, [string]$Title, [string]$Icon, [string]$Sh
     [void]$g.Children.Add($ic)
     $sp = New-Object Windows.Controls.StackPanel
     [Windows.Controls.Grid]::SetColumn($sp, 1)
-    [void]$sp.Children.Add((New-Text $Title 14 '#ECEEF4' 'SemiBold'))
-    $d = New-Text $Desc 12 '#8A90A0'; $d.Margin = '0,4,16,0'; [void]$sp.Children.Add($d)
-    $st = New-Text '' 12 '#7D8494'; $st.Margin = '0,8,0,0'; [void]$sp.Children.Add($st)
+    [void]$sp.Children.Add((New-Text $Title 14 '#F5F5F5' 'SemiBold'))
+    $d = New-Text $Desc 12 '#929292'; $d.Margin = '0,4,16,0'; [void]$sp.Children.Add($d)
+    $st = New-Text '' 12 '#858585'; $st.Margin = '0,8,0,0'; [void]$sp.Children.Add($st)
     [void]$g.Children.Add($sp)
     $bp = New-Object Windows.Controls.StackPanel
     $bp.Orientation = 'Horizontal'; $bp.VerticalAlignment = 'Center'
@@ -4104,7 +4413,7 @@ function Start-Cs2Backup([bool]$Restore) {
     Update-BackupStatus
 }
 Add-BackupCard 'cs2' 'Counter-Strike 2: autoexec' 'game.cs2' 'CS' 'O seu autoexec.cfg (binds, sensibilidade e comandos). Restaurar coloca ele de volta na pasta cfg do CS2; o autoexec que já estiver lá ganha uma cópia .bak antes.'
-$bkNote = New-Text 'A restauração só coloca plug-ins na mesma versão do programa que estava no backup (como os seus .bat) e não troca arquivos mais novos do PC por versões antigas. Instale o Premiere/After Effects antes de restaurar. Plugins pagos podem precisar ser reativados.' 12 '#6B7180'
+$bkNote = New-Text 'A restauração só coloca plug-ins na mesma versão do programa que estava no backup (como os seus .bat) e não troca arquivos mais novos do PC por versões antigas. Instale o Premiere/After Effects antes de restaurar. Plugins pagos podem precisar ser reativados.' 12 '#717171'
 $bkNote.Margin = '2,4,0,0'
 [void]$BkPanel.Children.Add($bkNote)
 Update-BackupStatus
@@ -4158,15 +4467,15 @@ $script:CleanChecks = New-Object System.Collections.ArrayList
 $script:CleanRows = @{}
 $script:CleanScanned = $false
 $CleanItems = @(
-    @{ Kind = 'clean-temp'; Title = 'Limpar arquivos temporários'; Glyph = [char]0xE8B7; Color = '#7AB0FF'; On = $true
+    @{ Kind = 'clean-temp'; Title = 'Limpar arquivos temporários'; Glyph = [char]0xE8B7; Color = '#FFFFFF'; On = $true
        Sub = 'Pastas Temp do usuário e do Windows: sobras de instaladores, atualizações e programas. Arquivos da última hora e os que estão em uso ficam.' }
-    @{ Kind = 'clean-prefetch'; Title = 'Limpar arquivos Prefetch'; Glyph = [char]0xE945; Color = '#7AB0FF'; On = $true
+    @{ Kind = 'clean-prefetch'; Title = 'Limpar arquivos Prefetch'; Glyph = [char]0xE945; Color = '#FFFFFF'; On = $true
        Sub = 'Pasta Prefetch do Windows, que guarda rastros dos programas abertos. O Windows recria aos poucos: o primeiro início de cada programa pode ficar um pouco mais lento.' }
-    @{ Kind = 'clean-recycle'; Title = 'Esvaziar Lixeira'; Glyph = [char]0xE74D; Color = '#7AB0FF'; On = $false
+    @{ Kind = 'clean-recycle'; Title = 'Esvaziar Lixeira'; Glyph = [char]0xE74D; Color = '#FFFFFF'; On = $false
        Sub = 'Apaga de vez os arquivos da Lixeira em todos os discos. Não dá para recuperar depois.' }
-    @{ Kind = 'clean-wucache'; Title = 'Limpar cache do Windows Update'; Glyph = [char]0xE895; Color = '#7AB0FF'; On = $true
+    @{ Kind = 'clean-wucache'; Title = 'Limpar cache do Windows Update'; Glyph = [char]0xE895; Color = '#FFFFFF'; On = $true
        Sub = 'Atualizações já baixadas e instaladas (SoftwareDistribution\Download). O serviço do Windows Update para durante a limpeza e volta em seguida.' }
-    @{ Kind = 'clean-thumbs'; Title = 'Limpar cache de miniaturas'; Glyph = [char]0xE91B; Color = '#7AB0FF'; On = $true
+    @{ Kind = 'clean-thumbs'; Title = 'Limpar cache de miniaturas'; Glyph = [char]0xE91B; Color = '#FFFFFF'; On = $true
        Sub = 'Miniaturas de fotos e vídeos guardadas pelo Explorer. A área de trabalho e a barra de tarefas piscam por um instante, e as janelas do Explorer abertas são fechadas.' }
 )
 [void](Add-Section $CleanPanel 'Windows')
@@ -4234,6 +4543,70 @@ $CleanBtn.Add_Click({
 # Analisa na primeira vez que a aba é aberta
 $NavClean.Add_Checked({ if (-not $script:CleanScanned -and -not $script:Job) { Start-CleanScan } })
 
+# ---------------------------------------------------------------- aba Debloat (ajustes do Windows, aplicados pelo próprio programa)
+$script:DbChecks = New-Object Collections.ArrayList
+$DebloatFile = Join-Path $PresetDir 'debloat.json'
+$DbGlyphs = @{
+    'Privacidade' = 0xE72E; 'Copilot e IA' = 0xE99A; 'Jogos e desempenho' = 0xE7FC; 'Energia' = 0xE945; 'Serviços' = 0xE912
+    'Notificações e sons' = 0xEA8F; 'Segurança' = 0xEA18; 'Atualizações' = 0xE895; 'Aparência' = 0xE771; 'Explorador de Arquivos' = 0xEC50; 'Rede e região' = 0xE774
+}
+function Update-DebloatTotal {
+    $sel = @($script:DbChecks | Where-Object { $_.IsChecked })
+    $n = 0; foreach ($c in $sel) { $n += $c.Tag.Ajustes }
+    $DbTotal.Text = if ($sel.Count -eq 1) { '1 opção selecionada' } else { "$($sel.Count) opções selecionadas" }
+    $DbSub.Text = if ($sel.Count) { "$n ajustes do Windows · de $($script:DbChecks.Count) opções" } else { "Escolha abaixo ou use o Recomendado, que aplica as $($script:DbChecks.Count) opções do meu preset." }
+}
+try {
+    $dbItems = @((Get-Content -LiteralPath $DebloatFile -Raw -Encoding UTF8 | ConvertFrom-Json).Itens)
+    $dbCat = ''
+    foreach ($it in $dbItems) {
+        if ($it.Cat -ne $dbCat) { $dbCat = $it.Cat; [void](Add-Section $DbPanel $dbCat) }
+        $task = New-Task 'debloat' $it.Titulo 5 @{ Id = $it.Id; Ops = @($it.Ops); Aviso = $it.Aviso; Reinicia = [bool]$it.Reinicia; Ajustes = [int]$it.Ajustes }
+        $r = Add-Row $DbPanel (New-Glyph ([string][char]$DbGlyphs[$it.Cat]) 40 '#FFFFFF') $it.Titulo $it.Sub $task $false '' 'info' $script:DbChecks
+        if ($it.Aviso) { $w = New-Text $it.Aviso 12 '#F5B451'; $w.Margin = '0,3,0,0'; [void]$r.Stack.Children.Add($w) }
+        $r.Check.Add_Checked({ Update-DebloatTotal }); $r.Check.Add_Unchecked({ Update-DebloatTotal })
+    }
+    Update-DebloatTotal
+} catch {
+    Write-Log "ERRO ao ler o debloat.json: $($_.Exception.Message)"
+    $DbTotal.Text = 'Não foi possível carregar as opções'; $DbSub.Text = 'O arquivo presets\debloat.json está faltando ou com erro.'
+    $DbRecBtn.IsEnabled = $false; $DbApplyBtn.IsEnabled = $false
+}
+function Start-Debloat([string]$Title) {
+    if ($script:Job) { return }
+    $tasks = @(foreach ($c in $script:DbChecks) { if ($c.IsChecked) { $c.Tag } })
+    if (-not $tasks.Count) { [void](Show-Message ('Selecione pelo menos uma opção ou use o Recomendado.') ('Debloat')); return }
+    $n = 0; foreach ($t in $tasks) { $n += $t.Ajustes }
+    $msg = "$(if ($tasks.Count -eq 1) { '1 opção será aplicada' } else { "$($tasks.Count) opções serão aplicadas" }) ($n ajustes do Windows)."
+    # Os avisos mais sérios aparecem inteiros; os outros estão em amarelo na própria lista
+    $serio = @($tasks | Where-Object { $_.Id -in 'uac', 'vbs', 'sac', 'rede' } | ForEach-Object { "  •  $($_.Name): $($_.Aviso)" })
+    if ($serio.Count) { $msg += "`n`nAtenção:`n$($serio -join "`n")" }
+    $msg += "`n`nA barra de tarefas pisca e as janelas do Explorador abertas são fechadas."
+    $msg += ' Um ponto de restauração é sempre criado antes.'
+    if ((Show-Message ("$msg`n`nContinuar?") ($Title) ('YesNo') ($(if ($serio.Count) { 'Warning' } else { 'Question' }))) -ne 'Yes') { return }
+    Write-Log "$($Title): $($tasks.Count) opção(ões)..."
+    $sync.DbRefused = 0
+    Show-Page 'NavLog'
+    Start-Work 'debloat' (@($tasks) + (New-Task 'debloat-fim' 'Atualizar a área de trabalho' 9)) $false 'Debloat aplicado!'
+}
+function Complete-Debloat {
+    foreach ($c in $script:DbChecks) {
+        if (-not @($sync.Done | Where-Object { $_.Kind -eq 'debloat' -and $_.Id -eq $c.Tag.Id }).Count) { continue }
+        $c.IsChecked = $false
+        $head = $script:CheckUi[$c].Head
+        while ($head.Children.Count -gt 1) { $head.Children.RemoveAt(1) }
+        [void]$head.Children.Add((New-Badge 'Aplicado' 'ok'))
+    }
+    if ($sync.DbRefused) { [void]$sync.Notices.Add("O Windows recusou $($sync.DbRefused) ajuste(s). A lista está no Registro.") }
+}
+$DbRecBtn.Add_Click({
+    if ($script:Job) { return }
+    foreach ($c in $script:DbChecks) { $c.IsChecked = $true }
+    Start-Debloat 'Debloat recomendado'
+})
+$DbApplyBtn.Add_Click({ Start-Debloat 'Debloat' })
+$DbNoneBtn.Add_Click({ foreach ($c in $script:DbChecks) { $c.IsChecked = $false } })
+
 # ---------------------------------------------------------------- aba Eventos (Visualizador de Eventos)
 if (-not ('HaycanOptimizer.EvRow' -as [type])) {
     Add-Type -TypeDefinition @'
@@ -4271,7 +4644,7 @@ $EvLoadScript = {
 $SevStyle = @{
     alta  = @('Atenção', '#3A1A1E', '#F87171')
     media = @('Verificar', '#3A2A10', '#F5B451')
-    baixa = @('Geralmente inofensivo', '#14301F', '#4ADE80')
+    baixa = @('Geralmente inofensivo', '#14233F', '#4F8CFF')
 }
 $SevRank = @{ alta = 0; media = 1; '' = 2; baixa = 3 }
 
@@ -4778,8 +5151,8 @@ function Set-EvEmpty([string]$Text, [string]$Kind = 'ok') {
     if (-not $Text) { $EvEmpty.Visibility = 'Collapsed'; return }
     $EvEmpty.Visibility = 'Visible'; $EvEmptyText.Text = $Text
     switch ($Kind) {
-        'ok'   { $EvEmptyIcon.Text = [string][char]0xE73E; $EvEmptyIcon.Foreground = '#4ADE80' }
-        'load' { $EvEmptyIcon.Text = [string][char]0xE895; $EvEmptyIcon.Foreground = '#7AB0FF' }
+        'ok'   { $EvEmptyIcon.Text = [string][char]0xE73E; $EvEmptyIcon.Foreground = '#4F8CFF' }
+        'load' { $EvEmptyIcon.Text = [string][char]0xE895; $EvEmptyIcon.Foreground = '#4F8CFF' }
         'err'  { $EvEmptyIcon.Text = [string][char]0xEA39; $EvEmptyIcon.Foreground = '#F87171' }
     }
 }
@@ -4925,7 +5298,7 @@ foreach ($c in $EvP1, $EvP7, $EvP30, $EvLAll, $EvLSys, $EvLApp) { $c.Add_Checked
 foreach ($c in $EvCrit, $EvErr, $EvGroup, $EvHide) { $c.Add_Checked({ Update-EvList }); $c.Add_Unchecked({ Update-EvList }) }
 $NavEvents.Add_Checked({ if ($null -eq $script:EvAll -and -not $script:EvPs) { Start-EvLoad } })
 
-$Pages = @{ NavHome = $PageHome; NavDrivers = $PageDrivers; NavApps = $PageApps; NavPresets = $PagePresets; NavPlugins = $PagePlugins; NavBackup = $PageBackup; NavClean = $PageClean; NavEvents = $PageEvents; NavLog = $PageLog }
+$Pages = @{ NavHome = $PageHome; NavDrivers = $PageDrivers; NavApps = $PageApps; NavPresets = $PagePresets; NavDebloat = $PageDebloat; NavPlugins = $PagePlugins; NavBackup = $PageBackup; NavClean = $PageClean; NavEvents = $PageEvents; NavLog = $PageLog }
 function Show-Page([string]$Nav) {
     foreach ($k in $Pages.Keys) { $Pages[$k].Visibility = $(if ($k -eq $Nav) { 'Visible' } else { 'Collapsed' }) }
     (Get-Variable -Name $Nav -ValueOnly).IsChecked = $true
@@ -4975,7 +5348,7 @@ $script:Job = $null
 $script:AfterWork = $null   # o que fazer quando a tarefa atual terminar sem erro
 
 function Set-Busy([bool]$b) {
-    foreach ($c in $InstallBtn, $ScanBtn, $AllBtn, $NoneBtn, $DriverPanel, $WUPanel, $AppPanel, $PresetPanel, $PluginPanel, $RestoreCb, $BkPanel, $BkPickBtn, $BkBatBtn, $ShBtn, $ShCancel, $CleanPanel, $CleanBtn, $CleanScanBtn) { $c.IsEnabled = -not $b }
+    foreach ($c in $UpdBtn, $InstallBtn, $ScanBtn, $AllBtn, $NoneBtn, $DriverPanel, $WUPanel, $AppPanel, $PresetPanel, $DbPanel, $DbNoneBtn, $DbApplyBtn, $DbRecBtn, $PluginPanel, $RestoreCb, $BkPanel, $BkPickBtn, $BkBatBtn, $ShBtn, $ShCancel, $CleanPanel, $CleanBtn, $CleanScanBtn) { $c.IsEnabled = -not $b }
 }
 
 function Start-Work([string]$Mode, $Tasks, [bool]$NoRestorePoint = $false, [string]$DoneText = 'Tudo instalado!') {
@@ -5011,8 +5384,21 @@ function Update-StatusDetail {
     $StatusDetail.Visibility = $(if ($d) { 'Visible' } else { 'Collapsed' })
 }
 
+# Título da Visão geral: soma a situação dos drivers com os pendentes que o Windows Update encontrou
+function Update-Hero {
+    $wu = @($sync.WUResults).Count
+    $n = $script:HomePend + $wu
+    $HeroTitle.Text = if (-not $n) { 'Seu PC está em dia.' } elseif ($n -eq 1) { '1 item para revisar.' } else { "$n itens para revisar." }
+    $HeroSub.Text = if ($wu) { "Windows Update: $wu driver$(if ($wu -gt 1) { 's' }) pendente$(if ($wu -gt 1) { 's' }) na aba Drivers." }
+                    elseif ($n) { 'Veja a situação logo abaixo.' }
+                    else { 'Drivers conferidos agora. Escolha programas, presets e ajustes nas abas ao lado.' }
+    $HeroIcon.Text = [string][char]$(if ($n) { 0xE7BA } else { 0xE930 })
+    $HeroIcon.Foreground = $(if ($n) { '#F5B451' } else { '#4F8CFF' })
+}
+
 function Show-WUResults {
     $script:WUChecks.Clear()
+    Update-Hero
     $res = @($sync.WUResults)
     if (-not $res.Count) { Set-WUPlaceholder 'Nenhum driver pendente no Windows Update. Tudo em dia!'; Update-Summary; return }
     $WUPanel.Children.Clear()
@@ -5036,7 +5422,7 @@ function Set-InstalledChecks {
         $ui = $script:CheckUi[$c]
         if (-not $ui) { continue }
         if ($ui.Sub) {
-            $ui.Sub.Text = 'Instalado · atualizar'; $ui.Sub.Foreground = '#4ADE80'
+            $ui.Sub.Text = 'Instalado · atualizar'; $ui.Sub.Foreground = '#4F8CFF'
         } elseif ($ui.Head) {
             while ($ui.Head.Children.Count -gt 1) { $ui.Head.Children.RemoveAt(1) }   # troca o badge antigo
             [void]$ui.Head.Children.Add((New-Badge $(if ($c.Tag.Kind -like 'preset-*') { 'Aplicado' } else { 'Instalado' }) 'ok'))
@@ -5053,10 +5439,12 @@ function Complete-Work {
     $j.PS.Dispose(); $j.RS.Dispose()
     Set-Busy $false
     if ($j.Mode -eq 'scan') { Show-WUResults; return }
+    if ($j.Mode -eq 'update') { Complete-Update; return }
     if ($j.Mode -like 'shaders*') { Complete-ShaderStage $j.Mode ([int]$sync.Fails); return }
     if ($j.Mode -eq 'clean-scan') { Update-CleanSizes; return }
     if ($j.Mode -eq 'clean') { Complete-Clean; return }
 
+    if ($j.Mode -eq 'debloat') { Complete-Debloat }
     Set-InstalledChecks
     Update-BackupStatus
     # Próximo passo pendente (ex.: configurar o OBS depois de instalá-lo)
@@ -5069,7 +5457,7 @@ function Complete-Work {
     $msg = if ($sync.Fails) { "Concluído com $($sync.Fails) erro(s). Veja os detalhes no Registro." } else { $j.Done }
     if ($sync.Notices.Count) { $msg += "`n`n" + ($sync.Notices -join "`n`n") }
     if ($sync.NeedReboot) {
-        $r = (Show-Message ("$msg`n`nÉ preciso reiniciar o computador para concluir os drivers. Reiniciar agora?") ('Haycan') ('YesNo') ('Question'))
+        $r = (Show-Message ("$msg`n`nÉ preciso reiniciar o computador para concluir as mudanças. Reiniciar agora?") ('Haycan') ('YesNo') ('Question'))
         if ($r -eq 'Yes') { Restart-Computer -Force }
     } else {
         [void](Show-Message ($msg) ('Haycan') ('OK') ('Information'))
@@ -5097,6 +5485,59 @@ $win.Add_Closing({
     }
 })
 
+# ---------------------------------------------------------------- atualização do próprio programa (releases do GitHub)
+$script:Update = $null   # @{ Version; Page; Url; Sha256 } quando há versão mais nova
+function Start-UpdateCheck {
+    $ps = [powershell]::Create()
+    [void]$ps.AddScript({
+        param($Repo)
+        [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+        $r = Invoke-RestMethod "https://api.github.com/repos/$Repo/releases/latest" -Headers @{ 'User-Agent' = 'Haycan' } -TimeoutSec 20
+        $a = @($r.assets | Where-Object { $_.name -eq 'Haycan.exe' })[0]
+        @{ Version = ([string]$r.tag_name).TrimStart('v', 'V'); Page = [string]$r.html_url; Url = [string]$a.browser_download_url
+           Sha256 = $(if ([string]$a.digest -match '^sha256:([0-9a-fA-F]{64})$') { $Matches[1] } else { '' }) }
+    }.ToString()).AddArgument($AppRepo)
+    $script:UpdateJob = @{ PS = $ps; Handle = $ps.BeginInvoke() }
+}
+function Complete-UpdateCheck {
+    $j = $script:UpdateJob; $script:UpdateJob = $null
+    try {
+        $r = @($j.PS.EndInvoke($j.Handle))[0]
+        if (-not $r) { throw $(if ($j.PS.Streams.Error.Count) { "$($j.PS.Streams.Error[0])" } else { 'sem resposta' }) }
+        if ([version]$r.Version -le [version]$AppVersion) { Write-Log "Haycan $AppVersion (mais recente no GitHub: $($r.Version))."; return }
+        $script:Update = $r
+        $UpdTitle.Text = "Nova versão do Haycan: $($r.Version)"
+        $auto = $HaycanExe -and $r.Url -and $r.Sha256
+        $UpdSub.Text = "Você está usando a $AppVersion. " + $(if ($auto) { 'O programa baixa a nova e abre de novo sozinho.' } else { 'Baixe a nova na página do GitHub.' })
+        $UpdBtn.Content = if ($auto) { 'Atualizar agora' } else { 'Abrir página' }
+        $UpdBar.Visibility = 'Visible'
+        Write-Log "Nova versão do Haycan disponível: $($r.Version) (instalada: $AppVersion)."
+    } catch { Write-Log "Haycan $AppVersion. Não consegui verificar se há versão nova: $($_.Exception.Message)" }
+    finally { $j.PS.Dispose() }
+}
+$UpdBtn.Add_Click({
+    $u = $script:Update
+    if (-not ($HaycanExe -and $u.Url -and $u.Sha256)) { Start-Process $u.Page; return }
+    $sync.UpdateError = 'a atualização não terminou'
+    Start-Work 'update' @(New-Task 'update' 'Haycan' 1 @{ Url = $u.Url; Sha256 = $u.Sha256; Version = $u.Version; Dest = (Join-Path (Split-Path $Root) 'Haycan.exe') }) $true
+})
+function Complete-Update {
+    if ($sync.UpdateError) {
+        $r = Show-Message "Não foi possível atualizar: $($sync.UpdateError).`n`nNada foi alterado. Abrir a página de download?" 'Atualização do Haycan' 'YesNo' 'Warning'
+        if ($r -eq 'Yes') { Start-Process $script:Update.Page }
+        return
+    }
+    $novo = Join-Path (Split-Path $Root) 'Haycan.exe'
+    # Troca também o .exe que a pessoa abre. Se não der (pen drive removido, por exemplo), o antigo continua abrindo a versão nova
+    try { if ($novo -ne $HaycanExe) { Copy-Item -LiteralPath $novo -Destination $HaycanExe -Force } }
+    catch { Write-Log "Aviso: não consegui trocar $HaycanExe ($($_.Exception.Message))." }
+    try {
+        Start-Process -FilePath $novo -ArgumentList "--aguardar $PID --exe `"$HaycanExe`""
+        $win.Close()
+    } catch { [void](Show-Message "A versão nova foi baixada, mas não abriu: $($_.Exception.Message)" 'Atualização do Haycan' 'OK' 'Error') }
+}
+Start-UpdateCheck
+
 $timer = New-Object Windows.Threading.DispatcherTimer
 $timer.Interval = [TimeSpan]::FromMilliseconds(120)
 $timer.Add_Tick({
@@ -5109,8 +5550,81 @@ $timer.Add_Tick({
     if ($sync.Progress -lt 0) { $Progress.Value = ($Progress.Value + 1.5) % 100 }   # animação enquanto não há porcentagem
     else { $Progress.Value = $sync.Progress }
     if ($script:Job -and $script:Job.Handle.IsCompleted) { Complete-Work }
+    if ($script:UpdateJob -and $script:UpdateJob.Handle.IsCompleted) { Complete-UpdateCheck }
 })
 $timer.Start()
+
+# ---------------------------------------------------------------- uso do PC ao vivo (Visão geral)
+if (-not ('HaycanOptimizer.PcStats' -as [type])) {
+    Add-Type -TypeDefinition @'
+using System;
+using System.IO;
+using System.Net.NetworkInformation;
+using System.Runtime.InteropServices;
+using System.Threading;
+namespace HaycanOptimizer {
+public static class PcStats {
+    [StructLayout(LayoutKind.Sequential)] struct Mem { public uint Len, Load; public ulong Total, Avail, PT, PA, VT, VA, VX; }
+    [DllImport("kernel32.dll")] static extern bool GlobalMemoryStatusEx(ref Mem m);
+    [DllImport("kernel32.dll")] static extern bool GetSystemTimes(out long idle, out long kernel, out long user);
+    static long idle0, busy0, tick0; static double rx0 = -1; static Timer timer; static int running;
+    // cpu %, memória %, memória usada, memória total, download B/s, online, disco %, disco livre
+    public static volatile double[] Last;
+    public static void Start() { long k, u; GetSystemTimes(out idle0, out k, out u); busy0 = k + u; timer = new Timer(Tick, null, 700, 1500); }
+    public static void Stop() { if (timer != null) timer.Dispose(); }
+    static void Tick(object o) {
+        if (Interlocked.Exchange(ref running, 1) == 1) return;
+        try {
+            double[] r = new double[8]; long i, k, u;
+            GetSystemTimes(out i, out k, out u); long all = k + u - busy0;
+            if (all > 0) r[0] = Math.Max(0, Math.Min(100, 100.0 * (all - (i - idle0)) / all));
+            idle0 = i; busy0 = k + u;
+            Mem m = new Mem(); m.Len = (uint)Marshal.SizeOf(typeof(Mem)); GlobalMemoryStatusEx(ref m);
+            r[1] = m.Load; r[2] = m.Total - m.Avail; r[3] = m.Total;
+            double rx = 0;   // maior contador entre as placas com gateway: uma VPN não conta o tráfego duas vezes
+            foreach (NetworkInterface n in NetworkInterface.GetAllNetworkInterfaces())
+                if (n.OperationalStatus == OperationalStatus.Up && n.GetIPProperties().GatewayAddresses.Count > 0) { r[5] = 1; rx = Math.Max(rx, n.GetIPStatistics().BytesReceived); }
+            long t = Environment.TickCount;
+            if (rx0 >= 0 && t > tick0 && rx >= rx0) r[4] = (rx - rx0) * 1000 / (t - tick0);
+            rx0 = rx; tick0 = t;
+            DriveInfo d = new DriveInfo(Path.GetPathRoot(Environment.SystemDirectory));
+            r[6] = 100.0 * (d.TotalSize - d.TotalFreeSpace) / d.TotalSize; r[7] = d.TotalFreeSpace;
+            Last = r;
+        } catch {} finally { running = 0; }
+    }
+}
+}
+'@
+}
+$script:StatHist = @{ Cpu = New-Object Collections.ArrayList; Ram = New-Object Collections.ArrayList }
+function Update-Spark($Line, $Hist, [double]$Value) {
+    [void]$Hist.Add($Value); if ($Hist.Count -gt 20) { $Hist.RemoveAt(0) }
+    $pts = New-Object Windows.Media.PointCollection
+    for ($i = 0; $i -lt $Hist.Count; $i++) { $pts.Add((New-Object Windows.Point((($i + 20 - $Hist.Count) * 48 / 19), (22 - 20 * $Hist[$i] / 100)))) }
+    $Line.Points = $pts
+}
+$script:StatLast = $null
+function Update-Stats {
+    $s = [HaycanOptimizer.PcStats]::Last
+    if ($null -eq $s -or [object]::ReferenceEquals($s, $script:StatLast)) { return }
+    $script:StatLast = $s
+    $CpuUse.Text = '{0:N0}%' -f $s[0]; Update-Spark $CpuLine $script:StatHist.Cpu $s[0]
+    $RamUse.Text = '{0:N0}%' -f $s[1]; Update-Spark $RamLine $script:StatHist.Ram $s[1]
+    $RamSub.Text = "$(Format-Bytes $s[2]) de $(Format-Bytes $s[3])"
+    $on = $s[5] -gt 0
+    $NetUse.Text = if ($on) { 'Online' } else { 'Offline' }
+    $NetDot.Fill = if ($on) { '#4F8CFF' } else { '#F87171' }
+    $NetSub.Text = if ($s[4] -ge 1KB) { "↓ $(Format-Bytes $s[4])/s" } else { '↓ 0 KB/s' }
+    $DiskUse.Text = '{0:N0}%' -f $s[6]; $DiskSub.Text = "$(Format-Bytes $s[7]) livres"; $DiskBar.Value = $s[6]
+}
+[HaycanOptimizer.PcStats]::Start()
+$statTimer = New-Object Windows.Threading.DispatcherTimer
+$statTimer.Interval = [TimeSpan]::FromMilliseconds(500)
+$statTimer.Add_Tick({ if ($win.WindowState -ne 'Minimized') { Update-Stats } })
+$statTimer.Start()
+
+# Título da Visão geral conforme a situação dos drivers
+Update-Hero
 
 Update-Summary
 Write-Log "Processador: $($hw.CpuName)"
@@ -5141,4 +5655,4 @@ $win.Add_ContentRendered({ $splash.Close(); $win.Activate() })
 # Limpeza de shaders em andamento (o PC reiniciou no meio): continua de onde parou
 if ($TesteFecharEm -le 0) { $win.Add_ContentRendered({ Resume-ShaderClean }) }
 [void]$win.ShowDialog()
-$timer.Stop()
+$timer.Stop(); $statTimer.Stop(); [HaycanOptimizer.PcStats]::Stop()

@@ -1,0 +1,639 @@
+{ "Versao": 1, "Itens": [
+  {"Id": "telemetria", "Cat": "Privacidade", "Titulo": "Desligar telemetria", "Sub": "Reduz ao mínimo os dados de diagnóstico enviados à Microsoft e acaba com os pedidos de opinião.", "Aviso": "", "Reinicia": true, "Ajustes": 4, "Ops": [
+    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\DiagTrack", "n": "Start", "v": 3, "t": "D", "x": 1},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Diagnostics\\DiagTrack", "n": "ShowedToastAtLevel", "v": 1, "t": "D"},
+    {"op": "reg", "k": "HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection", "n": "AllowTelemetry", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\DataCollection", "n": "AllowTelemetry", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\DataCollection", "n": "AllowTelemetry", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\DataCollection", "n": "MaxTelemetryAllowed", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\DataCollection", "n": "MaxTelemetryAllowed", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection", "n": "AllowTelemetry", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat", "n": "AITEnable", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat", "n": "AITEnable", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Privacy", "n": "TailoredExperiencesWithDiagnosticDataEnabled", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Policies\\Microsoft\\Windows\\CloudContent", "n": "DisableTailoredExperiencesWithDiagnosticData", "v": null},
+    {"op": "reg", "k": "HKLM\\Software\\Policies\\Microsoft\\Windows\\CloudContent", "n": "DisableTailoredExperiencesWithDiagnosticData", "v": null},
+    {"op": "reg", "k": "HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection", "n": "DoNotShowFeedbackNotifications", "v": 1, "t": "D"},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection", "n": "DoNotShowFeedbackNotifications", "v": 1, "t": "D"},
+    {"op": "reg", "k": "HKCU\\SOFTWARE\\Microsoft\\Siuf\\Rules", "n": "NumberOfSIUFInPeriod", "v": 0, "t": "D"}
+  ] },
+  {"Id": "tarefas", "Cat": "Privacidade", "Titulo": "Desligar tarefas de coleta de dados", "Sub": "Desativa tarefas agendadas de compatibilidade, programa de experiência do usuário, diagnóstico de disco, mapas e similares.", "Aviso": "", "Reinicia": false, "Ajustes": 14, "Ops": [
+    {"op": "tarefa", "k": "\\Microsoft\\Windows\\Application Experience\\Microsoft Compatibility Appraiser"},
+    {"op": "tarefa", "k": "\\Microsoft\\Windows\\Application Experience\\ProgramDataUpdater"},
+    {"op": "tarefa", "k": "\\Microsoft\\Windows\\Customer Experience Improvement Program\\Consolidator"},
+    {"op": "tarefa", "k": "\\Microsoft\\Windows\\Customer Experience Improvement Program\\UsbCeip"},
+    {"op": "tarefa", "k": "\\Microsoft\\Windows\\DiskDiagnostic\\Microsoft-Windows-DiskDiagnosticDataCollector"},
+    {"op": "tarefa", "k": "\\Microsoft\\Windows\\Feedback\\Siuf\\DmClient"},
+    {"op": "tarefa", "k": "\\Microsoft\\Windows\\Feedback\\Siuf\\DmClientOnScenarioDownload"},
+    {"op": "tarefa", "k": "\\Microsoft\\Windows\\PI\\Sqm-Tasks"},
+    {"op": "tarefa", "k": "\\Microsoft\\Windows\\Application Experience\\MareBackup"},
+    {"op": "tarefa", "k": "\\Microsoft\\Windows\\Application Experience\\StartupAppTask"},
+    {"op": "tarefa", "k": "\\Microsoft\\Windows\\Maps\\MapsUpdateTask"},
+    {"op": "tarefa", "k": "\\Microsoft\\Windows\\Autochk\\Proxy"},
+    {"op": "tarefa", "k": "\\Microsoft\\Windows\\Shell\\FamilySafetyMonitor"},
+    {"op": "tarefa", "k": "\\Microsoft\\Windows\\Power Efficiency Diagnostics\\AnalyzeSystem"}
+  ] },
+  {"Id": "relatorios", "Cat": "Privacidade", "Titulo": "Desligar relatórios de erro", "Sub": "O Windows deixa de enviar relatórios quando um programa trava.", "Aviso": "", "Reinicia": true, "Ajustes": 3, "Ops": [
+    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\WerSvc", "n": "Start", "v": 3, "t": "D", "x": 1},
+    {"op": "tarefa", "k": "\\Microsoft\\Windows\\Windows Error Reporting\\QueueReporting"},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Error Reporting", "n": "Disabled", "v": 1, "t": "D"},
+    {"op": "reg", "k": "HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Error Reporting", "n": "Disabled", "v": 1, "t": "D"}
+  ] },
+  {"Id": "anuncios", "Cat": "Privacidade", "Titulo": "Remover anúncios e sugestões", "Sub": "Tira conteúdo promocional do Windows e das Configurações e desliga o ID de anúncio.", "Aviso": "", "Reinicia": false, "Ajustes": 8, "Ops": [
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "n": "ContentDeliveryAllowed", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "n": "SubscribedContentEnabled", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "n": "FeatureManagementEnabled", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "n": "SoftLandingEnabled", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo", "n": "Enabled", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\CPSS\\Store\\AdvertisingInfo", "n": "Value", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\AdvertisingInfo", "n": "DisabledByGroupPolicy", "v": 1, "t": "D"},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AdvertisingInfo", "n": "DisabledByGroupPolicy", "v": 1, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "n": "SubscribedContent-338393Enabled", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "n": "SubscribedContent-353694Enabled", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "n": "SubscribedContent-353696Enabled", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\SystemSettings\\AccountNotifications", "n": "EnableAccountNotifications", "v": 0, "t": "D"}
+  ] },
+  {"Id": "appsugeridos", "Cat": "Privacidade", "Titulo": "Bloquear apps instalados sozinhos", "Sub": "Impede o Windows de instalar jogos e apps patrocinados sem pedir.", "Aviso": "", "Reinicia": false, "Ajustes": 4, "Ops": [
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "n": "OemPreInstalledAppsEnabled", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "n": "PreInstalledAppsEnabled", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "n": "PreInstalledAppsEverEnabled", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "n": "SilentInstalledAppsEnabled", "v": 0, "t": "D"}
+  ] },
+  {"Id": "rastreio", "Cat": "Privacidade", "Titulo": "Desligar rastreio de uso e idioma", "Sub": "Não registra quais apps você abre nem mostra sua lista de idiomas aos sites.", "Aviso": "", "Reinicia": false, "Ajustes": 2, "Ops": [
+    {"op": "reg", "k": "HKCU\\Control Panel\\International\\User Profile", "n": "HttpAcceptLanguageOptOut", "v": 1, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "n": "Start_TrackProgs", "v": 0, "t": "D"}
+  ] },
+  {"Id": "digitacao", "Cat": "Privacidade", "Titulo": "Desligar coleta de voz e digitação", "Sub": "Desliga a fala on-line, o dicionário pessoal de digitação e a ativação de apps por voz.", "Aviso": "", "Reinicia": false, "Ajustes": 7, "Ops": [
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Speech_OneCore\\Settings\\OnlineSpeechPrivacy", "n": "HasAccepted", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\SOFTWARE\\Policies\\Microsoft\\InputPersonalization", "n": "AllowInputPersonalization", "v": null},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Policies\\Microsoft\\InputPersonalization", "n": "AllowInputPersonalization", "v": null},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Narrator\\NoRoam", "n": "OnlineServicesEnabled", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Narrator\\NoRoam", "n": "ScriptingEnabled", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\CPSS\\Store\\InkingAndTypingPersonalization", "n": "Value", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Personalization\\Settings", "n": "AcceptedPrivacyPolicy", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\InputPersonalization", "n": "RestrictImplicitTextCollection", "v": 1, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\InputPersonalization\\TrainedDataStore", "n": "HarvestContacts", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Input\\TIPC", "n": "Enabled", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\CPSS\\Store\\ImproveInkingAndTyping", "n": "Value", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\SpeechOneCore\\Settings", "n": "AgentActivationEnabled", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\SpeechOneCore\\Settings", "n": "AgentActivationLastUsed", "v": 0, "t": "D"}
+  ] },
+  {"Id": "pesquisa", "Cat": "Privacidade", "Titulo": "Desligar histórico e destaques da pesquisa", "Sub": "Pesquisa sem histórico, sem destaques, sem conteúdo da nuvem e sem Cortana.", "Aviso": "", "Reinicia": false, "Ajustes": 5, "Ops": [
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\SearchSettings", "n": "IsDeviceSearchHistoryEnabled", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\SearchSettings", "n": "IsDynamicSearchBoxEnabled", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\SearchSettings", "n": "IsMSACloudSearchEnabled", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\SearchSettings", "n": "IsAADCloudSearchEnabled", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search", "n": "AllowCortana", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search", "n": "AllowCortana", "v": 0, "t": "D"}
+  ] },
+  {"Id": "localizacao", "Cat": "Privacidade", "Titulo": "Desligar localização", "Sub": "Nenhum app recebe a localização do PC.", "Aviso": "Mapas, clima e o fuso horário automático deixam de se localizar sozinhos.", "Reinicia": false, "Ajustes": 1, "Ops": [
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\location", "n": "Value", "v": "Deny", "t": "S"},
+    {"op": "reg", "k": "HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\LocationAndSensors", "n": "DisableLocation", "v": null},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\LocationAndSensors", "n": "DisableLocation", "v": null}
+  ] },
+  {"Id": "permissoes", "Cat": "Privacidade", "Titulo": "Limitar permissões dos apps", "Sub": "Bloqueia o acesso às informações da conta e ao diagnóstico de outros apps. Câmera e microfone continuam permitidos.", "Aviso": "", "Reinicia": false, "Ajustes": 4, "Ops": [
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\webcam", "n": "Value", "v": "Allow", "t": "S"},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\microphone", "n": "Value", "v": "Allow", "t": "S"},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\userAccountInformation", "n": "Value", "v": "Deny", "t": "S"},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\appDiagnostics", "n": "Value", "v": "Deny", "t": "S"}
+  ] },
+  {"Id": "onedrive", "Cat": "Privacidade", "Titulo": "Bloquear backup automático do OneDrive", "Sub": "O OneDrive deixa de oferecer para mover Documentos, Imagens e Área de Trabalho para a nuvem.", "Aviso": "", "Reinicia": false, "Ajustes": 1, "Ops": [
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Policies\\Microsoft\\OneDrive", "n": "KFMBlockOptIn", "v": 1, "t": "D"},
+    {"op": "reg", "k": "HKCU\\SOFTWARE\\Policies\\Microsoft\\OneDrive", "n": "KFMBlockOptIn", "v": 1, "t": "D"}
+  ] },
+  {"Id": "copilot", "Cat": "Copilot e IA", "Titulo": "Desligar o Copilot", "Sub": "Desliga o Copilot do Windows, a tecla dedicada, as sugestões e o acesso dele ao microfone.", "Aviso": "", "Reinicia": false, "Ajustes": 8, "Ops": [
+    {"op": "reg", "k": "HKCU\\Software\\Policies\\Microsoft\\Windows\\WindowsCopilot", "n": "TurnOffWindowsCopilot", "v": 1, "t": "D", "b": 22000},
+    {"op": "reg", "k": "HKLM\\Software\\Policies\\Microsoft\\Windows\\WindowsCopilot", "n": "TurnOffWindowsCopilot", "v": 1, "t": "D", "b": 22000},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\CopilotKey", "n": "SetCopilotHardwareKey", "v": "", "t": "S", "b": 22000},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI", "n": "AllowCopilotRuntime", "v": 0, "t": "D", "b": 22000},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\Shell\\Copilot", "n": "IsCopilotAvailable", "v": 0, "t": "D", "b": 22000},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\Shell\\Copilot\\BingChat", "n": "IsUserEligible", "v": 0, "t": "D", "b": 22000},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\microphone\\Microsoft.Copilot_8wekyb3d8bbwe", "n": "Value", "v": "Deny", "t": "S", "b": 22000},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\microphone\\Microsoft.MicrosoftOfficeHub_8wekyb3d8bbwe", "n": "Value", "v": "Deny", "t": "S", "b": 22000},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "n": "ShowCopilotNudges", "v": 0, "t": "D", "b": 22000},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent", "n": "DisableConsumerAccountStateContent", "v": 1, "t": "D", "b": 22000}
+  ] },
+  {"Id": "recall", "Cat": "Copilot e IA", "Titulo": "Desligar Recall e Click to Do", "Sub": "O Windows não tira capturas da tela nem analisa o que aparece nela.", "Aviso": "", "Reinicia": false, "Ajustes": 5, "Ops": [
+    {"op": "tarefa", "k": "\\Microsoft\\Windows\\WindowsAI\\RecallConfiguration", "b": 22000},
+    {"op": "tarefa", "k": "\\Microsoft\\Windows\\WindowsAI\\RecallPipeline", "b": 22000},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI", "n": "DisableAIDataAnalysis", "v": 1, "t": "D", "b": 22000},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI", "n": "AllowRecallEnablement", "v": 0, "t": "D", "b": 22000},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI", "n": "TurnOffSavingSnapshots", "v": 1, "t": "D", "b": 22000},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI", "n": "DisableClickToDo", "v": 1, "t": "D", "b": 22000}
+  ] },
+  {"Id": "agentes", "Cat": "Copilot e IA", "Titulo": "Desligar agentes e modelos de IA do Windows", "Sub": "Bloqueia os agentes, os conectores e o acesso dos apps aos modelos de IA e desativa o serviço WSAIFabric.", "Aviso": "", "Reinicia": true, "Ajustes": 8, "Ops": [
+    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\WSAIFabricSvc", "n": "Start", "v": 4, "t": "D", "x": 1, "b": 22000},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI", "n": "DisableSettingsAgent", "v": 1, "t": "D", "b": 22000},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI", "n": "DisableAgentConnectors", "v": 1, "t": "D", "b": 22000},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI", "n": "DisableAgentWorkspaces", "v": 1, "t": "D", "b": 22000},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI", "n": "DisableRemoteAgentConnectors", "v": 1, "t": "D", "b": 22000},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\generativeAI", "n": "Value", "v": "Deny", "t": "S", "b": 22000},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy", "n": "LetAppsAccessGenerativeAI", "v": 2, "t": "D", "b": 22000},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\systemAIModels", "n": "Value", "v": "Deny", "t": "S", "b": 22000},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy", "n": "LetAppsAccessSystemAIModels", "v": 2, "t": "D", "b": 22000},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\systemAIModels", "n": "RecordUsageData", "v": 0, "t": "D", "b": 22000},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\input\\Settings", "n": "InsightsEnabled", "v": 0, "t": "D", "b": 22000}
+  ] },
+  {"Id": "paint", "Cat": "Copilot e IA", "Titulo": "Desligar a IA do Paint", "Sub": "Remove criador de imagens, cocriador, preenchimento, apagador generativo e remoção de fundo.", "Aviso": "", "Reinicia": false, "Ajustes": 5, "Ops": [
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Paint", "n": "DisableImageCreator", "v": 1, "t": "D", "b": 22000},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Paint", "n": "DisableCocreator", "v": 1, "t": "D", "b": 22000},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Paint", "n": "DisableGenerativeFill", "v": 1, "t": "D", "b": 22000},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Paint", "n": "DisableGenerativeErase", "v": 1, "t": "D", "b": 22000},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Paint", "n": "DisableRemoveBackground", "v": 1, "t": "D", "b": 22000}
+  ] },
+  {"Id": "edge", "Cat": "Copilot e IA", "Titulo": "Desligar a IA do Edge", "Sub": "Desliga Copilot, barra lateral, temas e recursos de IA do navegador.", "Aviso": "O Edge passa a mostrar que é gerenciado por uma organização.", "Reinicia": false, "Ajustes": 12, "Ops": [
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge", "n": "CopilotCDPPageContext", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge", "n": "CopilotPageContext", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge", "n": "HubsSidebarEnabled", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge", "n": "EdgeEntraCopilotPageContext", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge", "n": "Microsoft365CopilotChatIconEnabled", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge", "n": "EdgeHistoryAISearchEnabled", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge", "n": "ComposeInlineEnabled", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge", "n": "GenAILocalFoundationalModelSettings", "v": 1, "t": "D"},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge", "n": "BuiltInAIAPIsEnabled", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge", "n": "AIGenThemesEnabled", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge", "n": "DevToolsGenAiSettings", "v": 2, "t": "D"},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge", "n": "ShareBrowsingHistoryWithCopilotSearchAllowed", "v": 0, "t": "D"}
+  ] },
+  {"Id": "office", "Cat": "Copilot e IA", "Titulo": "Desligar a IA do Office", "Sub": "Desliga o Copilot no Word, Excel e OneNote e os serviços conectados.", "Aviso": "", "Reinicia": false, "Ajustes": 7, "Ops": [
+    {"op": "tarefa", "k": "\\Microsoft\\Office\\Office Actions Server"},
+    {"op": "reg", "k": "HKCU\\Software\\Policies\\Microsoft\\office\\16.0\\common\\ai\\training", "n": "optionalconnectedexperiencesenabled", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Policies\\Microsoft\\office\\16.0\\common\\privacy", "n": "controllerconnectedservicesenabled", "v": 2, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Policies\\Microsoft\\office\\16.0\\common\\privacy", "n": "usercontentdisabled", "v": 2, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Office\\16.0\\Word\\Options", "n": "EnableCopilot", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Office\\16.0\\Excel\\Options", "n": "EnableCopilot", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Office\\16.0\\OneNote\\Options\\Other", "n": "EnableCopilot", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Office\\16.0\\OneNote\\Options\\Other", "n": "EnableCopilotNotebooks", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Office\\16.0\\OneNote\\Options\\Other", "n": "EnableCopilotSkittle", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Policies\\Microsoft\\office\\16.0\\common\\ai", "n": "contentsafetyserviceenabled", "v": 0, "t": "D"}
+  ] },
+  {"Id": "jogos", "Cat": "Jogos e desempenho", "Titulo": "Prioridade para jogos", "Sub": "Mais CPU e GPU para o jogo, Modo de Jogo ligado e agendamento de GPU por hardware.", "Aviso": "", "Reinicia": true, "Ajustes": 8, "Ops": [
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\GameBar", "n": "AutoGameModeEnabled", "v": 1, "t": "D"},
+    {"op": "reg", "k": "HKLM\\System\\CurrentControlSet\\Control\\PriorityControl", "n": "Win32PrioritySeparation", "v": 38, "t": "D"},
+    {"op": "reg", "k": "HKLM\\Software\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile", "n": "SystemResponsiveness", "v": 10, "t": "D"},
+    {"op": "reg", "k": "HKLM\\Software\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games", "n": "Priority", "v": 6, "t": "D"},
+    {"op": "reg", "k": "HKLM\\Software\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games", "n": "Scheduling Category", "v": "High", "t": "S"},
+    {"op": "reg", "k": "HKLM\\Software\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games", "n": "GPU Priority", "v": 8, "t": "D"},
+    {"op": "reg", "k": "HKLM\\System\\CurrentControlSet\\Control\\GraphicsDrivers", "n": "HwSchMode", "v": 2, "t": "D"},
+    {"op": "reg", "k": "HKLM\\Software\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile", "n": "NetworkThrottlingIndex", "v": 10, "t": "D"}
+  ] },
+  {"Id": "video", "Cat": "Jogos e desempenho", "Titulo": "Opções de vídeo para jogos", "Sub": "Otimiza jogos em janela, desliga VRR do Windows, HDR automático e gerenciamento de cor e usa a nitidez clássica da NVIDIA. MPO, overlays e tela cheia ficam no padrão do Windows.", "Aviso": "", "Reinicia": true, "Ajustes": 10, "Ops": [
+    {"op": "lista", "k": "HKCU\\Software\\Microsoft\\DirectX\\UserGpuPreferences", "n": "DirectXUserGlobalSettings", "c": "SwapEffectUpgradeEnable", "v": "1"},
+    {"op": "lista", "k": "HKCU\\Software\\Microsoft\\DirectX\\UserGpuPreferences", "n": "DirectXUserGlobalSettings", "c": "VRROptimizeEnable", "v": "0"},
+    {"op": "lista", "k": "HKCU\\Software\\Microsoft\\DirectX\\UserGpuPreferences", "n": "DirectXUserGlobalSettings", "c": "AutoHDREnable", "v": "0", "b": 22000},
+    {"op": "reg", "k": "HKLM\\Software\\NVIDIA Corporation\\Global\\FTS", "n": "EnableGR535", "v": 0, "t": "D", "x": 1},
+    {"op": "reg", "k": "HKCU\\System\\GameConfigStore", "n": "GameDVR_FSEBehaviorMode", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\DWM", "n": "CompositionPolicy", "v": null},
+    {"op": "sub", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers\\MonitorDataStore", "n": "AutoColorManagementEnabled", "v": 0, "t": "D", "b": 22000},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Microsoft\\Windows\\Dwm", "n": "OverlayTestMode", "v": null},
+    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers", "n": "DisableOverlays", "v": null},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Microsoft\\Windows\\Dwm", "n": "OverlayMinFPS", "v": null}
+  ] },
+  {"Id": "gamedvr", "Cat": "Jogos e desempenho", "Titulo": "Desligar Game DVR e dicas da Game Bar", "Sub": "Sem gravação em segundo plano e sem abrir a Game Bar pelo controle.", "Aviso": "Gravar pela Game Bar deixa de funcionar.", "Reinicia": false, "Ajustes": 3, "Ops": [
+    {"op": "reg", "k": "HKCU\\System\\GameConfigStore", "n": "GameDVR_Enabled", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR", "n": "AppCaptureEnabled", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\GameDVR", "n": "AllowGameDVR", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\GameBar", "n": "UseNexusForGameBarEnabled", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\GameBar", "n": "ShowStartupPanel", "v": 0, "t": "D"}
+  ] },
+  {"Id": "mouse", "Cat": "Jogos e desempenho", "Titulo": "Mouse sem aceleração", "Sub": "Desliga a precisão do ponteiro e reduz o tempo de resposta ao passar o mouse.", "Aviso": "", "Reinicia": true, "Ajustes": 2, "Ops": [
+    {"op": "reg", "k": "HKCU\\Control Panel\\Mouse", "n": "MouseSpeed", "v": "0", "t": "S"},
+    {"op": "reg", "k": "HKCU\\Control Panel\\Mouse", "n": "MouseHoverTime", "v": "200", "t": "S"}
+  ] },
+  {"Id": "segundoplano", "Cat": "Jogos e desempenho", "Titulo": "Bloquear apps em segundo plano", "Sub": "Apps da Microsoft Store não rodam quando estão fechados.", "Aviso": "WhatsApp, Teams e outros apps da Store podem não avisar mensagens com a janela fechada.", "Reinicia": false, "Ajustes": 1, "Ops": [
+    {"op": "reg", "k": "HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy", "n": "LetAppsRunInBackground", "v": 2, "t": "D"},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy", "n": "LetAppsRunInBackground", "v": 2, "t": "D"}
+  ] },
+  {"Id": "vbs", "Cat": "Jogos e desempenho", "Titulo": "Desligar VBS e integridade de memória", "Sub": "Pode dar mais FPS ao tirar a proteção por virtualização.", "Aviso": "Reduz a segurança do Windows, e alguns anticheats podem exigir essa proteção ligada.", "Reinicia": true, "Ajustes": 2, "Ops": [
+    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard", "n": "EnableVirtualizationBasedSecurity", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard", "n": "RequirePlatformSecurityFeatures", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard", "n": "Locked", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard\\Scenarios\\HypervisorEnforcedCodeIntegrity", "n": "Enabled", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard\\Scenarios\\HypervisorEnforcedCodeIntegrity", "n": "Locked", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard\\Scenarios\\HypervisorEnforcedCodeIntegrity", "n": "WasEnabledBy", "v": 0, "t": "D"}
+  ] },
+  {"Id": "resposta", "Cat": "Jogos e desempenho", "Titulo": "Windows mais rápido ao responder", "Sub": "Menus sem atraso, programas de inicialização sem espera e menos demora com serviços travados.", "Aviso": "", "Reinicia": false, "Ajustes": 6, "Ops": [
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Serialize", "n": "StartupDelayInMSec", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Control Panel\\Desktop", "n": "JPEGImportQuality", "v": 100, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Control Panel\\Desktop", "n": "MenuShowDelay", "v": "0", "t": "S"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "n": "MultiTaskingAltTabFilter", "v": 3, "t": "D"},
+    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Control", "n": "SvcHostSplitThresholdInKB", "v": 3670016, "t": "D"},
+    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Control", "n": "ServicesPipeTimeout", "v": 30000, "t": "D"}
+  ] },
+  {"Id": "sysmain", "Cat": "Jogos e desempenho", "Titulo": "Desligar SysMain e Prefetch", "Sub": "O Windows deixa de pré-carregar programas na memória.", "Aviso": "Indicado só para SSD: em HD os programas podem abrir mais devagar.", "Reinicia": true, "Ajustes": 2, "Ops": [
+    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\SysMain", "n": "Start", "v": 4, "t": "D", "x": 1},
+    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\\PrefetchParameters", "n": "EnablePrefetcher", "v": 0, "t": "D"}
+  ] },
+  {"Id": "busca", "Cat": "Jogos e desempenho", "Titulo": "Pesquisa do Windows mais leve", "Sub": "Indexação só quando necessária, pesquisa apenas em locais indexados e sem WebView2.", "Aviso": "", "Reinicia": true, "Ajustes": 3, "Ops": [
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Search\\Preferences", "n": "WholeFileSystem", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\FeatureManagement\\Overrides\\8\\1694661260", "n": "EnabledState", "v": 1, "t": "D"},
+    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\FeatureManagement\\Overrides\\8\\1694661260", "n": "EnabledStateOptions", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\FeatureManagement\\Overrides\\8\\1694661260", "n": "Variant", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\FeatureManagement\\Overrides\\8\\1694661260", "n": "VariantPayload", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\FeatureManagement\\Overrides\\8\\1694661260", "n": "VariantPayloadKind", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\WSearch", "n": "Start", "v": 3, "t": "D", "x": 1}
+  ] },
+  {"Id": "sensor", "Cat": "Jogos e desempenho", "Titulo": "Desligar limpeza e manutenção automáticas", "Sub": "Desliga o Sensor de Armazenamento e a manutenção automática.", "Aviso": "Faça a limpeza de vez em quando pela aba Limpeza.", "Reinicia": false, "Ajustes": 2, "Ops": [
+    {"op": "reg", "k": "HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\StorageSense", "n": "AllowStorageSenseGlobal", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\StorageSense", "n": "AllowStorageSenseGlobal", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\Maintenance", "n": "MaintenanceDisabled", "v": 1, "t": "D"}
+  ] },
+  {"Id": "efeitos", "Cat": "Jogos e desempenho", "Titulo": "Reduzir efeitos visuais", "Sub": "Tira animações, sombras e esmaecimentos. Miniaturas, fontes suaves e conteúdo ao arrastar continuam ligados.", "Aviso": "", "Reinicia": true, "Ajustes": 18, "Ops": [
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\VisualEffects", "n": "VisualFXSetting", "v": 3, "t": "D"},
+    {"op": "bit", "k": "HKCU\\Control Panel\\Desktop", "n": "UserPreferencesMask", "i": 4, "m": 2, "v": 0},
+    {"op": "reg", "k": "HKCU\\Control Panel\\Desktop\\WindowMetrics", "n": "MinAnimate", "v": "0", "t": "S"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "n": "TaskbarAnimations", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\DWM", "n": "EnableAeroPeek", "v": 1, "t": "D"},
+    {"op": "bit", "k": "HKCU\\Control Panel\\Desktop", "n": "UserPreferencesMask", "i": 0, "m": 2, "v": 0},
+    {"op": "bit", "k": "HKCU\\Control Panel\\Desktop", "n": "UserPreferencesMask", "i": 1, "m": 8, "v": 0},
+    {"op": "bit", "k": "HKCU\\Control Panel\\Desktop", "n": "UserPreferencesMask", "i": 1, "m": 4, "v": 0},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\DWM", "n": "AlwaysHibernateThumbnails", "v": 0, "t": "D"},
+    {"op": "bit", "k": "HKCU\\Control Panel\\Desktop", "n": "UserPreferencesMask", "i": 1, "m": 32, "v": 0},
+    {"op": "bit", "k": "HKCU\\Control Panel\\Desktop", "n": "UserPreferencesMask", "i": 2, "m": 4, "v": 0},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "n": "IconsOnly", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "n": "ListviewAlphaSelect", "v": 1, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Control Panel\\Desktop", "n": "DragFullWindows", "v": "1", "t": "S"},
+    {"op": "bit", "k": "HKCU\\Control Panel\\Desktop", "n": "UserPreferencesMask", "i": 0, "m": 4, "v": 0},
+    {"op": "reg", "k": "HKCU\\Control Panel\\Desktop", "n": "FontSmoothing", "v": "2", "t": "S"},
+    {"op": "bit", "k": "HKCU\\Control Panel\\Desktop", "n": "UserPreferencesMask", "i": 0, "m": 8, "v": 0},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "n": "ListviewShadow", "v": 0, "t": "D"}
+  ] },
+  {"Id": "plano", "Cat": "Energia", "Titulo": "Energia no desempenho máximo", "Sub": "Ativa um plano Desempenho Máximo: na tomada, processador em 100% e sem suspensão ou economia no USB e no PCI Express.", "Aviso": "Gasta mais energia, e o botão de ligar do gabinete deixa de desligar o PC.", "Reinicia": false, "Ajustes": 29, "Ops": [
+    {"op": "plano", "g": "b2ccf2ee-8d34-4afe-82dd-cbc54fda0656"},
+    {"op": "energia", "s": "7516b95f-f776-4464-8c53-06167f40cc99", "k": "3c0bc021-c8a8-4e07-a973-6b14cbcb2b7e", "ac": 0, "dc": 300},
+    {"op": "energia", "s": "0012ee47-9041-4b5d-9b77-535fba8b1442", "k": "6738e2c4-e8a5-4a42-b16a-e040e769756e", "ac": 0, "dc": 600},
+    {"op": "energia", "s": "02f815b5-a5cf-4c84-bf20-649d1f75d3d8", "k": "4c793e7d-a264-42e1-87d3-7a0d2f523ccd", "ac": 0, "dc": 0},
+    {"op": "energia", "s": "0d7dbae2-4294-402a-ba8e-26777e8488cd", "k": "309dce9b-bef4-4119-9921-a851fb12f0f4", "ac": 1, "dc": 1},
+    {"op": "energia", "s": "19cbb8fa-5279-450e-9fac-8a3d5fedd0c1", "k": "12bbebe6-58d6-4636-95bb-3217ef867c1a", "ac": 0, "dc": 2},
+    {"op": "energia", "s": "238c9fa8-0aad-41ed-83f4-97be242c8f20", "k": "29f6c1db-86da-48c5-9fdb-f2b67b1f44da", "ac": 0, "dc": 900},
+    {"op": "energia", "s": "238c9fa8-0aad-41ed-83f4-97be242c8f20", "k": "bd3b718a-0680-4d9d-8ab2-e1d2b4ac806d", "ac": 0, "dc": 0},
+    {"op": "energia", "s": "238c9fa8-0aad-41ed-83f4-97be242c8f20", "k": "9d7815a6-7ee4-497e-8888-515a05f02364", "ac": 0, "dc": 0},
+    {"op": "energia", "s": "2a737441-1930-4402-8d77-b2bebba308a3", "k": "0853a681-27c8-4100-a2fd-82013e970683", "ac": 0, "dc": 1000},
+    {"op": "energia", "s": "2a737441-1930-4402-8d77-b2bebba308a3", "k": "48e6b7a6-50f5-4782-a5d4-53bb8f07e226", "ac": 0, "dc": 1},
+    {"op": "energia", "s": "2a737441-1930-4402-8d77-b2bebba308a3", "k": "d4e98f31-5ffe-4ce1-be31-1b38b384c009", "ac": 0, "dc": 2},
+    {"op": "energia", "s": "4f971e89-eebd-4455-a8de-9e59040e7347", "k": "7648efa3-dd9c-4e3e-b566-50f929386280", "ac": 0, "dc": 0},
+    {"op": "energia", "s": "4f971e89-eebd-4455-a8de-9e59040e7347", "k": "96996bc0-ad50-47ec-923b-6f41874dd9eb", "ac": 0, "dc": 0},
+    {"op": "energia", "s": "501a4d13-42af-4429-9fd1-a8218c268e20", "k": "ee12f906-d277-404b-b6da-e5fa1a576df5", "ac": 0, "dc": 2},
+    {"op": "energia", "s": "54533251-82be-4824-96c1-47b60b740d00", "k": "893dee8e-2bef-41e0-89c6-b55d0929964c", "ac": 100, "dc": 5},
+    {"op": "energia", "s": "54533251-82be-4824-96c1-47b60b740d00", "k": "bc5038f7-23e0-4960-96da-33abaf5935ec", "ac": 100, "dc": 100},
+    {"op": "energia", "s": "54533251-82be-4824-96c1-47b60b740d00", "k": "94d3a615-a899-4ac5-ae2b-e4d8f634367f", "ac": 1, "dc": 1},
+    {"op": "energia", "s": "54533251-82be-4824-96c1-47b60b740d00", "k": "be337238-0d82-4146-a960-4f3749d470c7", "ac": 2, "dc": 1},
+    {"op": "energia", "s": "54533251-82be-4824-96c1-47b60b740d00", "k": "465e1f50-b610-473a-ab58-00d1077dc418", "ac": 2, "dc": 0},
+    {"op": "energia", "s": "54533251-82be-4824-96c1-47b60b740d00", "k": "40fbefc7-2e9d-4d25-a185-0cfd8574bac6", "ac": 1, "dc": 2},
+    {"op": "energia", "s": "54533251-82be-4824-96c1-47b60b740d00", "k": "0cc5b647-c1df-4637-891a-dec35c318583", "ac": 0, "dc": 0},
+    {"op": "energia", "s": "54533251-82be-4824-96c1-47b60b740d00", "k": "ea062031-0e34-4ff1-9b6d-eb1059334028", "ac": 100, "dc": 100},
+    {"op": "energia", "s": "54533251-82be-4824-96c1-47b60b740d00", "k": "36687f9e-e3a5-4dbf-b1dc-15eb381c6863", "ac": 0, "dc": 50},
+    {"op": "energia", "s": "54533251-82be-4824-96c1-47b60b740d00", "k": "06cadf0e-64ed-448a-8927-ce7bf90eb35d", "ac": 10, "dc": 30},
+    {"op": "energia", "s": "54533251-82be-4824-96c1-47b60b740d00", "k": "12a0ab44-fe28-4fa9-b3bd-4b64f44960a6", "ac": 8, "dc": 20},
+    {"op": "energia", "s": "9596fb26-9850-41fd-ac3e-f7c3c00afd4b", "k": "03680956-93bc-4294-bba6-4e0f09bb717f", "ac": 1, "dc": 1},
+    {"op": "energia", "s": "9596fb26-9850-41fd-ac3e-f7c3c00afd4b", "k": "10778347-1370-4ee0-8bbd-33bdacaade49", "ac": 1, "dc": 1},
+    {"op": "energia", "s": "9596fb26-9850-41fd-ac3e-f7c3c00afd4b", "k": "34c7b99f-9a6d-4b3c-8dc7-b6693b78cef4", "ac": 0, "dc": 0}
+  ] },
+  {"Id": "hibernacao", "Cat": "Energia", "Titulo": "Desligar hibernação e inicialização rápida", "Sub": "Libera o espaço do hiberfil.sys e faz o PC desligar por completo.", "Aviso": "", "Reinicia": false, "Ajustes": 2, "Ops": [
+    {"op": "hibernate-off"},
+    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power", "n": "HibernateEnabled", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power", "n": "HiberbootEnabled", "v": 0, "t": "D"}
+  ] },
+  {"Id": "throttling", "Cat": "Energia", "Titulo": "Desligar a limitação de energia dos apps", "Sub": "O Windows não reduz a velocidade de programas em segundo plano.", "Aviso": "", "Reinicia": false, "Ajustes": 1, "Ops": [
+    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerThrottling", "n": "PowerThrottlingOff", "v": 1, "t": "D"}
+  ] },
+  {"Id": "menudesligar", "Cat": "Energia", "Titulo": "Simplificar o menu Desligar", "Sub": "Esconde Bloquear, Suspender e Hibernar.", "Aviso": "", "Reinicia": false, "Ajustes": 3, "Ops": [
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\FlyoutMenuSettings", "n": "ShowHibernateOption", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\FlyoutMenuSettings", "n": "ShowLockOption", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\FlyoutMenuSettings", "n": "ShowSleepOption", "v": 0, "t": "D"}
+  ] },
+  {"Id": "svcgeral", "Cat": "Serviços", "Titulo": "Serviços pouco usados sob demanda", "Sub": "Mapas, carteira, NFC, fax, telefonia, sensores, SMS, controle dos pais e demonstração só iniciam quando necessários ou ficam desligados.", "Aviso": "", "Reinicia": true, "Ajustes": 20, "Ops": [
+    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\PcaSvc", "n": "Start", "v": 3, "t": "D", "x": 1},
+    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\lfsvc", "n": "Start", "v": 3, "t": "D", "x": 1},
+    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\RetailDemo", "n": "Start", "v": 3, "t": "D", "x": 1},
+    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\wisvc", "n": "Start", "v": 3, "t": "D", "x": 1},
+    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\PhoneSvc", "n": "Start", "v": 3, "t": "D", "x": 1},
+    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\WalletService", "n": "Start", "v": 3, "t": "D", "x": 1},
+    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\SCardSvr", "n": "Start", "v": 3, "t": "D", "x": 1},
+    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\ScDeviceEnum", "n": "Start", "v": 3, "t": "D", "x": 1},
+    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\SCPolicySvc", "n": "Start", "v": 3, "t": "D", "x": 1},
+    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\MapsBroker", "n": "Start", "v": 3, "t": "D", "x": 1},
+    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\Fax", "n": "Start", "v": 4, "t": "D", "x": 1},
+    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\WMPNetworkSvc", "n": "Start", "v": 4, "t": "D", "x": 1},
+    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\MixedRealityOpenXRSvc", "n": "Start", "v": 3, "t": "D", "x": 1},
+    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\icssvc", "n": "Start", "v": 3, "t": "D", "x": 1},
+    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\SmsRouter", "n": "Start", "v": 3, "t": "D", "x": 1},
+    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\WpcMonSvc", "n": "Start", "v": 3, "t": "D", "x": 1},
+    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\SEMgrSvc", "n": "Start", "v": 3, "t": "D", "x": 1},
+    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\svsvc", "n": "Start", "v": 3, "t": "D", "x": 1},
+    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\WbioSrvc", "n": "Start", "v": 3, "t": "D", "x": 1},
+    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\TapiSrv", "n": "Start", "v": 3, "t": "D", "x": 1},
+    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\SensrSvc", "n": "Start", "v": 3, "t": "D", "x": 1},
+    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\SensorDataService", "n": "Start", "v": 3, "t": "D", "x": 1}
+  ] },
+  {"Id": "svcremoto", "Cat": "Serviços", "Titulo": "Acesso remoto sob demanda", "Sub": "Área de Trabalho Remota e acesso remoto em modo manual, com a Assistência Remota desligada.", "Aviso": "", "Reinicia": true, "Ajustes": 6, "Ops": [
+    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\RasMan", "n": "Start", "v": 3, "t": "D", "x": 1},
+    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\RasAuto", "n": "Start", "v": 3, "t": "D", "x": 1},
+    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\TermService", "n": "Start", "v": 3, "t": "D", "x": 1},
+    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\SessionEnv", "n": "Start", "v": 3, "t": "D", "x": 1},
+    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\UmRdpService", "n": "Start", "v": 3, "t": "D", "x": 1},
+    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Remote Assistance", "n": "fAllowToGetHelp", "v": 0, "t": "D"}
+  ] },
+  {"Id": "svcxbox", "Cat": "Serviços", "Titulo": "Serviços Xbox sob demanda", "Sub": "Login, saves e rede do Xbox só iniciam quando um jogo pede.", "Aviso": "", "Reinicia": true, "Ajustes": 3, "Ops": [
+    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\XblAuthManager", "n": "Start", "v": 3, "t": "D", "x": 1},
+    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\XblGameSave", "n": "Start", "v": 3, "t": "D", "x": 1},
+    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\XboxNetApiSvc", "n": "Start", "v": 3, "t": "D", "x": 1}
+  ] },
+  {"Id": "svcimpressao", "Cat": "Serviços", "Titulo": "Impressão sob demanda", "Sub": "O serviço de impressão inicia só quando necessário e o Windows não troca a impressora padrão.", "Aviso": "Se a impressora não aparecer, volte o serviço Spooler para Automático.", "Reinicia": true, "Ajustes": 2, "Ops": [
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows NT\\CurrentVersion\\Windows", "n": "LegacyDefaultPrinterMode", "v": 1, "t": "D"},
+    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\Spooler", "n": "Start", "v": 3, "t": "D", "x": 1}
+  ] },
+  {"Id": "svcdispositivos", "Cat": "Serviços", "Titulo": "Dispositivos conectados sob demanda", "Sub": "Reduz a sincronização com celular e outros PCs.", "Aviso": "A Luz Noturna pode parar de funcionar.", "Reinicia": true, "Ajustes": 1, "Ops": [
+    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\CDPSvc", "n": "Start", "v": 3, "t": "D", "x": 1},
+    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\CDPUserSvc", "n": "Start", "v": 3, "t": "D", "x": 1}
+  ] },
+  {"Id": "svcteclado", "Cat": "Serviços", "Titulo": "Desligar o teclado virtual", "Sub": "Desativa o serviço de teclado virtual e escrita à mão.", "Aviso": "Não use em tablets ou telas de toque. O painel de emojis pode parar de abrir.", "Reinicia": false, "Ajustes": 1, "Ops": [
+    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\TabletInputService", "n": "Start", "v": 4, "t": "D", "x": 1},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\input", "n": "IsInputAppPreloadEnabled", "v": 0, "t": "D"}
+  ] },
+  {"Id": "notif", "Cat": "Notificações e sons", "Titulo": "Desligar notificações", "Sub": "Nenhum app mostra avisos, nem na tela de bloqueio, e o sino some da barra.", "Aviso": "Inclui Discord, WhatsApp e e-mail.", "Reinicia": false, "Ajustes": 8, "Ops": [
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\PushNotifications", "n": "ToastEnabled", "v": 0, "t": "D"},
+    {"op": "servico", "k": "WpnUserService*"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings", "n": "NOC_GLOBAL_SETTING_ALLOW_NOTIFICATION_SOUND", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings", "n": "NOC_GLOBAL_SETTING_ALLOW_TOASTS_ABOVE_LOCK", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\PushNotifications", "n": "LockScreenToastEnabled", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings", "n": "NOC_GLOBAL_SETTING_ALLOW_CRITICAL_TOASTS_ABOVE_LOCK", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "n": "ShowNotificationIcon", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings\\Windows.SystemToast.CapabilityAccess", "n": "Enabled", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings\\Windows.SystemToast.StartupApp", "n": "Enabled", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Control Panel\\Desktop", "n": "DstNotification", "v": 0, "t": "D"}
+  ] },
+  {"Id": "dicas", "Cat": "Notificações e sons", "Titulo": "Desligar dicas do Windows", "Sub": "Sem tela de boas-vindas após atualizar e sem convites para concluir a configuração.", "Aviso": "", "Reinicia": false, "Ajustes": 4, "Ops": [
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "n": "SubscribedContent-310093Enabled", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\UserProfileEngagement", "n": "ScoobeSystemSettingEnabled", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "n": "SubscribedContent-338389Enabled", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "n": "SystemPaneSuggestionsEnabled", "v": 0, "t": "D"}
+  ] },
+  {"Id": "avisosseg", "Cat": "Notificações e sons", "Titulo": "Manter avisos de segurança", "Sub": "Garante que os avisos da Segurança do Windows e de pedidos de localização fiquem ligados.", "Aviso": "", "Reinicia": false, "Ajustes": 3, "Ops": [
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\location", "n": "ShowGlobalPrompts", "v": 1, "t": "D"},
+    {"op": "reg", "k": "HKLM\\Software\\Microsoft\\Windows Defender Security Center\\Notifications", "n": "DisableNotifications", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Policies\\Microsoft\\Windows Defender Security Center\\Notifications", "n": "DisableNotifications", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKLM\\Software\\Policies\\Microsoft\\Windows Defender Security Center\\Notifications", "n": "DisableNotifications", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Policies\\Microsoft\\Windows Defender Security Center\\Notifications", "n": "DisableEnhancedNotifications", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKLM\\Software\\Policies\\Microsoft\\Windows Defender Security Center\\Notifications", "n": "DisableEnhancedNotifications", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings\\Windows.SystemToast.SecurityAndMaintenance", "n": "Enabled", "v": 1, "t": "D"}
+  ] },
+  {"Id": "sons", "Cat": "Notificações e sons", "Titulo": "Desligar sons do sistema", "Sub": "Sem som ao ligar o PC, e o volume dos programas não baixa durante chamadas.", "Aviso": "", "Reinicia": false, "Ajustes": 5, "Ops": [
+    {"op": "reg", "k": "HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Authentication\\LogonUI\\BootAnimation", "n": "DisableStartupSound", "v": 1, "t": "D"},
+    {"op": "reg", "k": "HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\EditionOverrides", "n": "UserSetting_DisableStartupSound", "v": 1, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Multimedia\\Audio", "n": "UserDuckingPreference", "v": 3, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Narrator\\NoRoam", "n": "DuckAudio", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Control Panel\\Accessibility", "n": "Sound on Activation", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Control Panel\\Accessibility", "n": "Warning Sounds", "v": 0, "t": "D"}
+  ] },
+  {"Id": "atalhosacess", "Cat": "Notificações e sons", "Titulo": "Desligar atalhos de acessibilidade", "Sub": "Apertar Shift várias vezes no jogo não abre mais as Teclas de Aderência. Vale também para as de Filtragem, Alternância, Mouse, Alto Contraste e Narrador.", "Aviso": "", "Reinicia": false, "Ajustes": 6, "Ops": [
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Narrator\\NoRoam", "n": "WinEnterLaunchEnabled", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Control Panel\\Accessibility\\StickyKeys", "n": "Flags", "v": "2", "t": "S"},
+    {"op": "reg", "k": "HKCU\\Control Panel\\Accessibility\\Keyboard Response", "n": "Flags", "v": "2", "t": "S"},
+    {"op": "reg", "k": "HKCU\\Control Panel\\Accessibility\\ToggleKeys", "n": "Flags", "v": "34", "t": "S"},
+    {"op": "reg", "k": "HKCU\\Control Panel\\Accessibility\\MouseKeys", "n": "Flags", "v": "130", "t": "S"},
+    {"op": "reg", "k": "HKCU\\Control Panel\\Accessibility\\HighContrast", "n": "Flags", "v": "4194", "t": "S"}
+  ] },
+  {"Id": "uac", "Cat": "Segurança", "Titulo": "Nunca pedir confirmação de administrador", "Sub": "O Windows para de escurecer a tela e pedir permissão (UAC).", "Aviso": "Qualquer programa, inclusive um vírus, pode virar administrador sem avisar.", "Reinicia": false, "Ajustes": 1, "Ops": [
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System", "n": "ConsentPromptBehaviorAdmin", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System", "n": "PromptOnSecureDesktop", "v": 0, "t": "D"}
+  ] },
+  {"Id": "sac", "Cat": "Segurança", "Titulo": "Desligar o Smart App Control", "Sub": "Para de bloquear programas que a Microsoft não conhece.", "Aviso": "Reduz a segurança e pode exigir reinstalar o Windows para ligar de novo.", "Reinicia": false, "Ajustes": 1, "Ops": [
+    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\CI\\Policy", "n": "VerifiedAndReputablePolicyState", "v": 0, "t": "D"}
+  ] },
+  {"Id": "bitlocker", "Cat": "Segurança", "Titulo": "Impedir criptografia automática (BitLocker)", "Sub": "O Windows não criptografa o disco sozinho. Discos já criptografados continuam assim.", "Aviso": "", "Reinicia": false, "Ajustes": 1, "Ops": [
+    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\BitLocker", "n": "PreventDeviceEncryption", "v": 1, "t": "D", "b": 22000}
+  ] },
+  {"Id": "segdiversos", "Cat": "Segurança", "Titulo": "Outros ajustes de segurança", "Sub": "PowerShell em RemoteSigned, Modo de Desenvolvedor e WiFi Sense desligados e sem convite para entrar em conta corporativa.", "Aviso": "", "Reinicia": false, "Ajustes": 4, "Ops": [
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WorkplaceJoin", "n": "BlockAADWorkplaceJoin", "v": 1, "t": "D"},
+    {"op": "reg", "k": "HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\WorkplaceJoin", "n": "BlockAADWorkplaceJoin", "v": 1, "t": "D"},
+    {"op": "reg", "k": "HKLM\\Software\\Microsoft\\PolicyManager\\default\\WiFi\\AllowWiFiHotSpotReporting", "n": "Value", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKLM\\Software\\Microsoft\\PolicyManager\\default\\WiFi\\AllowAutoConnectToWiFiSenseHotspots", "n": "Value", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\AppModelUnlock", "n": "AllowDevelopmentWithoutDevLicense", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\PowerShell\\1\\ShellIds\\Microsoft.PowerShell", "n": "ExecutionPolicy", "v": "RemoteSigned", "t": "S"},
+    {"op": "reg", "k": "HKLM\\Software\\Microsoft\\PowerShell\\1\\ShellIds\\Microsoft.PowerShell", "n": "ExecutionPolicy", "v": "RemoteSigned", "t": "S"}
+  ] },
+  {"Id": "telabloqueio", "Cat": "Segurança", "Titulo": "Desligar bloqueio e destaques da tela de bloqueio", "Sub": "Desativa o bloqueio da sessão e as imagens e curiosidades da tela de bloqueio.", "Aviso": "O atalho Win+L deixa de funcionar.", "Reinicia": false, "Ajustes": 3, "Ops": [
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon", "n": "DisableLockWorkstation", "v": 1, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "n": "RotatingLockScreenEnabled", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "n": "RotatingLockScreenOverlayEnabled", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "n": "SubscribedContent-338387Enabled", "v": 0, "t": "D"}
+  ] },
+  {"Id": "restauracao", "Cat": "Segurança", "Titulo": "Ligar a Proteção do Sistema", "Sub": "Liga os pontos de restauração no disco do Windows.", "Aviso": "", "Reinicia": false, "Ajustes": 1, "Ops": [
+    {"op": "restore-on"}
+  ] },
+  {"Id": "wupolitica", "Cat": "Atualizações", "Titulo": "Windows Update só com segurança", "Sub": "Adia versões novas do Windows por 1 ano e correções por 7 dias, e avisa antes de baixar.", "Aviso": "", "Reinicia": false, "Ajustes": 4, "Ops": [
+    {"op": "reg", "k": "HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU", "n": "NoAutoUpdate", "v": null},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU", "n": "NoAutoUpdate", "v": null},
+    {"op": "reg", "k": "HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU", "n": "AUOptions", "v": 2, "t": "D"},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU", "n": "AUOptions", "v": 2, "t": "D"},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings", "n": "BranchReadinessLevel", "v": 20, "t": "D"},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings", "n": "DeferFeatureUpdates", "v": 1, "t": "D"},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings", "n": "DeferFeatureUpdatesPeriodInDays", "v": 365, "t": "D"},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings", "n": "DeferQualityUpdates", "v": 1, "t": "D"},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings", "n": "DeferQualityUpdatesPeriodInDays", "v": 7, "t": "D"},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings", "n": "PauseFeatureUpdatesStartTime", "v": null},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings", "n": "PauseFeatureUpdatesEndTime", "v": null},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings", "n": "PauseQualityUpdatesStartTime", "v": null},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings", "n": "PauseQualityUpdatesEndTime", "v": null},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings", "n": "PauseUpdatesStartTime", "v": null},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings", "n": "PauseUpdatesExpiryTime", "v": null},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings", "n": "PausedQualityDate", "v": null},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings", "n": "PausedFeatureDate", "v": null},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings", "n": "FlightSettingsMaxPauseDays", "v": null},
+    {"op": "reg", "k": "HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU", "n": "NoAUShutdownOption", "v": null},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU", "n": "NoAUShutdownOption", "v": null},
+    {"op": "reg", "k": "HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU", "n": "AlwaysAutoRebootAtScheduledTime", "v": null},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU", "n": "AlwaysAutoRebootAtScheduledTime", "v": null},
+    {"op": "reg", "k": "HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU", "n": "AutoInstallMinorUpdates", "v": null},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU", "n": "AutoInstallMinorUpdates", "v": null},
+    {"op": "reg", "k": "HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU", "n": "UseWUServer", "v": null},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU", "n": "UseWUServer", "v": null},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings", "n": "PausedFeatureStatus", "v": null},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings", "n": "PausedQualityStatus", "v": null},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings", "n": "IsContinuousInnovationOptedIn", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKLM\\Software\\Microsoft\\WindowsUpdate\\UX\\Settings", "n": "AllowMUUpdateService", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate", "n": "SetUpdateNotificationLevel", "v": null},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate", "n": "SetUpdateNotificationLevel", "v": null}
+  ] },
+  {"Id": "wureinicio", "Cat": "Atualizações", "Titulo": "Não reiniciar sozinho", "Sub": "O PC não reinicia para atualizar enquanto você está usando.", "Aviso": "", "Reinicia": false, "Ajustes": 3, "Ops": [
+    {"op": "reg", "k": "HKLM\\Software\\Microsoft\\WindowsUpdate\\UX\\Settings", "n": "IsExpedited", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU", "n": "NoAutoRebootWithLoggedOnUsers", "v": 1, "t": "D"},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU", "n": "NoAutoRebootWithLoggedOnUsers", "v": 1, "t": "D"},
+    {"op": "reg", "k": "HKLM\\Software\\Microsoft\\WindowsUpdate\\UX\\Settings", "n": "RestartNotificationsAllowed2", "v": 0, "t": "D"}
+  ] },
+  {"Id": "wudrivers", "Cat": "Atualizações", "Titulo": "Não atualizar drivers pelo Windows Update", "Sub": "Evita que o Windows troque o driver de vídeo por conta própria.", "Aviso": "A busca no Windows Update da aba Drivers pode deixar de encontrar drivers.", "Reinicia": false, "Ajustes": 2, "Ops": [
+    {"op": "reg", "k": "HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate", "n": "ExcludeWUDriversInQualityUpdate", "v": 1, "t": "D"},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate", "n": "ExcludeWUDriversInQualityUpdate", "v": 1, "t": "D"},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Device Installer", "n": "DisableCoInstallers", "v": 1, "t": "D"}
+  ] },
+  {"Id": "wurede", "Cat": "Atualizações", "Titulo": "Economizar internet nas atualizações", "Sub": "Desliga o compartilhamento de atualizações com outros PCs, o download em rede limitada e a atualização automática da Store.", "Aviso": "", "Reinicia": false, "Ajustes": 3, "Ops": [
+    {"op": "reg", "k": "HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization", "n": "DODownloadMode", "v": 99, "t": "D"},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization", "n": "DODownloadMode", "v": 99, "t": "D"},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings", "n": "AllowAutoWindowsUpdateDownloadOverMeteredNetwork", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\SOFTWARE\\Policies\\Microsoft\\WindowsStore", "n": "AutoDownload", "v": 2, "t": "D"},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Policies\\Microsoft\\WindowsStore", "n": "AutoDownload", "v": 2, "t": "D"}
+  ] },
+  {"Id": "escuro", "Cat": "Aparência", "Titulo": "Modo escuro sem transparência", "Sub": "Tema escuro no Windows e nos apps.", "Aviso": "", "Reinicia": false, "Ajustes": 2, "Ops": [
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize", "n": "AppsUseLightTheme", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize", "n": "SystemUsesLightTheme", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize", "n": "EnableTransparency", "v": 0, "t": "D"}
+  ] },
+  {"Id": "barra", "Cat": "Aparência", "Titulo": "Barra de tarefas à esquerda", "Sub": "Botão Iniciar à esquerda, caixa de pesquisa, sem Widgets e sem Visão de Tarefas, com \"Finalizar tarefa\" no botão direito.", "Aviso": "", "Reinicia": false, "Ajustes": 5, "Ops": [
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Search", "n": "SearchboxTaskbarMode", "v": 2, "t": "D", "b": 22000},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "n": "TaskbarAl", "v": 0, "t": "D", "b": 22000},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "n": "ShowTaskViewButton", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Policies\\Microsoft\\Dsh", "n": "AllowNewsAndInterests", "v": 0, "t": "D", "b": 22000},
+    {"op": "reg", "k": "HKLM\\Software\\Policies\\Microsoft\\Dsh", "n": "AllowNewsAndInterests", "v": 0, "t": "D", "b": 22000},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings", "n": "TaskbarEndTask", "v": 1, "t": "D", "b": 22000}
+  ] },
+  {"Id": "barrapadrao", "Cat": "Aparência", "Titulo": "Restante da barra no padrão", "Sub": "Volta para o padrão do Windows o agrupamento, o tamanho dos botões, os selos, os outros monitores e os atalhos do Copilot e do Recall.", "Aviso": "", "Reinicia": true, "Ajustes": 14, "Ops": [
+    {"op": "byte", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StuckRects3", "n": "Settings", "i": 8, "v": 2},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "n": "ExtendedUIHoverTime", "v": 400, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "n": "TaskbarBadges", "v": 1, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "n": "TaskbarFlashing", "v": 1, "t": "D", "b": 22000},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "n": "MMTaskbarEnabled", "v": 1, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "n": "MMTaskbarMode", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "n": "TaskbarSn", "v": 1, "t": "D", "b": 22000},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "n": "TaskbarSd", "v": 1, "t": "D", "b": 22000},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "n": "TaskbarGlomLevel", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "n": "MMTaskbarGlomLevel", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "n": "IconSizePreference", "v": 2, "t": "D", "b": 26100},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "n": "TaskbarCompanion", "v": 1, "t": "D", "b": 22000},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "n": "CopilotPWAPin", "v": 1, "t": "D", "b": 22000},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "n": "RecallPin", "v": 1, "t": "D", "b": 22000}
+  ] },
+  {"Id": "iniciar", "Cat": "Aparência", "Titulo": "Menu Iniciar", "Sub": "Esconde os apps mais usados e mantém recentes, recomendações e pesquisa na web no padrão do Windows.", "Aviso": "", "Reinicia": false, "Ajustes": 8, "Ops": [
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Start", "n": "AllAppsViewMode", "v": 0, "t": "D", "b": 26100},
+    {"op": "reg", "k": "HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer", "n": "HideRecommendedSection", "v": null, "b": 22000},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer", "n": "HideRecommendedSection", "v": null, "b": 22000},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Microsoft\\PolicyManager\\current\\device\\Start", "n": "HideRecommendedSection", "v": null, "b": 22000},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Microsoft\\PolicyManager\\current\\device\\Education", "n": "IsEducationEnvironment", "v": null, "b": 22000},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Start", "n": "ShowRecentList", "v": 1, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Start", "n": "ShowFrequentList", "v": 0, "t": "D", "b": 22000},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "n": "Start_TrackDocs", "v": 1, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "n": "Start_IrisRecommendations", "v": 1, "t": "D", "b": 22000},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "n": "Start_AccountNotifications", "v": 1, "t": "D", "b": 22000},
+    {"op": "reg", "k": "HKCU\\Software\\Policies\\Microsoft\\Windows\\Explorer", "n": "DisableSearchBoxSuggestions", "v": null},
+    {"op": "reg", "k": "HKLM\\Software\\Policies\\Microsoft\\Windows\\Explorer", "n": "DisableSearchBoxSuggestions", "v": null},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Search", "n": "BingSearchEnabled", "v": 1, "t": "D"}
+  ] },
+  {"Id": "desktop", "Cat": "Aparência", "Titulo": "Área de trabalho sem ícones do sistema", "Sub": "Esconde Lixeira, Este Computador, Rede, Painel de Controle e a pasta do usuário.", "Aviso": "", "Reinicia": false, "Ajustes": 5, "Ops": [
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\HideDesktopIcons\\NewStartPanel", "n": "{20D04FE0-3AEA-1069-A2D8-08002B30309D}", "v": 1, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\HideDesktopIcons\\ClassicStartMenu", "n": "{20D04FE0-3AEA-1069-A2D8-08002B30309D}", "v": 1, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\HideDesktopIcons\\NewStartPanel", "n": "{645FF040-5081-101B-9F08-00AA002F954E}", "v": 1, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\HideDesktopIcons\\ClassicStartMenu", "n": "{645FF040-5081-101B-9F08-00AA002F954E}", "v": 1, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\HideDesktopIcons\\NewStartPanel", "n": "{59031A47-3F72-44A7-89C5-5595FE6B30EE}", "v": 1, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\HideDesktopIcons\\ClassicStartMenu", "n": "{59031A47-3F72-44A7-89C5-5595FE6B30EE}", "v": 1, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\HideDesktopIcons\\NewStartPanel", "n": "{5399E694-6CE5-4D6C-8FCE-1D8870FDCBA0}", "v": 1, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\HideDesktopIcons\\ClassicStartMenu", "n": "{5399E694-6CE5-4D6C-8FCE-1D8870FDCBA0}", "v": 1, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\HideDesktopIcons\\NewStartPanel", "n": "{F02C1A0D-BE21-4350-88B0-7367FC96EF3C}", "v": 1, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\HideDesktopIcons\\ClassicStartMenu", "n": "{F02C1A0D-BE21-4350-88B0-7367FC96EF3C}", "v": 1, "t": "D"}
+  ] },
+  {"Id": "menuclassico", "Cat": "Explorador de Arquivos", "Titulo": "Menu de contexto clássico", "Sub": "O botão direito abre direto o menu completo, como no Windows 10.", "Aviso": "", "Reinicia": false, "Ajustes": 2, "Ops": [
+    {"op": "reg", "k": "HKCU\\Software\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\\InprocServer32", "n": "", "v": "", "t": "S", "b": 22000},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Shell Extensions\\Blocked", "n": "{9F156763-7844-4DC4-B2B1-901F640F5155}", "v": null, "b": 22000}
+  ] },
+  {"Id": "extensoes", "Cat": "Explorador de Arquivos", "Titulo": "Mostrar extensões e arquivos ocultos", "Sub": "Mostra a extensão dos arquivos e os itens ocultos. Os arquivos protegidos do sistema continuam escondidos.", "Aviso": "", "Reinicia": false, "Ajustes": 4, "Ops": [
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "n": "Hidden", "v": 1, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "n": "HideFileExt", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCR\\lnkfile", "n": "NeverShowExt", "v": "", "t": "S"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "n": "ShowSuperHidden", "v": 0, "t": "D"}
+  ] },
+  {"Id": "esteopc", "Cat": "Explorador de Arquivos", "Titulo": "Abrir em Este Computador", "Sub": "O Explorador abre em Este Computador, sem as pastas pessoais na lista de discos.", "Aviso": "", "Reinicia": false, "Ajustes": 7, "Ops": [
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "n": "LaunchTo", "v": 1, "t": "D"},
+    {"op": "reg", "k": "HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\MyComputer\\NameSpace\\{B4BFCC3A-DB2C-424C-B029-7FE99A87C641}", "n": "HiddenByDefault", "v": 1, "t": "D", "b": 22000},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Explorer\\MyComputer\\NameSpace\\{B4BFCC3A-DB2C-424C-B029-7FE99A87C641}", "n": "HiddenByDefault", "v": 1, "t": "D", "b": 22000},
+    {"op": "reg", "k": "HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\MyComputer\\NameSpace\\{D3162B92-9365-467A-956B-92703ACA08AF}", "n": "HiddenByDefault", "v": 1, "t": "D", "b": 22000},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Explorer\\MyComputer\\NameSpace\\{D3162B92-9365-467A-956B-92703ACA08AF}", "n": "HiddenByDefault", "v": 1, "t": "D", "b": 22000},
+    {"op": "reg", "k": "HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\MyComputer\\NameSpace\\{088E3905-0323-4B02-9826-5D99428E115F}", "n": "HiddenByDefault", "v": 1, "t": "D", "b": 22000},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Explorer\\MyComputer\\NameSpace\\{088E3905-0323-4B02-9826-5D99428E115F}", "n": "HiddenByDefault", "v": 1, "t": "D", "b": 22000},
+    {"op": "reg", "k": "HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\MyComputer\\NameSpace\\{3DFDF296-DBEC-4FB4-81D1-6A3438BCF4DE}", "n": "HiddenByDefault", "v": 1, "t": "D", "b": 22000},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Explorer\\MyComputer\\NameSpace\\{3DFDF296-DBEC-4FB4-81D1-6A3438BCF4DE}", "n": "HiddenByDefault", "v": 1, "t": "D", "b": 22000},
+    {"op": "reg", "k": "HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\MyComputer\\NameSpace\\{24AD3AD4-A569-4530-98E1-AB02F9417AA8}", "n": "HiddenByDefault", "v": 1, "t": "D", "b": 22000},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Explorer\\MyComputer\\NameSpace\\{24AD3AD4-A569-4530-98E1-AB02F9417AA8}", "n": "HiddenByDefault", "v": 1, "t": "D", "b": 22000},
+    {"op": "reg", "k": "HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\MyComputer\\NameSpace\\{F86FA3AB-70D2-4FC7-9C99-FCBF05467F3A}", "n": "HiddenByDefault", "v": 1, "t": "D", "b": 22000},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Explorer\\MyComputer\\NameSpace\\{F86FA3AB-70D2-4FC7-9C99-FCBF05467F3A}", "n": "HiddenByDefault", "v": 1, "t": "D", "b": 22000}
+  ] },
+  {"Id": "caminhos", "Cat": "Explorador de Arquivos", "Titulo": "Permitir caminhos longos", "Sub": "Programas compatíveis podem usar caminhos com mais de 260 caracteres.", "Aviso": "", "Reinicia": false, "Ajustes": 1, "Ops": [
+    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\FileSystem", "n": "LongPathsEnabled", "v": 1, "t": "D"}
+  ] },
+  {"Id": "painel", "Cat": "Explorador de Arquivos", "Titulo": "Painel de navegação", "Sub": "Mostra Início, Galeria e as pastas pessoais, sem Bibliotecas.", "Aviso": "", "Reinicia": false, "Ajustes": 13, "Ops": [
+    {"op": "reg", "k": "HKCU\\Software\\Classes\\CLSID\\{f874310e-b6b7-47dc-bc84-b9e6b38f5903}", "n": "System.IsPinnedToNameSpaceTree", "v": 1, "t": "D", "b": 22000},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\NonEnum", "n": "{f874310e-b6b7-47dc-bc84-b9e6b38f5903}", "v": 0, "t": "D", "b": 22000},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Desktop\\NameSpace\\{f874310e-b6b7-47dc-bc84-b9e6b38f5903}", "n": "HiddenByDefault", "v": 0, "t": "D", "b": 22000},
+    {"op": "reg", "k": "HKCU\\Software\\Classes\\CLSID\\{e88865ea-0e1c-4e20-9aa6-edcd0212c87c}", "n": "System.IsPinnedToNameSpaceTree", "v": 1, "t": "D", "b": 22000},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\NonEnum", "n": "{e88865ea-0e1c-4e20-9aa6-edcd0212c87c}", "v": 0, "t": "D", "b": 22000},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Desktop\\NameSpace\\{e88865ea-0e1c-4e20-9aa6-edcd0212c87c}", "n": "HiddenByDefault", "v": 0, "t": "D", "b": 22000},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "n": "NavPaneShowAllCloudStates", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "n": "NavPaneExpandToCurrentFolder", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "n": "NavPaneShowAllFolders", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\NonEnum", "n": "{B4BFCC3A-DB2C-424C-B029-7FE99A87C641}", "v": null},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Desktop\\NameSpace\\{B4BFCC3A-DB2C-424C-B029-7FE99A87C641}", "n": "HiddenByDefault", "v": null},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\NonEnum", "n": "{A8CDFF1C-4878-43be-B5FD-F8091C1C60D0}", "v": null},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Desktop\\NameSpace\\{A8CDFF1C-4878-43be-B5FD-F8091C1C60D0}", "n": "HiddenByDefault", "v": null},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\NonEnum", "n": "{374DE290-123F-4565-9164-39C4925E467B}", "v": null},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Desktop\\NameSpace\\{374DE290-123F-4565-9164-39C4925E467B}", "n": "HiddenByDefault", "v": null},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\NonEnum", "n": "{1CF1260C-4DD0-4ebb-811F-33C572699FDE}", "v": null},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Desktop\\NameSpace\\{1CF1260C-4DD0-4ebb-811F-33C572699FDE}", "n": "HiddenByDefault", "v": null},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\NonEnum", "n": "{3ADD1653-EB32-4cb0-BBD7-DFA0ABB5ACCA}", "v": null},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Desktop\\NameSpace\\{3ADD1653-EB32-4cb0-BBD7-DFA0ABB5ACCA}", "n": "HiddenByDefault", "v": null},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\NonEnum", "n": "{A0953C92-50DC-43bf-BE83-3742FED03C9C}", "v": null},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Desktop\\NameSpace\\{A0953C92-50DC-43bf-BE83-3742FED03C9C}", "n": "HiddenByDefault", "v": null},
+    {"op": "reg", "k": "HKCU\\Software\\Classes\\CLSID\\{031E4825-7B94-4dc3-B131-E946B44C8DD5}", "n": "System.IsPinnedToNameSpaceTree", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\NonEnum", "n": "{031E4825-7B94-4dc3-B131-E946B44C8DD5}", "v": 1, "t": "D"},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Desktop\\NameSpace\\{031E4825-7B94-4dc3-B131-E946B44C8DD5}", "n": "HiddenByDefault", "v": 1, "t": "D"},
+    {"op": "chave", "k": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Desktop\\NameSpace\\DelegateFolders\\{F5FB2C77-0E2F-4A16-A381-3E560C68BC83}"},
+    {"op": "chave", "k": "HKLM\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Desktop\\NameSpace\\DelegateFolders\\{F5FB2C77-0E2F-4A16-A381-3E560C68BC83}"}
+  ] },
+  {"Id": "explorerpadrao", "Cat": "Explorador de Arquivos", "Titulo": "Demais opções do Explorador", "Sub": "Deixa como no meu perfil a barra de status, miniaturas, dicas, arquivos recentes, reprodução automática e as outras Opções de Pasta.", "Aviso": "", "Reinicia": false, "Ajustes": 31, "Ops": [
+    {"op": "reg", "k": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer", "n": "link", "v": null},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Shell Icons", "n": "29", "v": null},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Lighting", "n": "AmbientLightingEnabled", "v": 1, "t": "D", "b": 22000},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Lighting", "n": "ControlledByForegroundApp", "v": 1, "t": "D", "b": 22000},
+    {"op": "bit", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\CabinetState", "n": "Settings", "i": 4, "m": 32, "v": 0},
+    {"op": "bit", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer", "n": "ShellState", "i": 4, "m": 32, "v": 1},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer", "n": "IconUnderline", "v": 3, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer", "n": "ShowRecent", "v": 1, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer", "n": "ShowRecommendations", "v": 1, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer", "n": "ShowFrequent", "v": 1, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer", "n": "ShowCloudFilesInQuickAccess", "v": null, "b": 22000},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "n": "IconsOnly", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "n": "UseCompactMode", "v": 0, "t": "D", "b": 22000},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "n": "ShowTypeOverlay", "v": 1, "t": "D"},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer", "n": "MaxCachedIcons", "v": null},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\VolumeCaches\\Thumbnail Cache", "n": "Autorun", "v": 3, "t": "D"},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Explorer\\VolumeCaches\\Thumbnail Cache", "n": "Autorun", "v": 3, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "n": "FolderContentsInfoTip", "v": null},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\CabinetState", "n": "FullPath", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "n": "HideDrivesWithNoMedia", "v": null},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "n": "HideMergeConflicts", "v": null},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "n": "SeparateProcess", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "n": "PersistBrowsers", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "n": "ShowDriveLettersFirst", "v": null},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "n": "ShowEncryptCompressedColor", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "n": "ShowInfoTip", "v": 1, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "n": "ShowPreviewHandlers", "v": null},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "n": "ShowStatusBar", "v": 1, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "n": "ShowSyncProviderNotifications", "v": null},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "n": "AutoCheckSelect", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "n": "SharingWizardOn", "v": null},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "n": "TypeAhead", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\PasswordLess\\Device", "n": "DevicePasswordLessBuildVersion", "v": 2, "t": "D"},
+    {"op": "reg", "k": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\AutoplayHandlers", "n": "DisableAutoplay", "v": null},
+    {"op": "reg", "k": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer", "n": "NoDriveTypeAutoRun", "v": null}
+  ] },
+  {"Id": "rede", "Cat": "Rede e região", "Titulo": "Rede no padrão do Windows", "Sub": "Volta para o DNS automático do roteador e tira ajustes do algoritmo de Nagle.", "Aviso": "Se você configurou um DNS manual, ele será apagado.", "Reinicia": false, "Ajustes": 2, "Ops": [
+    {"op": "sub", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\\Interfaces", "n": "TcpAckFrequency", "v": null},
+    {"op": "sub", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\\Interfaces", "n": "TCPNoDelay", "v": null},
+    {"op": "dns-auto"}
+  ] },
+  {"Id": "regiao", "Cat": "Rede e região", "Titulo": "Formatos do Brasil", "Sub": "Data dd/mm/aaaa, vírgula decimal, ponto e vírgula nas listas e sistema métrico.", "Aviso": "", "Reinicia": false, "Ajustes": 6, "Ops": [
+    {"op": "reg", "k": "HKCU\\Control Panel\\International", "n": "sShortDate", "v": "dd/MM/yyyy", "t": "S"},
+    {"op": "reg", "k": "HKCU\\Control Panel\\International", "n": "iFirstDayOfWeek", "v": "6", "t": "S"},
+    {"op": "reg", "k": "HKCU\\Control Panel\\International", "n": "sDecimal", "v": ",", "t": "S"},
+    {"op": "reg", "k": "HKCU\\Control Panel\\International", "n": "sList", "v": ";", "t": "S"},
+    {"op": "reg", "k": "HKCU\\Control Panel\\International", "n": "iMeasure", "v": "0", "t": "S"},
+    {"op": "reg", "k": "HKCU\\Control Panel\\International", "n": "sMonDecimalSep", "v": ",", "t": "S"}
+  ] }
+] }
