@@ -1,5 +1,5 @@
 ﻿<#
-    Gera o Haycan.exe (arquivo único) com o script, fontes, ícones, presets, plugins e scripts embutidos.
+    Gera o Haycan.exe (arquivo único) com o script, bibliotecas, fontes, ícones, presets, plugins e scripts embutidos.
     Uso: powershell -ExecutionPolicy Bypass -File build.ps1
     A versão vem da linha $AppVersion do HaycanOptimizer.ps1.
 #>
@@ -26,7 +26,7 @@ try {
     $zip = Join-Path $tmp 'payload.zip'
     $za = [IO.Compression.ZipFile]::Open($zip, 'Create')
     try {
-        $arquivos = @(Get-Item -LiteralPath $ps1) + @(foreach ($d in 'fonts', 'icons', 'plugins', 'presets', 'scripts') {
+        $arquivos = @(Get-Item -LiteralPath $ps1) + @(foreach ($d in 'fonts', 'icons', 'lib', 'plugins', 'presets', 'scripts') {
             Get-ChildItem -LiteralPath (Join-Path $Origem $d) -Recurse -File
         })
         foreach ($f in $arquivos) {

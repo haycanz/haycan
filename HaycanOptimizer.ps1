@@ -8,7 +8,7 @@ param([int]$TesteFecharEm = 0, [string]$TestePagina = '', [string]$TesteCaptura 
 
 $ErrorActionPreference = 'Stop'
 # Versão do programa: o build.ps1 usa este número no Haycan.exe e a release do GitHub deve ter a mesma tag (ex.: v1.1.0)
-$AppVersion = '1.1.1'
+$AppVersion = '1.1.2'
 $AppRepo    = 'haycanz/haycan'
 
 # ---------------------------------------------------------------- administrador
@@ -700,6 +700,22 @@ try {
 $AppIcon = Join-Path $IconDir 'haycan.ico'
 function Set-WindowIcon($w) {
     if (Test-Path -LiteralPath $AppIcon) { try { $w.Icon = [Windows.Media.Imaging.BitmapFrame]::Create((New-Object Uri($AppIcon)), 'None', 'OnLoad') } catch {} }
+}
+
+# ---------------------------------------------------------------- anticheats: o Haycan não fica aberto junto com eles
+$AntiCheats = @{ 'faceitclient' = 'FACEIT Anti-Cheat'; 'GCAC' = 'Gamers Club Anti-Cheat' }   # processo -> nome
+function Get-AntiCheat {
+    foreach ($n in $AntiCheats.Keys) {
+        foreach ($p in [Diagnostics.Process]::GetProcessesByName($n)) { [pscustomobject]@{ Id = $p.Id; Name = $AntiCheats[$n] }; $p.Dispose() }
+    }
+}
+# Já aberto antes do Haycan: a pessoa decide. Os que ela aceitou aqui não fecham o programa depois
+$AcOpen = @(Get-AntiCheat)
+$AcAllowed = @($AcOpen | ForEach-Object { $_.Id })
+# Na volta de um reinício da limpeza de shaders não pergunta, para a limpeza não ficar parada
+if ($AcOpen.Count -and $TesteFecharEm -le 0 -and -not (Test-Path -LiteralPath (Join-Path $env:LOCALAPPDATA 'HaycanOptimizer\limpeza-shaders.json'))) {
+    $r = Show-Message "O $($AcOpen[0].Name) está aberto. Para evitar problemas com o anticheat, feche ele antes de usar o Haycan.`n`nAbrir o Haycan mesmo assim?" 'Anticheat aberto' 'YesNo' 'Warning'
+    if ($r -ne 'Yes') { exit }
 }
 
 [xml]$splashXaml = @'
@@ -1892,6 +1908,14 @@ $Worker = {
                 $dest = Get-PortablePath $t.Folder $t.Exe
                 $dir = Split-Path $dest
                 $tmp = Save-File $url $(if ($t.Zip) { "$($t.Folder -replace '\s', '').zip" } else { $t.Exe })
+                # Programas do GitHub: confere com o SHA-256 que o próprio GitHub publica
+                if ($t.Repo -and [string]$asset.digest -match '^sha256:([0-9a-fA-F]{64})$') {
+                    if ((Get-FileHash -LiteralPath $tmp -Algorithm SHA256).Hash -ne $Matches[1]) {
+                        Remove-Item -LiteralPath $tmp -Force
+                        throw 'o arquivo baixado não confere com o publicado no GitHub'
+                    }
+                    Log 'Arquivo conferido com o SHA-256 publicado no GitHub.'
+                }
                 $hdr = New-Object byte[] 2
                 $fs = [IO.File]::OpenRead($tmp); [void]$fs.Read($hdr, 0, 2); $fs.Close()
                 $magic = if ($t.Zip) { @(0x50, 0x4B) } else { @(0x4D, 0x5A) }   # "PK" (zip) ou "MZ" (exe)
@@ -2086,6 +2110,9 @@ $Apps = @(
     @{ Cat = 'Comunicação';            Name = 'Discord';               Id = 'Discord.Discord' }
     @{ Cat = 'Comunicação';            Name = 'TeamSpeak 3';           Id = 'TeamSpeakSystems.TeamSpeakClient' }
     @{ Cat = 'Comunicação';            Name = 'TeamSpeak 6';           Id = 'TeamSpeakSystems.TeamSpeakClient.Beta.6' }
+    @{ Cat = 'Comunicação';            Name = 'GoLiveBypass';          Id = 'portable.golivebypass'; Kind = 'portable'
+       Repo = 'bezumiya/GoLiveBypass'; AssetPattern = '^GoLiveBypass-[\d.]+\.exe$'; Folder = 'GoLiveBypass'; Exe = 'GoLiveBypass.exe'
+       Note = "Devolve a transmissão de tela (Go Live) e a câmera do Discord no Brasil, com um túnel de rede só para o Discord.`nPrograma de terceiros sem assinatura digital: alguns antivírus podem acusar. O uso pode violar os termos do Discord." }
     @{ Cat = 'Jogos';                  Name = 'Steam';                 Id = 'Valve.Steam' }
     @{ Cat = 'Jogos';                  Name = 'Epic Games';            Id = 'EpicGames.EpicGamesLauncher' }
     @{ Cat = 'Jogos';                  Name = 'FACEIT Anti-Cheat';     Id = 'FACEITLTD.FACEITAC' }
@@ -2332,6 +2359,24 @@ $Apps = @(
       </Setter>
     </Style>
 
+    <Style x:Key="FindItem" TargetType="ListBoxItem">
+      <Setter Property="Focusable" Value="False"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ListBoxItem">
+            <Border x:Name="b" Background="Transparent" CornerRadius="8" Padding="12,8">
+              <ContentPresenter/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="Background" Value="#222222"/></Trigger>
+              <Trigger Property="IsSelected" Value="True"><Setter TargetName="b" Property="Background" Value="#2C2C2C"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
     <Style x:Key="Card" TargetType="Border">
       <Setter Property="Background" Value="#131313"/>
       <Setter Property="BorderBrush" Value="#222222"/>
@@ -2435,13 +2480,16 @@ $Apps = @(
     <!-- Barra lateral -->
     <Border Grid.Column="0" Background="#111111" BorderBrush="#1C1C1C" BorderThickness="0,0,1,0">
       <DockPanel Margin="14,0,14,16">
-        <!-- espaço da barra de título -->
-        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="12,24,0,26" IsHitTestVisible="False">
-          <Path Data="M26,16 L42,16 42,42 58,42 58,16 82,16 82,74 72,84 58,84 58,58 42,58 42,84 18,84 18,26 Z" Stretch="Uniform" Height="22" VerticalAlignment="Center">
-            <Path.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#4F8CFF" Offset="0"/><GradientStop Color="#8B5CF6" Offset="1"/></LinearGradientBrush></Path.Fill>
-            <Path.LayoutTransform><SkewTransform AngleX="-12"/></Path.LayoutTransform>
-          </Path>
-        </StackPanel>
+        <!-- Busca geral (fica na altura da barra de título, por isso o IsHitTestVisibleInChrome) -->
+        <Border x:Name="FindBar" DockPanel.Dock="Top" Height="38" Margin="0,16,0,18" Background="#1C1C1C" BorderBrush="#2A2A2A" BorderThickness="1" CornerRadius="10"
+                Padding="12,0,10,0" Cursor="IBeam" WindowChrome.IsHitTestVisibleInChrome="True">
+          <Grid>
+            <TextBlock Text="&#xE721;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="14" Foreground="#858585" VerticalAlignment="Center" IsHitTestVisible="False"/>
+            <TextBlock x:Name="FindHint" Text="Buscar no programa" Foreground="#757575" VerticalAlignment="Center" Margin="26,0,0,0" IsHitTestVisible="False"/>
+            <TextBox x:Name="FindBox" Background="Transparent" BorderThickness="0" Foreground="#F5F5F5" CaretBrush="#F5F5F5" Margin="24,0,0,0" VerticalContentAlignment="Center"
+                     ToolTip="Ctrl+F" AutomationProperties.Name="Buscar no programa"/>
+          </Grid>
+        </Border>
 
         <StackPanel DockPanel.Dock="Bottom" Margin="12,0,8,2">
           <StackPanel Orientation="Horizontal">
@@ -2457,15 +2505,26 @@ $Apps = @(
           <RadioButton x:Name="NavHome"    Style="{StaticResource Nav}" Tag="&#xE80F;" Content="Visão geral" IsChecked="True"/>
           <RadioButton x:Name="NavDrivers" Style="{StaticResource Nav}" Tag="&#xE950;" Content="Drivers"/>
           <RadioButton x:Name="NavApps"    Style="{StaticResource Nav}" Tag="&#xE71D;" Content="Programas"/>
-          <RadioButton x:Name="NavPresets" Style="{StaticResource Nav}" Tag="&#xE7FC;" Content="Presets"/>
           <RadioButton x:Name="NavDebloat" Style="{StaticResource Nav}" Tag="&#xE74D;" Content="Debloat"/>
+          <RadioButton x:Name="NavClean"   Style="{StaticResource Nav}" Tag="&#xEA99;" Content="Limpeza"/>
+          <RadioButton x:Name="NavPresets" Style="{StaticResource Nav}" Tag="&#xE7FC;" Content="Presets"/>
+          <RadioButton x:Name="NavEvents"  Style="{StaticResource Nav}" Tag="&#xE7BA;" Content="Eventos"/>
           <RadioButton x:Name="NavPlugins" Style="{StaticResource Nav}" Tag="&#xEA86;" Content="Plugins"/>
           <RadioButton x:Name="NavBackup"  Style="{StaticResource Nav}" Tag="&#xE777;" Content="Backup"/>
-          <RadioButton x:Name="NavClean"   Style="{StaticResource Nav}" Tag="&#xEA99;" Content="Limpeza"/>
-          <RadioButton x:Name="NavEvents"  Style="{StaticResource Nav}" Tag="&#xE7BA;" Content="Eventos"/>
           <RadioButton x:Name="NavLog"     Style="{StaticResource Nav}" Tag="&#xE9D9;" Content="Registro"/>
         </StackPanel>
       </DockPanel>
+    </Border>
+
+    <!-- Resultados da busca geral, por cima das páginas -->
+    <Border x:Name="FindPanel" Grid.ColumnSpan="2" Panel.ZIndex="10" Width="440" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="14,60,0,0" Padding="6"
+            Background="#181818" BorderBrush="#333333" BorderThickness="1" CornerRadius="12" Visibility="Collapsed">
+      <Border.Effect><DropShadowEffect BlurRadius="28" ShadowDepth="4" Opacity="0.7" Color="Black"/></Border.Effect>
+      <StackPanel>
+        <ListBox x:Name="FindList" Background="Transparent" BorderThickness="0" Padding="0" MaxHeight="430" Focusable="False"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.CanContentScroll="False"/>
+        <TextBlock x:Name="FindNone" Foreground="#929292" Margin="12,10" TextWrapping="Wrap" Visibility="Collapsed"/>
+      </StackPanel>
     </Border>
 
     <!-- Conteúdo -->
@@ -2517,7 +2576,8 @@ $Apps = @(
                     <TextBlock Text="CPU" FontWeight="SemiBold" VerticalAlignment="Center"/>
                   </StackPanel>
                   <TextBlock x:Name="CpuUse" Text="–" FontSize="24" FontWeight="Bold" Margin="0,7,0,0"/>
-                  <TextBlock x:Name="CpuUseSub" Text="Em uso" FontSize="12" Foreground="#929292" Margin="0,1,0,0"/>
+                  <TextBlock x:Name="CpuTemp" Text="Em uso" FontSize="12" Foreground="#929292" Margin="0,1,0,0" ToolTip="Temperatura agora e a maior desde que o Haycan foi aberto"/>
+                  <Button x:Name="CpuTempBtn" Style="{StaticResource Link}" Content="Ver temperatura" FontSize="12" Padding="0" Margin="0,1,0,0" HorizontalAlignment="Left" Visibility="Collapsed"/>
                 </StackPanel>
                 <Polyline x:Name="CpuLine" Stroke="#4F8CFF" StrokeThickness="1.8" StrokeLineJoin="Round" Width="48" Height="24" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,0,20"/>
               </Grid>
@@ -2539,15 +2599,13 @@ $Apps = @(
               <Grid>
                 <StackPanel>
                   <StackPanel Orientation="Horizontal">
-                    <TextBlock Text="&#xE701;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="15" Foreground="#A3A3A3" VerticalAlignment="Center" Margin="0,0,9,0"/>
-                    <TextBlock Text="Rede" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    <TextBlock Text="&#xE7F4;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="15" Foreground="#A3A3A3" VerticalAlignment="Center" Margin="0,0,9,0"/>
+                    <TextBlock Text="GPU" FontWeight="SemiBold" VerticalAlignment="Center"/>
                   </StackPanel>
-                  <StackPanel Orientation="Horizontal" Margin="0,7,0,0">
-                    <Ellipse x:Name="NetDot" Width="8" Height="8" Fill="#555555" VerticalAlignment="Center" Margin="0,3,9,0"/>
-                    <TextBlock x:Name="NetUse" Text="–" FontSize="24" FontWeight="Bold"/>
-                  </StackPanel>
-                  <TextBlock x:Name="NetSub" Text="" FontSize="12" Foreground="#929292" Margin="0,1,0,0"/>
+                  <TextBlock x:Name="GpuUse" Text="–" FontSize="24" FontWeight="Bold" Margin="0,7,0,0"/>
+                  <TextBlock x:Name="GpuTemp" Text="Em uso" FontSize="12" Foreground="#929292" Margin="0,1,0,0" ToolTip="Temperatura agora e a maior desde que o Haycan foi aberto"/>
                 </StackPanel>
+                <Polyline x:Name="GpuLine" Stroke="#4F8CFF" StrokeThickness="1.8" StrokeLineJoin="Round" Width="48" Height="24" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,0,20"/>
               </Grid>
             </Border>
             <Border Style="{StaticResource Card}" Margin="6">
@@ -2989,7 +3047,7 @@ $Apps = @(
 $win = [Windows.Markup.XamlReader]::Load((New-Object System.Xml.XmlNodeReader $xaml))
 $win.FontFamily = $UiFont
 $win.Height = [Math]::Min($win.Height, [Windows.SystemParameters]::WorkArea.Height)   # telas baixas
-foreach ($n in 'UpdBar','UpdBtn','UpdTitle','UpdSub','HeroTitle','HeroIcon','HeroSub','CpuUse','CpuLine','RamUse','RamSub','RamLine','NetDot','NetUse','NetSub','DiskUse','DiskSub','DiskBar','NavDebloat','PageDebloat','DbPanel','DbTotal','DbSub','DbNoneBtn','DbApplyBtn','DbRecBtn','RootBorder','NavHome','NavDrivers','NavApps','NavPresets','NavPlugins','NavBackup','NavClean','NavEvents','NavLog','PageEvents','EvRefreshBtn','EvCount','EvP1','EvP7','EvP30','EvLAll','EvLSys','EvLApp','EvCrit','EvErr','EvGroup','EvHide','EvList','EvEmpty','EvEmptyIcon','EvEmptyText','EvNoSel','EvInfo','EvMsgBtn','EvMsgBtnText','EvSearchBtn','EvTitle','EvSev','EvSevText','EvMeta','EvCause','EvFix','EvClue','EvClueText','EvMsg','PageClean','CleanPanel','CleanTotal','CleanSub','CleanScanBtn','CleanBtn','SideCount','SideDetail','SideLabel','SidePill',
+foreach ($n in 'FindBar','FindHint','FindBox','FindPanel','FindList','FindNone','UpdBar','UpdBtn','UpdTitle','UpdSub','HeroTitle','HeroIcon','HeroSub','CpuUse','CpuLine','RamUse','RamSub','RamLine','CpuTemp','CpuTempBtn','GpuUse','GpuTemp','GpuLine','DiskUse','DiskSub','DiskBar','NavDebloat','PageDebloat','DbPanel','DbTotal','DbSub','DbNoneBtn','DbApplyBtn','DbRecBtn','RootBorder','NavHome','NavDrivers','NavApps','NavPresets','NavPlugins','NavBackup','NavClean','NavEvents','NavLog','PageEvents','EvRefreshBtn','EvCount','EvP1','EvP7','EvP30','EvLAll','EvLSys','EvLApp','EvCrit','EvErr','EvGroup','EvHide','EvList','EvEmpty','EvEmptyIcon','EvEmptyText','EvNoSel','EvInfo','EvMsgBtn','EvMsgBtnText','EvSearchBtn','EvTitle','EvSev','EvSevText','EvMeta','EvCause','EvFix','EvClue','EvClueText','EvMsg','PageClean','CleanPanel','CleanTotal','CleanSub','CleanScanBtn','CleanBtn','SideCount','SideDetail','SideLabel','SidePill',
                'MinBtn','MaxBtn','CloseBtn','PageHome','PageDrivers','PageApps','PagePresets','PagePlugins','PageBackup','PageLog',
                'CpuIcon','CpuText','CpuSub','BoardIcon','BoardText','BoardSub','BoardBtn','GpuIcon','GpuText','GpuSub',
                'HomeStatus','RestoreCb','ScanBtn','DriverPanel','WUPanel','AppPanel','AllBtn','NoneBtn','SearchBox','SearchHint',
@@ -3128,7 +3186,7 @@ function Add-AppTile($Wrap, $App, [bool]$Installed, $Header) {
     [void]$sp.Children.Add($sub)
     [void]$g.Children.Add($sp)
     $cb.Content = $g
-    $cb.ToolTip = "$($App.Name)  ($($App.Id))"
+    $cb.ToolTip = "$($App.Name)  ($($App.Id))" + $(if ($App.Note) { "`n$($App.Note)" })
     $cb.Tag = if ($App.Kind -eq 'portable') {
         New-Task 'portable' $App.Name 5 @{ Url = $App.Url; Repo = $App.Repo; Folder = $App.Folder; Exe = $App.Exe
                                              AssetPattern = $App.AssetPattern; Zip = [bool]$App.Zip }
@@ -5309,6 +5367,165 @@ foreach ($k in $Pages.Keys) {
     $rb.Add_Checked({ param($s, $e) Show-Page $s.Name })
 }
 
+# ---------------------------------------------------------------- busca geral (barra lateral)
+# O índice sai das próprias telas: cartões, programas e botões novos entram na busca sozinhos
+$FindPages = @(
+    @{ Nav = 'NavHome';    Words = 'início hardware computador situação' }
+    @{ Nav = 'NavDrivers'; Words = 'driver placa de vídeo chipset windows update' }
+    @{ Nav = 'NavApps';    Words = 'aplicativos apps instalar winget' }
+    @{ Nav = 'NavDebloat'; Words = 'otimizar privacidade desempenho ajustes do windows' }
+    @{ Nav = 'NavClean';   Words = 'limpar espaço em disco temporários shaders' }
+    @{ Nav = 'NavPresets'; Words = 'configurações perfis' }
+    @{ Nav = 'NavEvents';  Words = 'erros falhas tela azul travamento visualizador de eventos'; Skip = $true }
+    @{ Nav = 'NavPlugins'; Words = 'extensões adobe premiere after effects' }
+    @{ Nav = 'NavBackup';  Words = 'exportar restaurar cópia' }
+    @{ Nav = 'NavLog';     Words = 'log histórico detalhes erros'; Skip = $true }
+)
+function ConvertTo-FindText([string]$Text) {
+    # Sem acentos e em minúsculas: "video" acha "Vídeo"
+    [regex]::Replace($Text.Normalize([Text.NormalizationForm]::FormD), '\p{Mn}', '').ToLowerInvariant()
+}
+function Add-FindEntry([string]$Title, [string]$Sub, [string]$Extra, $Element) {
+    $p = $script:FindPage
+    [void]$script:FindIndex.Add([pscustomobject]@{
+        Title = $Title; Sub = $Sub; Page = $p.Name; Nav = $p.Nav; Element = $Element
+        TitleKey = ConvertTo-FindText $Title; Key = ConvertTo-FindText "$Title $Sub $Extra $($script:FindSection) $($p.Name)"
+    })
+}
+function Get-FindTexts($Element, $Texts, $Buttons, [bool]$InButton = $false) {
+    foreach ($c in [Windows.LogicalTreeHelper]::GetChildren($Element)) {
+        if ($c -is [Windows.Controls.TextBlock]) {
+            $x = $c.Text.Trim()
+            if ($x.Length -gt 2 -and [int]$x[0] -lt 0xE000) { if ($InButton) { [void]$Buttons.Add($x) } else { [void]$Texts.Add($x) } }
+        } elseif ($c -is [Windows.Controls.Button]) {
+            if ($c.Content -is [string]) { [void]$Buttons.Add($c.Content) } else { Get-FindTexts $c $Texts $Buttons $true }
+        } elseif ($c -is [Windows.DependencyObject]) { Get-FindTexts $c $Texts $Buttons $InButton }
+    }
+}
+function Add-FindElements($Element) {
+    foreach ($c in [Windows.LogicalTreeHelper]::GetChildren($Element)) {
+        if ($c -isnot [Windows.FrameworkElement]) { continue }
+        if ($c -is [Windows.Controls.TextBlock]) {
+            # Cabeçalho de seção ("PRIVACIDADE"): vale para os itens seguintes
+            if ($c.Text -and $c.Text -ceq $c.Text.ToUpper() -and $c.Text.Length -gt 2) { $script:FindSection = $c.Text }
+            continue
+        }
+        $isCard = $c -is [Windows.Controls.Border] -and [object]::ReferenceEquals($c.Style, $script:FindCard)
+        $isTile = $c -is [Windows.Controls.CheckBox] -and [object]::ReferenceEquals($c.Style, $script:FindTile)
+        $isBtn  = $c -is [Windows.Controls.Button]
+        if (-not ($isCard -or $isTile -or $isBtn)) { Add-FindElements $c; continue }
+        if (-not $isTile -and $c.Visibility -ne 'Visible') { continue }
+        # Cartões de resumo ("0 opções selecionadas") não são um item: só os botões deles interessam
+        if ($isCard -and ($c.IsAncestorOf($DbTotal) -or $c.IsAncestorOf($CleanTotal))) { Add-FindElements $c; continue }
+        $tx = New-Object Collections.ArrayList; $bt = New-Object Collections.ArrayList
+        if ($isBtn -and $c.Content -is [string]) { [void]$tx.Add($c.Content) } else { Get-FindTexts $c $tx $bt }
+        if (-not $tx.Count) { continue }
+        $rest = @($tx | Select-Object -Skip 1)
+        # O selo ("Atualizado", "Analisando…") vem antes da descrição: a descrição é o texto mais longo
+        $sub = if ($isBtn) { [string]$c.ToolTip } else { [string]($rest | Select-Object -First 3 | Sort-Object Length -Descending | Select-Object -First 1) }
+        Add-FindEntry $tx[0] $sub "$($rest -join ' ') $($bt -join ' ') $(if ($isTile) { $c.ToolTip })" $c
+    }
+}
+function Update-FindIndex {
+    $script:FindIndex = New-Object Collections.ArrayList
+    $script:FindCard = $win.FindResource('Card'); $script:FindTile = $win.FindResource('Tile')
+    foreach ($p in $FindPages) {
+        $script:FindPage = @{ Nav = $p.Nav; Name = [string](Get-Variable -Name $p.Nav -ValueOnly).Content }
+        $script:FindSection = ''
+        Add-FindEntry $script:FindPage.Name 'Abrir a aba' $p.Words $null
+        if (-not $p.Skip) { Add-FindElements $Pages[$p.Nav] }
+    }
+}
+function Find-Entries([string]$Query) {
+    $q = (ConvertTo-FindText $Query).Trim()
+    $words = @($q -split '\s+' | Where-Object { $_ })
+    if (-not $words.Count) { return }
+    $hits = foreach ($e in $script:FindIndex) {
+        $all = $true; $inTitle = $true
+        foreach ($w in $words) {
+            if (-not $e.Key.Contains($w)) { $all = $false; break }
+            if (-not $e.TitleKey.Contains($w)) { $inTitle = $false }
+        }
+        if (-not $all) { continue }
+        # Ordem: título que começa com a busca, palavra do título, meio do título, descrição. Abas na frente em caso de empate
+        $rank = if ($e.TitleKey.StartsWith($q)) { 0 } elseif ($inTitle -and " $($e.TitleKey)".Contains(" $($words[0])")) { 2 } elseif ($inTitle) { 4 } else { 6 }
+        [pscustomobject]@{ Entry = $e; Rank = $rank + [int]($null -ne $e.Element) }
+    }
+    $i = 0
+    @($hits | ForEach-Object { $_ | Add-Member Pos ($i++) -PassThru } | Sort-Object Rank, Pos | Select-Object -First 40 | ForEach-Object { $_.Entry })
+}
+function Hide-Find { $FindPanel.Visibility = 'Collapsed' }
+function Update-Find {
+    $text = $FindBox.Text.Trim()
+    $FindHint.Visibility = $(if ($FindBox.Text) { 'Collapsed' } else { 'Visible' })
+    if (-not $text) { Hide-Find; return }
+    if (-not $script:FindIndex) { Update-FindIndex }
+    $FindList.Items.Clear()
+    $found = @(Find-Entries $text)
+    foreach ($e in $found) {
+        $sp = New-Object Windows.Controls.StackPanel
+        $a = New-Text $e.Title 13 '#F5F5F5' 'SemiBold'
+        $b = New-Text $(if ($e.Element -and $e.Sub) { "$($e.Page)  ·  $($e.Sub)" } elseif ($e.Element) { $e.Page } else { $e.Sub }) 11.5 '#929292'
+        foreach ($x in $a, $b) { $x.TextWrapping = 'NoWrap'; $x.TextTrimming = 'CharacterEllipsis'; [void]$sp.Children.Add($x) }
+        $b.Margin = '0,2,0,0'
+        $it = New-Object Windows.Controls.ListBoxItem
+        $it.Style = $win.FindResource('FindItem'); $it.Content = $sp; $it.Tag = $e
+        $it.Add_PreviewMouseLeftButtonUp({ param($s, $ev) $ev.Handled = $true; Open-FindEntry $s.Tag })
+        [void]$FindList.Items.Add($it)
+    }
+    $FindList.Visibility = $(if ($found.Count) { 'Visible' } else { 'Collapsed' })
+    $FindNone.Visibility = $(if ($found.Count) { 'Collapsed' } else { 'Visible' })
+    $FindNone.Text = "Nada encontrado para `"$text`"."
+    if ($found.Count) { $FindList.SelectedIndex = 0; $FindList.ScrollIntoView($FindList.Items[0]) }
+    $FindPanel.Visibility = 'Visible'
+}
+# Abre a aba, rola até o item e destaca por um instante. Não marca nem executa nada
+function Open-FindEntry($Entry) {
+    Hide-Find
+    $FindBox.Text = ''
+    [Windows.Input.Keyboard]::ClearFocus()
+    if ($Entry.Nav -eq 'NavApps') { $SearchBox.Text = '' }   # o filtro da aba poderia esconder o programa
+    Show-Page $Entry.Nav
+    $el = $Entry.Element
+    if (-not $el) { return }
+    $win.UpdateLayout()
+    $sv = $el
+    while ($sv -and $sv -isnot [Windows.Controls.ScrollViewer]) { $sv = [Windows.Media.VisualTreeHelper]::GetParent($sv) }
+    if ($sv) {
+        $y = $el.TransformToAncestor($sv).Transform((New-Object Windows.Point 0, 0)).Y
+        $sv.ScrollToVerticalOffset($sv.VerticalOffset + $y - [Math]::Max(20, ($sv.ViewportHeight - $el.ActualHeight) / 3))
+    }
+    $glow = New-Object Windows.Media.Effects.DropShadowEffect
+    $glow.Color = '#4F8CFF'; $glow.ShadowDepth = 0; $glow.BlurRadius = 26; $glow.Opacity = 0
+    if ($script:FindGlow) { $script:FindGlow.Effect = $null }   # só um item destacado por vez
+    $script:FindGlow = $el
+    $el.Effect = $glow
+    $an = New-Object Windows.Media.Animation.DoubleAnimation 1, 0, (New-Object Windows.Duration ([TimeSpan]::FromSeconds(1.2)))
+    $an.BeginTime = [TimeSpan]::FromSeconds(0.8)
+    $an.Add_Completed({ $g = $script:FindGlow; if ($g -and $g.Effect -and $g.Effect.Opacity -lt 0.01) { $g.Effect = $null } })
+    $glow.Opacity = 1
+    $glow.BeginAnimation([Windows.Media.Effects.DropShadowEffect]::OpacityProperty, $an)
+}
+$FindBox.Add_GotKeyboardFocus({ $script:FindIndex = $null; $FindBar.BorderBrush = '#4F8CFF'; Update-Find })   # refaz o índice: a lista do Windows Update, por exemplo, muda
+$FindBox.Add_LostKeyboardFocus({ $FindBar.BorderBrush = '#2A2A2A' })
+$FindBox.Add_TextChanged({ Update-Find })
+$FindBar.Add_MouseLeftButtonDown({ [void]$FindBox.Focus() })
+$FindBox.Add_PreviewKeyDown({
+    param($s, $e)
+    $n = $FindList.Items.Count
+    switch ([string]$e.Key) {
+        'Down'   { if ($n) { $FindList.SelectedIndex = ($FindList.SelectedIndex + 1) % $n; $FindList.ScrollIntoView($FindList.SelectedItem) }; $e.Handled = $true }
+        'Up'     { if ($n) { $FindList.SelectedIndex = ($FindList.SelectedIndex + $n - 1) % $n; $FindList.ScrollIntoView($FindList.SelectedItem) }; $e.Handled = $true }
+        'Return' { if ($FindPanel.Visibility -eq 'Visible' -and $FindList.SelectedItem) { Open-FindEntry $FindList.SelectedItem.Tag }; $e.Handled = $true }
+        'Escape' { $FindBox.Text = ''; Hide-Find; $e.Handled = $true }
+    }
+})
+$win.Add_PreviewMouseDown({ if ($FindPanel.Visibility -eq 'Visible' -and -not $FindPanel.IsMouseOver -and -not $FindBar.IsMouseOver) { Hide-Find } })
+$win.Add_PreviewKeyDown({
+    param($s, $e)
+    if ($e.Key -eq 'F' -and [Windows.Input.Keyboard]::Modifiers -eq 'Control') { [void]$FindBox.Focus(); $FindBox.SelectAll(); $e.Handled = $true }
+})
+
 # Bordas arredondadas nativas do Windows 11 (com a sombra do sistema); no Windows 10 a janela continua reta
 try {
     Add-Type -Name Dwm -Namespace HaycanOptimizer -MemberDefinition @'
@@ -5560,7 +5777,6 @@ if (-not ('HaycanOptimizer.PcStats' -as [type])) {
     Add-Type -TypeDefinition @'
 using System;
 using System.IO;
-using System.Net.NetworkInformation;
 using System.Runtime.InteropServices;
 using System.Threading;
 namespace HaycanOptimizer {
@@ -5568,28 +5784,22 @@ public static class PcStats {
     [StructLayout(LayoutKind.Sequential)] struct Mem { public uint Len, Load; public ulong Total, Avail, PT, PA, VT, VA, VX; }
     [DllImport("kernel32.dll")] static extern bool GlobalMemoryStatusEx(ref Mem m);
     [DllImport("kernel32.dll")] static extern bool GetSystemTimes(out long idle, out long kernel, out long user);
-    static long idle0, busy0, tick0; static double rx0 = -1; static Timer timer; static int running;
-    // cpu %, memória %, memória usada, memória total, download B/s, online, disco %, disco livre
+    static long idle0, busy0; static Timer timer; static int running;
+    // cpu %, memória %, memória usada, memória total, disco %, disco livre
     public static volatile double[] Last;
     public static void Start() { long k, u; GetSystemTimes(out idle0, out k, out u); busy0 = k + u; timer = new Timer(Tick, null, 700, 1500); }
     public static void Stop() { if (timer != null) timer.Dispose(); }
     static void Tick(object o) {
         if (Interlocked.Exchange(ref running, 1) == 1) return;
         try {
-            double[] r = new double[8]; long i, k, u;
+            double[] r = new double[6]; long i, k, u;
             GetSystemTimes(out i, out k, out u); long all = k + u - busy0;
             if (all > 0) r[0] = Math.Max(0, Math.Min(100, 100.0 * (all - (i - idle0)) / all));
             idle0 = i; busy0 = k + u;
             Mem m = new Mem(); m.Len = (uint)Marshal.SizeOf(typeof(Mem)); GlobalMemoryStatusEx(ref m);
             r[1] = m.Load; r[2] = m.Total - m.Avail; r[3] = m.Total;
-            double rx = 0;   // maior contador entre as placas com gateway: uma VPN não conta o tráfego duas vezes
-            foreach (NetworkInterface n in NetworkInterface.GetAllNetworkInterfaces())
-                if (n.OperationalStatus == OperationalStatus.Up && n.GetIPProperties().GatewayAddresses.Count > 0) { r[5] = 1; rx = Math.Max(rx, n.GetIPStatistics().BytesReceived); }
-            long t = Environment.TickCount;
-            if (rx0 >= 0 && t > tick0 && rx >= rx0) r[4] = (rx - rx0) * 1000 / (t - tick0);
-            rx0 = rx; tick0 = t;
             DriveInfo d = new DriveInfo(Path.GetPathRoot(Environment.SystemDirectory));
-            r[6] = 100.0 * (d.TotalSize - d.TotalFreeSpace) / d.TotalSize; r[7] = d.TotalFreeSpace;
+            r[4] = 100.0 * (d.TotalSize - d.TotalFreeSpace) / d.TotalSize; r[5] = d.TotalFreeSpace;
             Last = r;
         } catch {} finally { running = 0; }
     }
@@ -5597,13 +5807,98 @@ public static class PcStats {
 }
 '@
 }
-$script:StatHist = @{ Cpu = New-Object Collections.ArrayList; Ram = New-Object Collections.ArrayList }
+$script:StatHist = @{ Cpu = New-Object Collections.ArrayList; Gpu = New-Object Collections.ArrayList; Ram = New-Object Collections.ArrayList }
 function Update-Spark($Line, $Hist, [double]$Value) {
     [void]$Hist.Add($Value); if ($Hist.Count -gt 20) { $Hist.RemoveAt(0) }
     $pts = New-Object Windows.Media.PointCollection
     for ($i = 0; $i -lt $Hist.Count; $i++) { $pts.Add((New-Object Windows.Point((($i + 20 - $Hist.Count) * 48 / 19), (22 - 20 * $Hist[$i] / 100)))) }
     $Line.Points = $pts
 }
+# Uso da GPU e temperaturas (LibreHardwareMonitor, pasta lib), lidos em outro runspace também com a janela minimizada:
+# assim a máxima vale para o jogo que estiver aberto. A temperatura da CPU só existe com o driver PawnIO instalado
+$SensorScript = {
+    param($Lib)
+    try {
+        if (-not ('HaycanOptimizer.LibResolver' -as [type])) {
+            Add-Type -TypeDefinition @"
+using System; using System.IO; using System.Reflection;
+namespace HaycanOptimizer { public static class LibResolver { public static void Use(string dir) {
+    AppDomain.CurrentDomain.AssemblyResolve += delegate(object s, ResolveEventArgs e) {
+        string p = Path.Combine(dir, new AssemblyName(e.Name).Name + ".dll"); return File.Exists(p) ? Assembly.LoadFrom(p) : null; }; } } }
+"@
+            [HaycanOptimizer.LibResolver]::Use($Lib)
+        }
+        [void][Reflection.Assembly]::LoadFrom((Join-Path $Lib 'LibreHardwareMonitorLib.dll'))
+        $pc = New-Object LibreHardwareMonitor.Hardware.Computer
+        $pc.IsCpuEnabled = $true; $pc.IsGpuEnabled = $true
+        $pc.Open()
+        # Primeiro sensor com valor, na ordem dos nomes; sem nome conhecido, o maior do tipo
+        function Get-Sensor($Hw, [string]$Type, [string[]]$Names, [double]$Min) {
+            $list = @($Hw.Sensors | Where-Object { "$($_.SensorType)" -eq $Type -and $null -ne $_.Value -and $_.Value -ge $Min })
+            foreach ($n in $Names) { foreach ($x in $list) { if ($x.Name -eq $n) { return [double]$x.Value } } }
+            if ($Type -eq 'Temperature' -and $list.Count) { return [double]($list | Measure-Object Value -Maximum).Maximum }
+            $null
+        }
+        $cpu = @($pc.Hardware | Where-Object { "$($_.HardwareType)" -eq 'Cpu' })[0]
+        $gpus = @($pc.Hardware | Where-Object { "$($_.HardwareType)" -like 'Gpu*' })
+        foreach ($g in $gpus) { $g.Update() }
+        # Com vídeo integrado e placa dedicada, fica a dedicada: NVIDIA, depois AMD, e a de mais memória
+        $gpu = @($gpus | Sort-Object { switch ("$($_.HardwareType)") { 'GpuNvidia' { 0 } 'GpuAmd' { 1 } default { 2 } } },
+                                     { -[double](@($_.Sensors | Where-Object Name -eq 'GPU Memory Total')[0].Value) })[0]
+        while (-not $sens.Stop) {
+            try {
+                if ($cpu) {
+                    $cpu.Update()
+                    $c = Get-Sensor $cpu 'Temperature' @('Core (Tctl/Tdie)', 'Core (Tdie)', 'Core (Tctl)', 'CPU Package', 'Core Max') 1
+                    $sens.Cpu = $c
+                    if ($c -and $c -lt 130 -and $c -gt $sens.CpuMax) { $sens.CpuMax = $c }
+                }
+                if ($gpu) {
+                    $gpu.Update()
+                    $sens.GpuUse = Get-Sensor $gpu 'Load' @('GPU Core', 'D3D 3D') 0
+                    $c = Get-Sensor $gpu 'Temperature' @('GPU Core', 'GPU Hot Spot') 1
+                    $sens.Gpu = $c
+                    if ($c -and $c -lt 130 -and $c -gt $sens.GpuMax) { $sens.GpuMax = $c }
+                }
+            } catch { $sens.Error = $_.Exception.Message }
+            $sens.Reads++
+            for ($i = 0; $i -lt 10 -and -not $sens.Stop; $i++) { Start-Sleep -Milliseconds 200 }
+        }
+        $pc.Close()
+    } catch { $sens.Error = $_.Exception.Message; $sens.Reads = 99 }
+}
+function Start-Sensors {
+    if ($script:Sens) { $script:Sens.Stop = $true }
+    $script:Sens = [hashtable]::Synchronized(@{ Stop = $false; Reads = 0; Cpu = $null; CpuMax = 0.0; Gpu = $null; GpuMax = 0.0; GpuUse = $null; Error = $null })
+    $rs = [runspacefactory]::CreateRunspace(); $rs.Open()
+    $rs.SessionStateProxy.SetVariable('sens', $script:Sens)
+    $ps = [powershell]::Create(); $ps.Runspace = $rs
+    [void]$ps.AddScript($SensorScript.ToString()).AddArgument((Join-Path $Root 'lib'))
+    [void]$ps.BeginInvoke()
+    $script:SensErr = $false
+}
+function Format-Temp($Now, $Max) { '{0:N0} °C  ·  máx. {1:N0} °C' -f $Now, $Max }
+function Update-Sensors {
+    $x = $script:Sens
+    if (-not $x -or -not $x.Reads) { return }
+    if ($x.Error -and -not $script:SensErr) { $script:SensErr = $true; Write-Log "Aviso: falha ao ler os sensores: $($x.Error)" }
+    if ($null -ne $x.GpuUse) { $GpuUse.Text = '{0:N0}%' -f $x.GpuUse; Update-Spark $GpuLine $script:StatHist.Gpu $x.GpuUse }
+    $GpuTemp.Text = if ($x.Gpu) { Format-Temp $x.Gpu $x.GpuMax } elseif ($null -ne $x.GpuUse) { 'Em uso' } else { 'Sem leitura' }
+    # Algumas leituras de tolerância antes de concluir que a CPU não informa a temperatura
+    $semPawn = -not $x.Cpu -and $x.Reads -ge 3 -and -not (Test-Path 'HKLM:\SYSTEM\CurrentControlSet\Services\PawnIO')
+    $CpuTempBtn.Visibility = $(if ($semPawn) { 'Visible' } else { 'Collapsed' })
+    $CpuTemp.Visibility = $(if ($semPawn) { 'Collapsed' } else { 'Visible' })
+    $CpuTemp.Text = if ($x.Cpu) { Format-Temp $x.Cpu $x.CpuMax } else { 'Em uso' }
+}
+$CpuTempBtn.Add_Click({
+    if ($script:Job) { [void](Show-Message 'Espere a tarefa atual terminar.' 'Temperatura da CPU'); return }
+    $msg = "O Windows não mostra a temperatura do processador sozinho. Para isso é preciso instalar o PawnIO, um driver gratuito, de código aberto e assinado, usado por programas como o LibreHardwareMonitor e o Fan Control.`n`n" +
+           "Anticheats: o FACEIT bloqueava versões antigas; segundo o autor, isso foi corrigido na 2.1.0. Outros anticheats podem ter regras próprias. Dá para remover em Aplicativos instalados.`n`nInstalar o PawnIO agora?"
+    if ((Show-Message $msg 'Temperatura da CPU' 'YesNo' 'Question') -ne 'Yes') { return }
+    if (-not $wingetPath) { Start-Process 'https://github.com/namazso/PawnIO.Setup/releases/latest'; return }
+    $script:AfterWork = { Start-Sensors }
+    Start-Work 'install' @(New-Task 'winget' 'PawnIO (temperatura da CPU)' 5 @{ Id = 'namazso.PawnIO'; AsUser = $false }) $true
+})
 $script:StatLast = $null
 function Update-Stats {
     $s = [HaycanOptimizer.PcStats]::Last
@@ -5612,17 +5907,31 @@ function Update-Stats {
     $CpuUse.Text = '{0:N0}%' -f $s[0]; Update-Spark $CpuLine $script:StatHist.Cpu $s[0]
     $RamUse.Text = '{0:N0}%' -f $s[1]; Update-Spark $RamLine $script:StatHist.Ram $s[1]
     $RamSub.Text = "$(Format-Bytes $s[2]) de $(Format-Bytes $s[3])"
-    $on = $s[5] -gt 0
-    $NetUse.Text = if ($on) { 'Online' } else { 'Offline' }
-    $NetDot.Fill = if ($on) { '#4F8CFF' } else { '#F87171' }
-    $NetSub.Text = if ($s[4] -ge 1KB) { "↓ $(Format-Bytes $s[4])/s" } else { '↓ 0 KB/s' }
-    $DiskUse.Text = '{0:N0}%' -f $s[6]; $DiskSub.Text = "$(Format-Bytes $s[7]) livres"; $DiskBar.Value = $s[6]
+    $DiskUse.Text = '{0:N0}%' -f $s[4]; $DiskSub.Text = "$(Format-Bytes $s[5]) livres"; $DiskBar.Value = $s[4]
+    Update-Sensors
 }
 [HaycanOptimizer.PcStats]::Start()
+Start-Sensors
 $statTimer = New-Object Windows.Threading.DispatcherTimer
 $statTimer.Interval = [TimeSpan]::FromMilliseconds(500)
 $statTimer.Add_Tick({ if ($win.WindowState -ne 'Minimized') { Update-Stats } })
 $statTimer.Start()
+
+# Fecha o Haycan quando um anticheat é aberto. Com uma tarefa em andamento, espera terminar: parar no meio poderia deixar algo pela metade
+$script:AcWaiting = $false
+$acTimer = New-Object Windows.Threading.DispatcherTimer
+$acTimer.Interval = [TimeSpan]::FromSeconds(1)
+$acTimer.Add_Tick({
+    $ac = @(Get-AntiCheat | Where-Object { $AcAllowed -notcontains $_.Id })
+    if (-not $ac.Count) { $script:AcWaiting = $false; return }
+    if ($script:Job) {
+        if (-not $script:AcWaiting) { $script:AcWaiting = $true; Write-Log "$($ac[0].Name) aberto: o Haycan vai fechar assim que a tarefa atual terminar." }
+        return
+    }
+    $acTimer.Stop()
+    $win.Close()
+})
+$acTimer.Start()
 
 # Título da Visão geral conforme a situação dos drivers
 Update-Hero
@@ -5656,4 +5965,4 @@ $win.Add_ContentRendered({ $splash.Close(); $win.Activate() })
 # Limpeza de shaders em andamento (o PC reiniciou no meio): continua de onde parou
 if ($TesteFecharEm -le 0) { $win.Add_ContentRendered({ Resume-ShaderClean }) }
 [void]$win.ShowDialog()
-$timer.Stop(); $statTimer.Stop(); [HaycanOptimizer.PcStats]::Stop()
+$timer.Stop(); $statTimer.Stop(); $acTimer.Stop(); [HaycanOptimizer.PcStats]::Stop(); $script:Sens.Stop = $true
