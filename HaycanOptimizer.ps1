@@ -8,7 +8,7 @@ param([int]$TesteFecharEm = 0, [string]$TestePagina = '', [string]$TesteCaptura 
 
 $ErrorActionPreference = 'Stop'
 # Versão do programa: o build.ps1 usa este número no Haycan.exe e a release do GitHub deve ter a mesma tag (ex.: v1.1.0)
-$AppVersion = '1.1.2'
+$AppVersion = '1.1.3'
 $AppRepo    = 'haycanz/haycan'
 
 # ---------------------------------------------------------------- administrador
@@ -702,19 +702,111 @@ function Set-WindowIcon($w) {
     if (Test-Path -LiteralPath $AppIcon) { try { $w.Icon = [Windows.Media.Imaging.BitmapFrame]::Create((New-Object Uri($AppIcon)), 'None', 'OnLoad') } catch {} }
 }
 
-# ---------------------------------------------------------------- anticheats: o Haycan não fica aberto junto com eles
-$AntiCheats = @{ 'faceitclient' = 'FACEIT Anti-Cheat'; 'GCAC' = 'Gamers Club Anti-Cheat' }   # processo -> nome
-function Get-AntiCheat {
-    foreach ($n in $AntiCheats.Keys) {
-        foreach ($p in [Diagnostics.Process]::GetProcessesByName($n)) { [pscustomobject]@{ Id = $p.Id; Name = $AntiCheats[$n] }; $p.Dispose() }
+# ---------------------------------------------------------------- jogos e anticheats: o Haycan não fica aberto junto com eles
+# processo (sem .exe) -> nome. Vale em qualquer pasta; os demais jogos são achados pela pasta da loja (GameWatch)
+$GameProcs = @{
+    'faceitclient' = 'FACEIT Anti-Cheat'; 'GCAC' = 'Gamers Club Anti-Cheat'
+    'cs2' = 'Counter-Strike 2'; 'csgo' = 'CS:GO'
+    'VALORANT' = 'VALORANT'; 'VALORANT-Win64-Shipping' = 'VALORANT'
+    'LeagueClient' = 'League of Legends'; 'LeagueClientUx' = 'League of Legends'; 'League of Legends' = 'League of Legends'
+    'TFTClient' = 'Teamfight Tactics'; 'TFTClient-Win64-Shipping' = 'Teamfight Tactics'; 'LoR' = 'Legends of Runeterra'; 'Lion-Win64-Shipping' = '2XKO'
+    'FortniteClient-Win64-Shipping' = 'Fortnite'; 'RocketLeague' = 'Rocket League'; 'FallGuys_client_game' = 'Fall Guys'
+    'r5apex' = 'Apex Legends'; 'r5apex_dx12' = 'Apex Legends'; 'TslGame' = 'PUBG'; 'dota2' = 'Dota 2'; 'RustClient' = 'Rust'
+    'RainbowSix' = 'Rainbow Six Siege'; 'RainbowSix_Vulkan' = 'Rainbow Six Siege'
+    'cod' = 'Call of Duty'; 'BlackOps4' = 'Call of Duty: Black Ops 4'; 'BlackOpsColdWar' = 'Call of Duty: Black Ops Cold War'; 'ModernWarfare' = 'Call of Duty: Modern Warfare'
+    'Overwatch' = 'Overwatch'; 'Wow' = 'World of Warcraft'; 'WowClassic' = 'World of Warcraft Classic'; 'Hearthstone' = 'Hearthstone'
+    'Diablo III64' = 'Diablo III'; 'Diablo IV' = 'Diablo IV'; 'D2R' = 'Diablo II: Resurrected'; 'SC2_x64' = 'StarCraft II'; 'StarCraft' = 'StarCraft'; 'HeroesOfTheStorm_x64' = 'Heroes of the Storm'
+    'GTA5' = 'GTA V'; 'GTA5_Enhanced' = 'GTA V'; 'FiveM' = 'FiveM'; 'RDR2' = 'Red Dead Redemption 2'
+    'RobloxPlayerBeta' = 'Roblox'; 'Minecraft.Windows' = 'Minecraft'
+    'bf1' = 'Battlefield 1'; 'bfv' = 'Battlefield V'; 'BF2042' = 'Battlefield 2042'; 'bf6' = 'Battlefield 6'
+    'FC24' = 'EA Sports FC 24'; 'FC25' = 'EA Sports FC 25'; 'FC26' = 'EA Sports FC 26'; 'TS4_x64' = 'The Sims 4'
+    'EscapeFromTarkov' = 'Escape from Tarkov'; 'EscapeFromTarkovArena' = 'Escape from Tarkov: Arena'
+    'GenshinImpact' = 'Genshin Impact'; 'StarRail' = 'Honkai: Star Rail'; 'ZenlessZoneZero' = 'Zenless Zone Zero'; 'Wuthering Waves' = 'Wuthering Waves'
+    'DeltaForceClient-Win64-Shipping' = 'Delta Force'; 'crossfire' = 'CrossFire'; 'StarCitizen' = 'Star Citizen'; 'osu!' = 'osu!'
+    'WorldOfTanks' = 'World of Tanks'; 'aces' = 'War Thunder'; 'Warframe.x64' = 'Warframe'; 'BlackDesert64' = 'Black Desert'; 'Albion-Online' = 'Albion Online'
+}
+# Pastas onde as lojas instalam os jogos ("trecho=nome" quando a subpasta não diz qual é o jogo)
+$GameDirs = '\steamapps\common\', '\Epic Games\', '\Riot Games\', '\XboxGames\', '\EA Games\', '\Origin Games\', '\Ubisoft Game Launcher\games\',
+    '\GOG Galaxy\Games\', '\GOG Games\', '\Rockstar Games\', '\.minecraft\runtime\=Minecraft', '\Microsoft.4297127D64EC6_8wekyb3d8bbwe\LocalCache\Local\runtime\=Minecraft'
+# Subpastas (começo do nome) que são lojas, ferramentas ou programas, não jogos
+$NotGames = 'Launcher', 'Epic Online Services', 'DirectXRedist', 'UE_', 'Riot Client', 'Social Club', 'GameSave', 'Minecraft Launcher',
+    'Steamworks Shared', 'SteamVR', 'Steam Controller Configs', 'wallpaper_engine', 'Lossless Scaling', 'Soundpad', 'Borderless Gaming', 'Crosshair X',
+    'FPS Monitor', 'DSX', 'Voicemod', 'VTube Studio', 'Virtual Desktop', 'DisplayFusion', 'ShareX', 'OBS Studio', 'Blender', 'Krita', 'Aseprite', 'Godot Engine', '3DMark'
+if (-not ('HaycanOptimizer.GameWatch' -as [type])) {
+    Add-Type -TypeDefinition @'
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+using System.Text;
+namespace HaycanOptimizer {
+public class GameHit { public int Id; public string Name, Group; }
+public static class GameWatch {
+    // Só lê o caminho do programa (acesso mínimo): não abre a memória do jogo, o que um anticheat poderia estranhar
+    [DllImport("kernel32.dll")] static extern IntPtr OpenProcess(uint access, bool inherit, int pid);
+    [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr h);
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] static extern bool QueryFullProcessImageName(IntPtr h, uint flags, StringBuilder path, ref int size);
+    class Entry { public string Proc; public GameHit Hit; }
+    static Dictionary<int, Entry> cache = new Dictionary<int, Entry>();
+    static Dictionary<string, string> names = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+    static string[] dirs = new string[0], skip = new string[0];
+    public static void Setup(IDictionary known, string[] gameDirs, string[] notGames) {
+        names.Clear(); cache.Clear(); dirs = gameDirs; skip = notGames;
+        foreach (DictionaryEntry e in known) names[(string)e.Key] = (string)e.Value;
+    }
+    static string PathOf(int pid) {
+        IntPtr h = OpenProcess(0x1000, false, pid);
+        if (h == IntPtr.Zero) return null;
+        try { StringBuilder sb = new StringBuilder(2048); int n = sb.Capacity; return QueryFullProcessImageName(h, 0, sb, ref n) ? sb.ToString() : null; }
+        finally { CloseHandle(h); }
+    }
+    // Nome do jogo pela pasta, ou null
+    public static string FromPath(string path) {
+        foreach (string d in dirs) {
+            int eq = d.IndexOf('='); string frag = eq < 0 ? d : d.Substring(0, eq);
+            int i = path.IndexOf(frag, StringComparison.OrdinalIgnoreCase);
+            if (i < 0) continue;
+            if (eq >= 0) return d.Substring(eq + 1);
+            string rest = path.Substring(i + frag.Length); int s = rest.IndexOf('\\');
+            if (s <= 0) continue;
+            string game = rest.Substring(0, s); bool no = false;
+            foreach (string k in skip) if (game.StartsWith(k, StringComparison.OrdinalIgnoreCase)) { no = true; break; }
+            if (!no) return game;
+        }
+        return null;
+    }
+    public static GameHit[] Scan() {
+        List<GameHit> hits = new List<GameHit>(); Dictionary<int, Entry> now = new Dictionary<int, Entry>();
+        foreach (Process p in Process.GetProcesses()) {
+            using (p) {
+                int id = p.Id; string proc;
+                try { proc = p.ProcessName; } catch { continue; }
+                Entry e;
+                if (!cache.TryGetValue(id, out e) || e.Proc != proc) {
+                    string label, path = PathOf(id), dir = path == null ? null : FromPath(path);
+                    names.TryGetValue(proc, out label);
+                    e = new Entry(); e.Proc = proc;
+                    if (label != null || dir != null) { e.Hit = new GameHit(); e.Hit.Id = id; e.Hit.Name = label ?? dir; e.Hit.Group = dir ?? label; }
+                }
+                now[id] = e;
+                if (e.Hit != null) hits.Add(e.Hit);
+            }
+        }
+        cache = now;
+        return hits.ToArray();
     }
 }
-# Já aberto antes do Haycan: a pessoa decide. Os que ela aceitou aqui não fecham o programa depois
-$AcOpen = @(Get-AntiCheat)
-$AcAllowed = @($AcOpen | ForEach-Object { $_.Id })
+}
+'@
+}
+[HaycanOptimizer.GameWatch]::Setup($GameProcs, [string[]]$GameDirs, [string[]]$NotGames)
+# Já aberto antes do Haycan: a pessoa decide. O que ela aceitou aqui não fecha o programa, até ser fechado e aberto de novo
+$GameOpen = @([HaycanOptimizer.GameWatch]::Scan() | Sort-Object { -not $GameProcs.ContainsValue($_.Name) })
+$script:GameAllowed = @($GameOpen | ForEach-Object { $_.Group } | Select-Object -Unique)
 # Na volta de um reinício da limpeza de shaders não pergunta, para a limpeza não ficar parada
-if ($AcOpen.Count -and $TesteFecharEm -le 0 -and -not (Test-Path -LiteralPath (Join-Path $env:LOCALAPPDATA 'HaycanOptimizer\limpeza-shaders.json'))) {
-    $r = Show-Message "O $($AcOpen[0].Name) está aberto. Para evitar problemas com o anticheat, feche ele antes de usar o Haycan.`n`nAbrir o Haycan mesmo assim?" 'Anticheat aberto' 'YesNo' 'Warning'
+if ($GameOpen.Count -and $TesteFecharEm -le 0 -and -not (Test-Path -LiteralPath (Join-Path $env:LOCALAPPDATA 'HaycanOptimizer\limpeza-shaders.json'))) {
+    $r = Show-Message "$($GameOpen[0].Name) está aberto. Para evitar problemas com o jogo ou com o anticheat, feche antes de usar o Haycan.`n`nAbrir o Haycan mesmo assim?" 'Jogo ou anticheat aberto' 'YesNo' 'Warning'
     if ($r -ne 'Yes') { exit }
 }
 
@@ -5917,21 +6009,23 @@ $statTimer.Interval = [TimeSpan]::FromMilliseconds(500)
 $statTimer.Add_Tick({ if ($win.WindowState -ne 'Minimized') { Update-Stats } })
 $statTimer.Start()
 
-# Fecha o Haycan quando um anticheat é aberto. Com uma tarefa em andamento, espera terminar: parar no meio poderia deixar algo pela metade
-$script:AcWaiting = $false
-$acTimer = New-Object Windows.Threading.DispatcherTimer
-$acTimer.Interval = [TimeSpan]::FromSeconds(1)
-$acTimer.Add_Tick({
-    $ac = @(Get-AntiCheat | Where-Object { $AcAllowed -notcontains $_.Id })
-    if (-not $ac.Count) { $script:AcWaiting = $false; return }
+# Fecha o Haycan quando um jogo ou anticheat é aberto. Com uma tarefa em andamento, espera terminar: parar no meio poderia deixar algo pela metade
+$script:GameWaiting = $false
+$gameTimer = New-Object Windows.Threading.DispatcherTimer
+$gameTimer.Interval = [TimeSpan]::FromSeconds(1)
+$gameTimer.Add_Tick({
+    $open = @([HaycanOptimizer.GameWatch]::Scan())
+    $script:GameAllowed = @($script:GameAllowed | Where-Object { @($open | ForEach-Object { $_.Group }) -contains $_ })
+    $new = @($open | Where-Object { $script:GameAllowed -notcontains $_.Group })
+    if (-not $new.Count) { $script:GameWaiting = $false; return }
     if ($script:Job) {
-        if (-not $script:AcWaiting) { $script:AcWaiting = $true; Write-Log "$($ac[0].Name) aberto: o Haycan vai fechar assim que a tarefa atual terminar." }
+        if (-not $script:GameWaiting) { $script:GameWaiting = $true; Write-Log "$($new[0].Name) aberto: o Haycan vai fechar assim que a tarefa atual terminar." }
         return
     }
-    $acTimer.Stop()
+    $gameTimer.Stop()
     $win.Close()
 })
-$acTimer.Start()
+$gameTimer.Start()
 
 # Título da Visão geral conforme a situação dos drivers
 Update-Hero
@@ -5965,4 +6059,4 @@ $win.Add_ContentRendered({ $splash.Close(); $win.Activate() })
 # Limpeza de shaders em andamento (o PC reiniciou no meio): continua de onde parou
 if ($TesteFecharEm -le 0) { $win.Add_ContentRendered({ Resume-ShaderClean }) }
 [void]$win.ShowDialog()
-$timer.Stop(); $statTimer.Stop(); $acTimer.Stop(); [HaycanOptimizer.PcStats]::Stop(); $script:Sens.Stop = $true
+$timer.Stop(); $statTimer.Stop(); $gameTimer.Stop(); [HaycanOptimizer.PcStats]::Stop(); $script:Sens.Stop = $true

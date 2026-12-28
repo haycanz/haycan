@@ -28,6 +28,6 @@ Para testar sem compilar, abra o `Iniciar.bat`.
 - Os presets são configurações pessoais e substituem as suas. Faça backup do que quiser manter.
 - Deixe marcada a opção de criar ponto de restauração.
 - As temperaturas e o uso da GPU são lidos com o LibreHardwareMonitor (MPL 2.0, pasta `lib`). A temperatura da CPU precisa do driver PawnIO, que o programa só instala se você pedir.
-- O programa fecha sozinho quando o anticheat da FACEIT ou da Gamers Club é aberto. Se houver uma instalação em andamento, ele espera terminar.
+- O programa fecha sozinho quando um jogo é aberto (CS2, VALORANT, League of Legends, Fortnite e os instalados pela Steam, Epic, Riot, Xbox, EA, Ubisoft, GOG e Rockstar) ou o anticheat da FACEIT ou da Gamers Club. Se houver uma instalação em andamento, ele espera terminar.
 - A fonte Plus Jakarta Sans (pasta `fonts`) usa a licença SIL OFL 1.1.
 - Os ícones e as marcas pertencem aos seus respectivos donos.
