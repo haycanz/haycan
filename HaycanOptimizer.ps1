@@ -8,7 +8,7 @@ param([int]$TesteFecharEm = 0, [string]$TestePagina = '', [string]$TesteCaptura 
 
 $ErrorActionPreference = 'Stop'
 # Versão do programa: o build.ps1 usa este número no Haycan.exe e a release do GitHub deve ter a mesma tag (ex.: v1.1.0)
-$AppVersion = '1.1.4'
+$AppVersion = '1.1.5'
 $AppRepo    = 'haycanz/haycan'
 
 # ---------------------------------------------------------------- administrador
@@ -340,6 +340,8 @@ function Find-ProcessLasso {
         $bb   = Get-CimInstance Win32_BaseBoard | Select-Object -First 1
         $bios = Get-CimInstance Win32_BIOS | Select-Object -First 1
         $cs   = Get-CimInstance Win32_ComputerSystem
+        # Frequência em uso (com XMP/EXPO, se ligado), não a máxima do pente. Com pentes diferentes vale a menor; 0 = a BIOS não informa
+        $ram  = try { [int](Get-CimInstance Win32_PhysicalMemory | Where-Object ConfiguredClockSpeed | Measure-Object ConfiguredClockSpeed -Minimum).Minimum } catch { 0 }
 
         $gpus = @(foreach ($v in Get-CimInstance Win32_VideoController) {
             $m = [regex]::Match("$($v.PNPDeviceID)", 'VEN_([0-9A-F]{4})&DEV_([0-9A-F]{4})')
@@ -355,6 +357,7 @@ function Find-ProcessLasso {
             CpuVendor  = switch -Wildcard ($cpu.Manufacturer) { '*AMD*' { 'AMD' } '*Intel*' { 'Intel' } default { 'Outro' } }
             CpuCores   = $cpu.NumberOfCores
             CpuThreads = $cpu.NumberOfLogicalProcessors
+            RamMHz     = $ram
             BoardMfr   = "$($bb.Manufacturer)".Trim()
             Board      = $board
             Bios       = "$($bios.SMBIOSBIOSVersion)"
@@ -2685,6 +2688,7 @@ $Apps = @(
                   <TextBlock x:Name="RamUse" Text="–" FontSize="24" FontWeight="Bold" Margin="0,7,0,0"/>
                   <TextBlock x:Name="RamSub" Text="" FontSize="12" Foreground="#929292" Margin="0,1,0,0"/>
                 </StackPanel>
+                <TextBlock x:Name="RamClock" FontSize="12" Foreground="#929292" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,2,0,0" ToolTip="Frequência em que a memória RAM está funcionando (MT/s no Gerenciador de Tarefas)"/>
                 <Polyline x:Name="RamLine" Stroke="#4F8CFF" StrokeThickness="1.8" StrokeLineJoin="Round" Width="48" Height="24" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,0,20"/>
               </Grid>
             </Border>
@@ -3141,7 +3145,7 @@ $Apps = @(
 $win = [Windows.Markup.XamlReader]::Load((New-Object System.Xml.XmlNodeReader $xaml))
 $win.FontFamily = $UiFont
 $win.Height = [Math]::Min($win.Height, [Windows.SystemParameters]::WorkArea.Height)   # telas baixas
-foreach ($n in 'FindBar','FindHint','FindBox','FindPanel','FindList','FindNone','UpdBar','UpdBtn','UpdTitle','UpdSub','HeroTitle','HeroIcon','HeroSub','CpuUse','CpuLine','CpuClock','GpuClock','RamUse','RamSub','RamLine','CpuTemp','CpuTempBtn','GpuUse','GpuTemp','GpuLine','DiskUse','DiskSub','DiskBar','NavDebloat','PageDebloat','DbPanel','DbTotal','DbSub','DbNoneBtn','DbApplyBtn','DbRecBtn','RootBorder','NavHome','NavDrivers','NavApps','NavPresets','NavPlugins','NavBackup','NavClean','NavEvents','NavLog','PageEvents','EvRefreshBtn','EvCount','EvP1','EvP7','EvP30','EvLAll','EvLSys','EvLApp','EvCrit','EvErr','EvGroup','EvHide','EvList','EvEmpty','EvEmptyIcon','EvEmptyText','EvNoSel','EvInfo','EvMsgBtn','EvMsgBtnText','EvSearchBtn','EvTitle','EvSev','EvSevText','EvMeta','EvCause','EvFix','EvClue','EvClueText','EvMsg','PageClean','CleanPanel','CleanTotal','CleanSub','CleanScanBtn','CleanBtn','SideCount','SideDetail','SideLabel','SidePill',
+foreach ($n in 'FindBar','FindHint','FindBox','FindPanel','FindList','FindNone','UpdBar','UpdBtn','UpdTitle','UpdSub','HeroTitle','HeroIcon','HeroSub','CpuUse','CpuLine','CpuClock','GpuClock','RamUse','RamClock','RamSub','RamLine','CpuTemp','CpuTempBtn','GpuUse','GpuTemp','GpuLine','DiskUse','DiskSub','DiskBar','NavDebloat','PageDebloat','DbPanel','DbTotal','DbSub','DbNoneBtn','DbApplyBtn','DbRecBtn','RootBorder','NavHome','NavDrivers','NavApps','NavPresets','NavPlugins','NavBackup','NavClean','NavEvents','NavLog','PageEvents','EvRefreshBtn','EvCount','EvP1','EvP7','EvP30','EvLAll','EvLSys','EvLApp','EvCrit','EvErr','EvGroup','EvHide','EvList','EvEmpty','EvEmptyIcon','EvEmptyText','EvNoSel','EvInfo','EvMsgBtn','EvMsgBtnText','EvSearchBtn','EvTitle','EvSev','EvSevText','EvMeta','EvCause','EvFix','EvClue','EvClueText','EvMsg','PageClean','CleanPanel','CleanTotal','CleanSub','CleanScanBtn','CleanBtn','SideCount','SideDetail','SideLabel','SidePill',
                'MinBtn','MaxBtn','CloseBtn','PageHome','PageDrivers','PageApps','PagePresets','PagePlugins','PageBackup','PageLog',
                'CpuIcon','CpuText','CpuSub','BoardIcon','BoardText','BoardSub','BoardBtn','GpuIcon','GpuText','GpuSub',
                'HomeStatus','RestoreCb','ScanBtn','DriverPanel','WUPanel','AppPanel','AllBtn','NoneBtn','SearchBox','SearchHint',
@@ -3334,6 +3338,7 @@ Set-Splash 96
 
 $CpuText.Text = ($hw.CpuName -replace '\s+\d+-Core Processor$|\s+CPU @.*$', '')
 $CpuSub.Text = "$($hw.CpuCores) núcleos · $($hw.CpuThreads) threads"
+$RamClock.Text = $(if ($hw.RamMHz) { "$($hw.RamMHz) MHz" } else { '' })
 $CpuIcon.Content = New-Icon (Get-VendorIcon $hw.CpuName) 36 'C'
 $BoardText.Text = "$($hw.BoardMfr -replace ' Technology Co\., Ltd\.| Co\., Ltd\.| Inc\.| Corporation', '') $($hw.Board)".Trim()
 $BoardSub.Text = "BIOS $($hw.Bios)" + $(if ($hw.BiosDate) { " · $($hw.BiosDate)" } else { '' })
