@@ -200,6 +200,12 @@
     {"op": "reg", "k": "HKCU\\Control Panel\\Mouse", "n": "MouseSpeed", "v": "0", "t": "S"},
     {"op": "reg", "k": "HKCU\\Control Panel\\Mouse", "n": "MouseHoverTime", "v": "200", "t": "S"}
   ] },
+  {"Id": "teclado", "Cat": "Jogos e desempenho", "Titulo": "Teclado com repetição rápida", "Sub": "Ao segurar uma tecla, ela começa a repetir com o menor atraso e na maior velocidade.", "Aviso": "", "Reinicia": false, "Ajustes": 2, "Ops": [
+    {"op": "reg", "k": "HKCU\\Control Panel\\Keyboard", "n": "KeyboardDelay", "v": "0", "t": "S"},
+    {"op": "reg", "k": "HKCU\\Control Panel\\Keyboard", "n": "KeyboardSpeed", "v": "31", "t": "S"},
+    {"op": "spi", "k": "SPI_SETKEYBOARDDELAY", "a": 23, "u": 0},
+    {"op": "spi", "k": "SPI_SETKEYBOARDSPEED", "a": 11, "u": 31}
+  ] },
   {"Id": "segundoplano", "Cat": "Jogos e desempenho", "Titulo": "Bloquear apps em segundo plano", "Sub": "Apps da Microsoft Store não rodam quando estão fechados.", "Aviso": "WhatsApp, Teams e outros apps da Store podem não avisar mensagens com a janela fechada.", "Reinicia": false, "Ajustes": 1, "Ops": [
     {"op": "reg", "k": "HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy", "n": "LetAppsRunInBackground", "v": 2, "t": "D"},
     {"op": "reg", "k": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy", "n": "LetAppsRunInBackground", "v": 2, "t": "D"}
@@ -392,7 +398,14 @@
     {"op": "reg", "k": "HKCU\\Control Panel\\Accessibility\\Keyboard Response", "n": "Flags", "v": "2", "t": "S"},
     {"op": "reg", "k": "HKCU\\Control Panel\\Accessibility\\ToggleKeys", "n": "Flags", "v": "34", "t": "S"},
     {"op": "reg", "k": "HKCU\\Control Panel\\Accessibility\\MouseKeys", "n": "Flags", "v": "130", "t": "S"},
-    {"op": "reg", "k": "HKCU\\Control Panel\\Accessibility\\HighContrast", "n": "Flags", "v": "4194", "t": "S"}
+    {"op": "reg", "k": "HKCU\\Control Panel\\Accessibility\\HighContrast", "n": "Flags", "v": "4194", "t": "S"},
+    {"op": "spi", "k": "SPI_SETSTICKYKEYS", "a": 59, "f": 2}
+  ] },
+  {"Id": "atalhoidioma", "Cat": "Notificações e sons", "Titulo": "Desligar atalho de trocar idioma", "Sub": "Alt+Shift e Ctrl+Shift não trocam mais o idioma nem o layout do teclado. Win+Espaço continua funcionando.", "Aviso": "", "Reinicia": false, "Ajustes": 3, "Ops": [
+    {"op": "reg", "k": "HKCU\\Keyboard Layout\\Toggle", "n": "Hotkey", "v": "3", "t": "S"},
+    {"op": "reg", "k": "HKCU\\Keyboard Layout\\Toggle", "n": "Language Hotkey", "v": "3", "t": "S"},
+    {"op": "reg", "k": "HKCU\\Keyboard Layout\\Toggle", "n": "Layout Hotkey", "v": "3", "t": "S"},
+    {"op": "spi", "k": "SPI_SETLANGTOGGLE", "a": 91, "u": 0}
   ] },
   {"Id": "uac", "Cat": "Segurança", "Titulo": "Nunca pedir confirmação de administrador", "Sub": "O Windows para de escurecer a tela e pedir permissão (UAC).", "Aviso": "Qualquer programa, inclusive um vírus, pode virar administrador sem avisar.", "Reinicia": false, "Ajustes": 1, "Ops": [
     {"op": "reg", "k": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System", "n": "ConsentPromptBehaviorAdmin", "v": 0, "t": "D"},

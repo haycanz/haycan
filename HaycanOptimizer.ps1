@@ -8,7 +8,7 @@ param([int]$TesteFecharEm = 0, [string]$TestePagina = '', [string]$TesteCaptura 
 
 $ErrorActionPreference = 'Stop'
 # Versão do programa: o build.ps1 usa este número no Haycan.exe e a release do GitHub deve ter a mesma tag (ex.: v1.1.0)
-$AppVersion = '1.1.6'
+$AppVersion = '1.1.7'
 $AppRepo    = 'haycanz/haycan'
 
 # ---------------------------------------------------------------- administrador
@@ -1241,6 +1241,18 @@ $Worker = {
                 $ErrorActionPreference = 'Continue'
                 powercfg /hibernate off 2>&1 | Out-Null
                 return $(if ($LASTEXITCODE -eq 0) { 'ok' } else { 'nd' })
+            }
+            'spi' {
+                # Aplica na sessão atual o que o registro só valeria no próximo logon. Com "f", envia a estrutura { tamanho, flags }
+                if (-not ('HaycanOptimizer.Spi' -as [type])) {
+                    Add-Type -Name Spi -Namespace HaycanOptimizer -MemberDefinition @'
+[DllImport("user32.dll", EntryPoint = "SystemParametersInfoW", SetLastError = true)] public static extern bool Set(uint action, uint param, uint[] data, uint winIni);
+'@
+                }
+                $data = $null; $u = [uint32]$Op.u
+                if ($null -ne $Op.f) { $u = [uint32]8; $data = [uint32[]](8, $Op.f) }
+                if (-not [HaycanOptimizer.Spi]::Set([uint32]$Op.a, $u, $data, 0)) { throw (New-Object ComponentModel.Win32Exception ([Runtime.InteropServices.Marshal]::GetLastWin32Error())) }
+                return 'ok'
             }
             'dns-auto'   { Get-NetAdapter -Physical | Set-DnsClientServerAddress -ResetServerAddresses; return 'ok' }
             'restore-on' { Enable-ComputerRestore -Drive "$env:SystemDrive\"; return 'ok' }
