@@ -8,7 +8,7 @@ param([int]$TesteFecharEm = 0, [string]$TestePagina = '', [string]$TesteCaptura 
 
 $ErrorActionPreference = 'Stop'
 # Versão do programa: o build.ps1 usa este número no Haycan.exe e a release do GitHub deve ter a mesma tag (ex.: v1.1.0)
-$AppVersion = '1.1.3'
+$AppVersion = '1.1.4'
 $AppRepo    = 'haycanz/haycan'
 
 # ---------------------------------------------------------------- administrador
@@ -2671,6 +2671,7 @@ $Apps = @(
                   <TextBlock x:Name="CpuTemp" Text="Em uso" FontSize="12" Foreground="#929292" Margin="0,1,0,0" ToolTip="Temperatura agora e a maior desde que o Haycan foi aberto"/>
                   <Button x:Name="CpuTempBtn" Style="{StaticResource Link}" Content="Ver temperatura" FontSize="12" Padding="0" Margin="0,1,0,0" HorizontalAlignment="Left" Visibility="Collapsed"/>
                 </StackPanel>
+                <TextBlock x:Name="CpuClock" FontSize="12" Foreground="#929292" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,2,0,0" ToolTip="Média dos núcleos agora, como no Gerenciador de Tarefas"/>
                 <Polyline x:Name="CpuLine" Stroke="#4F8CFF" StrokeThickness="1.8" StrokeLineJoin="Round" Width="48" Height="24" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,0,20"/>
               </Grid>
             </Border>
@@ -2697,6 +2698,7 @@ $Apps = @(
                   <TextBlock x:Name="GpuUse" Text="–" FontSize="24" FontWeight="Bold" Margin="0,7,0,0"/>
                   <TextBlock x:Name="GpuTemp" Text="Em uso" FontSize="12" Foreground="#929292" Margin="0,1,0,0" ToolTip="Temperatura agora e a maior desde que o Haycan foi aberto"/>
                 </StackPanel>
+                <TextBlock x:Name="GpuClock" FontSize="12" Foreground="#929292" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,2,0,0" ToolTip="Clock do núcleo da placa de vídeo agora"/>
                 <Polyline x:Name="GpuLine" Stroke="#4F8CFF" StrokeThickness="1.8" StrokeLineJoin="Round" Width="48" Height="24" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,0,20"/>
               </Grid>
             </Border>
@@ -3139,7 +3141,7 @@ $Apps = @(
 $win = [Windows.Markup.XamlReader]::Load((New-Object System.Xml.XmlNodeReader $xaml))
 $win.FontFamily = $UiFont
 $win.Height = [Math]::Min($win.Height, [Windows.SystemParameters]::WorkArea.Height)   # telas baixas
-foreach ($n in 'FindBar','FindHint','FindBox','FindPanel','FindList','FindNone','UpdBar','UpdBtn','UpdTitle','UpdSub','HeroTitle','HeroIcon','HeroSub','CpuUse','CpuLine','RamUse','RamSub','RamLine','CpuTemp','CpuTempBtn','GpuUse','GpuTemp','GpuLine','DiskUse','DiskSub','DiskBar','NavDebloat','PageDebloat','DbPanel','DbTotal','DbSub','DbNoneBtn','DbApplyBtn','DbRecBtn','RootBorder','NavHome','NavDrivers','NavApps','NavPresets','NavPlugins','NavBackup','NavClean','NavEvents','NavLog','PageEvents','EvRefreshBtn','EvCount','EvP1','EvP7','EvP30','EvLAll','EvLSys','EvLApp','EvCrit','EvErr','EvGroup','EvHide','EvList','EvEmpty','EvEmptyIcon','EvEmptyText','EvNoSel','EvInfo','EvMsgBtn','EvMsgBtnText','EvSearchBtn','EvTitle','EvSev','EvSevText','EvMeta','EvCause','EvFix','EvClue','EvClueText','EvMsg','PageClean','CleanPanel','CleanTotal','CleanSub','CleanScanBtn','CleanBtn','SideCount','SideDetail','SideLabel','SidePill',
+foreach ($n in 'FindBar','FindHint','FindBox','FindPanel','FindList','FindNone','UpdBar','UpdBtn','UpdTitle','UpdSub','HeroTitle','HeroIcon','HeroSub','CpuUse','CpuLine','CpuClock','GpuClock','RamUse','RamSub','RamLine','CpuTemp','CpuTempBtn','GpuUse','GpuTemp','GpuLine','DiskUse','DiskSub','DiskBar','NavDebloat','PageDebloat','DbPanel','DbTotal','DbSub','DbNoneBtn','DbApplyBtn','DbRecBtn','RootBorder','NavHome','NavDrivers','NavApps','NavPresets','NavPlugins','NavBackup','NavClean','NavEvents','NavLog','PageEvents','EvRefreshBtn','EvCount','EvP1','EvP7','EvP30','EvLAll','EvLSys','EvLApp','EvCrit','EvErr','EvGroup','EvHide','EvList','EvEmpty','EvEmptyIcon','EvEmptyText','EvNoSel','EvInfo','EvMsgBtn','EvMsgBtnText','EvSearchBtn','EvTitle','EvSev','EvSevText','EvMeta','EvCause','EvFix','EvClue','EvClueText','EvMsg','PageClean','CleanPanel','CleanTotal','CleanSub','CleanScanBtn','CleanBtn','SideCount','SideDetail','SideLabel','SidePill',
                'MinBtn','MaxBtn','CloseBtn','PageHome','PageDrivers','PageApps','PagePresets','PagePlugins','PageBackup','PageLog',
                'CpuIcon','CpuText','CpuSub','BoardIcon','BoardText','BoardSub','BoardBtn','GpuIcon','GpuText','GpuSub',
                'HomeStatus','RestoreCb','ScanBtn','DriverPanel','WUPanel','AppPanel','AllBtn','NoneBtn','SearchBox','SearchHint',
@@ -5876,15 +5878,36 @@ public static class PcStats {
     [StructLayout(LayoutKind.Sequential)] struct Mem { public uint Len, Load; public ulong Total, Avail, PT, PA, VT, VA, VX; }
     [DllImport("kernel32.dll")] static extern bool GlobalMemoryStatusEx(ref Mem m);
     [DllImport("kernel32.dll")] static extern bool GetSystemTimes(out long idle, out long kernel, out long user);
+    // Clock pelos contadores do Windows: não precisa de driver. Os nomes em inglês valem em qualquer idioma
+    [StructLayout(LayoutKind.Explicit, Size = 16)] struct PdhValue { [FieldOffset(0)] public uint Status; [FieldOffset(8)] public double Value; }
+    [DllImport("pdh.dll", CharSet = CharSet.Unicode)] static extern uint PdhOpenQueryW(string source, IntPtr user, out IntPtr query);
+    [DllImport("pdh.dll", CharSet = CharSet.Unicode)] static extern uint PdhAddEnglishCounterW(IntPtr query, string path, IntPtr user, out IntPtr counter);
+    [DllImport("pdh.dll")] static extern uint PdhCollectQueryData(IntPtr query);
+    [DllImport("pdh.dll")] static extern uint PdhGetFormattedCounterValue(IntPtr counter, uint format, IntPtr type, out PdhValue value);
+    [DllImport("pdh.dll")] static extern uint PdhCloseQuery(IntPtr query);
+    static IntPtr query, perf, freq;
+    static void OpenClock() {
+        if (PdhOpenQueryW(null, IntPtr.Zero, out query) != 0) { query = IntPtr.Zero; return; }
+        if (PdhAddEnglishCounterW(query, @"\Processor Information(_Total)\% Processor Performance", IntPtr.Zero, out perf) != 0 ||
+            PdhAddEnglishCounterW(query, @"\Processor Information(_Total)\Processor Frequency", IntPtr.Zero, out freq) != 0) { PdhCloseQuery(query); query = IntPtr.Zero; return; }
+        PdhCollectQueryData(query);
+    }
+    // MHz, ou 0 sem leitura. 0x8200 = double sem limitar a 100% (o turbo passa disso)
+    static double ReadClock() {
+        PdhValue p, f;
+        if (query == IntPtr.Zero || PdhCollectQueryData(query) != 0) return 0;
+        if (PdhGetFormattedCounterValue(perf, 0x8200, IntPtr.Zero, out p) != 0 || PdhGetFormattedCounterValue(freq, 0x8200, IntPtr.Zero, out f) != 0) return 0;
+        return p.Value * f.Value / 100;
+    }
     static long idle0, busy0; static Timer timer; static int running;
-    // cpu %, memória %, memória usada, memória total, disco %, disco livre
+    // cpu %, memória %, memória usada, memória total, disco %, disco livre, clock da cpu em MHz
     public static volatile double[] Last;
-    public static void Start() { long k, u; GetSystemTimes(out idle0, out k, out u); busy0 = k + u; timer = new Timer(Tick, null, 700, 1500); }
+    public static void Start() { long k, u; GetSystemTimes(out idle0, out k, out u); busy0 = k + u; try { OpenClock(); } catch { query = IntPtr.Zero; } timer = new Timer(Tick, null, 700, 1500); }
     public static void Stop() { if (timer != null) timer.Dispose(); }
     static void Tick(object o) {
         if (Interlocked.Exchange(ref running, 1) == 1) return;
         try {
-            double[] r = new double[6]; long i, k, u;
+            double[] r = new double[7]; long i, k, u;
             GetSystemTimes(out i, out k, out u); long all = k + u - busy0;
             if (all > 0) r[0] = Math.Max(0, Math.Min(100, 100.0 * (all - (i - idle0)) / all));
             idle0 = i; busy0 = k + u;
@@ -5892,6 +5915,7 @@ public static class PcStats {
             r[1] = m.Load; r[2] = m.Total - m.Avail; r[3] = m.Total;
             DriveInfo d = new DriveInfo(Path.GetPathRoot(Environment.SystemDirectory));
             r[4] = 100.0 * (d.TotalSize - d.TotalFreeSpace) / d.TotalSize; r[5] = d.TotalFreeSpace;
+            r[6] = ReadClock();
             Last = r;
         } catch {} finally { running = 0; }
     }
@@ -5906,7 +5930,7 @@ function Update-Spark($Line, $Hist, [double]$Value) {
     for ($i = 0; $i -lt $Hist.Count; $i++) { $pts.Add((New-Object Windows.Point((($i + 20 - $Hist.Count) * 48 / 19), (22 - 20 * $Hist[$i] / 100)))) }
     $Line.Points = $pts
 }
-# Uso da GPU e temperaturas (LibreHardwareMonitor, pasta lib), lidos em outro runspace também com a janela minimizada:
+# Uso e clock da GPU e temperaturas (LibreHardwareMonitor, pasta lib), lidos em outro runspace também com a janela minimizada:
 # assim a máxima vale para o jogo que estiver aberto. A temperatura da CPU só existe com o driver PawnIO instalado
 $SensorScript = {
     param($Lib)
@@ -5948,6 +5972,7 @@ namespace HaycanOptimizer { public static class LibResolver { public static void
                 if ($gpu) {
                     $gpu.Update()
                     $sens.GpuUse = Get-Sensor $gpu 'Load' @('GPU Core', 'D3D 3D') 0
+                    $sens.GpuClock = Get-Sensor $gpu 'Clock' @('GPU Core') 1
                     $c = Get-Sensor $gpu 'Temperature' @('GPU Core', 'GPU Hot Spot') 1
                     $sens.Gpu = $c
                     if ($c -and $c -lt 130 -and $c -gt $sens.GpuMax) { $sens.GpuMax = $c }
@@ -5961,7 +5986,7 @@ namespace HaycanOptimizer { public static class LibResolver { public static void
 }
 function Start-Sensors {
     if ($script:Sens) { $script:Sens.Stop = $true }
-    $script:Sens = [hashtable]::Synchronized(@{ Stop = $false; Reads = 0; Cpu = $null; CpuMax = 0.0; Gpu = $null; GpuMax = 0.0; GpuUse = $null; Error = $null })
+    $script:Sens = [hashtable]::Synchronized(@{ Stop = $false; Reads = 0; Cpu = $null; CpuMax = 0.0; Gpu = $null; GpuMax = 0.0; GpuUse = $null; GpuClock = $null; Error = $null })
     $rs = [runspacefactory]::CreateRunspace(); $rs.Open()
     $rs.SessionStateProxy.SetVariable('sens', $script:Sens)
     $ps = [powershell]::Create(); $ps.Runspace = $rs
@@ -5970,11 +5995,13 @@ function Start-Sensors {
     $script:SensErr = $false
 }
 function Format-Temp($Now, $Max) { '{0:N0} °C  ·  máx. {1:N0} °C' -f $Now, $Max }
+function Format-Clock($MHz) { if ($MHz -ge 1000) { '{0:N2} GHz' -f ($MHz / 1000) } elseif ($MHz -gt 0) { '{0:N0} MHz' -f $MHz } else { '' } }
 function Update-Sensors {
     $x = $script:Sens
     if (-not $x -or -not $x.Reads) { return }
     if ($x.Error -and -not $script:SensErr) { $script:SensErr = $true; Write-Log "Aviso: falha ao ler os sensores: $($x.Error)" }
     if ($null -ne $x.GpuUse) { $GpuUse.Text = '{0:N0}%' -f $x.GpuUse; Update-Spark $GpuLine $script:StatHist.Gpu $x.GpuUse }
+    $GpuClock.Text = Format-Clock $x.GpuClock
     $GpuTemp.Text = if ($x.Gpu) { Format-Temp $x.Gpu $x.GpuMax } elseif ($null -ne $x.GpuUse) { 'Em uso' } else { 'Sem leitura' }
     # Algumas leituras de tolerância antes de concluir que a CPU não informa a temperatura
     $semPawn = -not $x.Cpu -and $x.Reads -ge 3 -and -not (Test-Path 'HKLM:\SYSTEM\CurrentControlSet\Services\PawnIO')
@@ -5997,6 +6024,7 @@ function Update-Stats {
     if ($null -eq $s -or [object]::ReferenceEquals($s, $script:StatLast)) { return }
     $script:StatLast = $s
     $CpuUse.Text = '{0:N0}%' -f $s[0]; Update-Spark $CpuLine $script:StatHist.Cpu $s[0]
+    $CpuClock.Text = Format-Clock $s[6]
     $RamUse.Text = '{0:N0}%' -f $s[1]; Update-Spark $RamLine $script:StatHist.Ram $s[1]
     $RamSub.Text = "$(Format-Bytes $s[2]) de $(Format-Bytes $s[3])"
     $DiskUse.Text = '{0:N0}%' -f $s[4]; $DiskSub.Text = "$(Format-Bytes $s[5]) livres"; $DiskBar.Value = $s[4]
