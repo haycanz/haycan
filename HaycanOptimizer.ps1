@@ -8,7 +8,7 @@ param([int]$TesteFecharEm = 0, [string]$TestePagina = '', [string]$TesteCaptura 
 
 $ErrorActionPreference = 'Stop'
 # Versão do programa: o build.ps1 usa este número no Haycan.exe e a release do GitHub deve ter a mesma tag (ex.: v1.1.0)
-$AppVersion = '1.1.7'
+$AppVersion = '1.1.8'
 $AppRepo    = 'haycanz/haycan'
 
 # ---------------------------------------------------------------- administrador
@@ -1254,7 +1254,7 @@ $Worker = {
                 if (-not [HaycanOptimizer.Spi]::Set([uint32]$Op.a, $u, $data, 0)) { throw (New-Object ComponentModel.Win32Exception ([Runtime.InteropServices.Marshal]::GetLastWin32Error())) }
                 return 'ok'
             }
-            'dns-auto'   { Get-NetAdapter -Physical | Set-DnsClientServerAddress -ResetServerAddresses; return 'ok' }
+            'dns'        { Get-NetAdapter -Physical | Set-DnsClientServerAddress -ServerAddresses $Op.v; return 'ok' }
             'restore-on' { Enable-ComputerRestore -Drive "$env:SystemDrive\"; return 'ok' }
         }
         throw "operação desconhecida: $($Op.op)"
