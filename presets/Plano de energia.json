@@ -1,6 +1,6 @@
 {
-    "Nome":  "Haycan - Desempenho",
-    "Origem":  "Power Scheme GUID: b2ccf2ee-8d34-4afe-82dd-cbc54fda0656  (Ultimate Performance)",
+    "Nome":  "FPSHeaven Performance",
+    "Origem":  "Power Scheme GUID: e1e9bfc8-8979-45a9-ab2a-45500ef98769  (FPSHeaven Performance)",
     "Base":  "e9a42b02-d5df-448d-aa00-03f14749eb61",
     "Configuracoes":  [
                           {
@@ -43,7 +43,7 @@
                               "Setting":  "0b2d69d7-a2a1-449c-9680-f91c70521c60",
                               "Name":  "AHCI Link Power Management - HIPM/DIPM",
                               "AC":  0,
-                              "DC":  1
+                              "DC":  0
                           },
                           {
                               "Sub":  "0012ee47-9041-4b5d-9b77-535fba8b1442",
@@ -57,48 +57,48 @@
                               "Setting":  "6738e2c4-e8a5-4a42-b16a-e040e769756e",
                               "Name":  "Turn off hard disk after",
                               "AC":  0,
-                              "DC":  600
+                              "DC":  0
                           },
                           {
                               "Sub":  "0012ee47-9041-4b5d-9b77-535fba8b1442",
                               "Setting":  "80e3c60e-bb94-4ad8-bbe0-0d3195efc663",
                               "Name":  "Hard disk burst ignore time",
                               "AC":  0,
-                              "DC":  30
+                              "DC":  0
                           },
                           {
                               "Sub":  "0012ee47-9041-4b5d-9b77-535fba8b1442",
                               "Setting":  "d3d55efd-c1ff-424e-9dc3-441be7833010",
                               "Name":  "Secondary NVMe Idle Timeout",
-                              "AC":  2000,
-                              "DC":  1000
+                              "AC":  0,
+                              "DC":  2000
                           },
                           {
                               "Sub":  "0012ee47-9041-4b5d-9b77-535fba8b1442",
                               "Setting":  "d639518a-e56d-4345-8af2-b9f32fb26109",
                               "Name":  "Primary NVMe Idle Timeout",
-                              "AC":  200,
-                              "DC":  100
+                              "AC":  0,
+                              "DC":  200
                           },
                           {
                               "Sub":  "0012ee47-9041-4b5d-9b77-535fba8b1442",
                               "Setting":  "dab60367-53fe-4fbc-825e-521d069d2456",
                               "Name":  "AHCI Link Power Management - Adaptive",
                               "AC":  0,
-                              "DC":  100
+                              "DC":  0
                           },
                           {
                               "Sub":  "0012ee47-9041-4b5d-9b77-535fba8b1442",
                               "Setting":  "dbc9e238-6de9-49e3-92cd-8c2b4946b472",
                               "Name":  "Secondary NVMe Power State Transition Latency Tolerance",
                               "AC":  0,
-                              "DC":  100
+                              "DC":  0
                           },
                           {
                               "Sub":  "0012ee47-9041-4b5d-9b77-535fba8b1442",
                               "Setting":  "fc7372b6-ab2d-43ee-8797-15e9841f2cca",
                               "Name":  "NVMe NOPPME",
-                              "AC":  1,
+                              "AC":  0,
                               "DC":  0
                           },
                           {
@@ -106,14 +106,14 @@
                               "Setting":  "fc95af4d-40e7-4b6d-835a-56d131dbc80e",
                               "Name":  "Primary NVMe Power State Transition Latency Tolerance",
                               "AC":  0,
-                              "DC":  50
+                              "DC":  0
                           },
                           {
                               "Sub":  "02f815b5-a5cf-4c84-bf20-649d1f75d3d8",
                               "Setting":  "4c793e7d-a264-42e1-87d3-7a0d2f523ccd",
                               "Name":  "JavaScript Timer Frequency",
-                              "AC":  0,
-                              "DC":  0
+                              "AC":  1,
+                              "DC":  1
                           },
                           {
                               "Sub":  "0d7dbae2-4294-402a-ba8e-26777e8488cd",
@@ -127,28 +127,28 @@
                               "Setting":  "12bbebe6-58d6-4636-95bb-3217ef867c1a",
                               "Name":  "Power Saving Mode",
                               "AC":  0,
-                              "DC":  2
+                              "DC":  0
                           },
                           {
                               "Sub":  "238c9fa8-0aad-41ed-83f4-97be242c8f20",
                               "Setting":  "1a34bdc3-7e6b-442e-a9d0-64b6ef378e84",
                               "Name":  "Legacy RTC mitigations",
-                              "AC":  0,
-                              "DC":  0
+                              "AC":  1,
+                              "DC":  1
                           },
                           {
                               "Sub":  "238c9fa8-0aad-41ed-83f4-97be242c8f20",
                               "Setting":  "25dfa149-5dd1-4736-b5ab-e8a37b5b8187",
                               "Name":  "Allow Away Mode Policy",
                               "AC":  1,
-                              "DC":  0
+                              "DC":  1
                           },
                           {
                               "Sub":  "238c9fa8-0aad-41ed-83f4-97be242c8f20",
                               "Setting":  "29f6c1db-86da-48c5-9fdb-f2b67b1f44da",
                               "Name":  "Sleep after",
                               "AC":  0,
-                              "DC":  900
+                              "DC":  0
                           },
                           {
                               "Sub":  "238c9fa8-0aad-41ed-83f4-97be242c8f20",
@@ -190,13 +190,13 @@
                               "Setting":  "bd3b718a-0680-4d9d-8ab2-e1d2b4ac806d",
                               "Name":  "Allow wake timers",
                               "AC":  0,
-                              "DC":  0
+                              "DC":  1
                           },
                           {
                               "Sub":  "238c9fa8-0aad-41ed-83f4-97be242c8f20",
                               "Setting":  "d4c1d4c8-d5cc-43d3-b83e-fc51215cb04d",
                               "Name":  "Allow sleep with remote opens",
-                              "AC":  0,
+                              "AC":  1,
                               "DC":  1
                           },
                           {
@@ -204,42 +204,42 @@
                               "Setting":  "0853a681-27c8-4100-a2fd-82013e970683",
                               "Name":  "Hub Selective Suspend Timeout",
                               "AC":  0,
-                              "DC":  1000
+                              "DC":  100000
                           },
                           {
                               "Sub":  "2a737441-1930-4402-8d77-b2bebba308a3",
                               "Setting":  "48e6b7a6-50f5-4782-a5d4-53bb8f07e226",
                               "Name":  "USB selective suspend setting",
                               "AC":  0,
-                              "DC":  1
+                              "DC":  0
                           },
                           {
                               "Sub":  "2a737441-1930-4402-8d77-b2bebba308a3",
                               "Setting":  "498c044a-201b-4631-a522-5c744ed4e678",
                               "Name":  "Setting IOC on all TDs",
                               "AC":  1,
-                              "DC":  0
+                              "DC":  1
                           },
                           {
                               "Sub":  "2a737441-1930-4402-8d77-b2bebba308a3",
                               "Setting":  "d4e98f31-5ffe-4ce1-be31-1b38b384c009",
                               "Name":  "USB 3 Link Power Mangement",
                               "AC":  0,
-                              "DC":  2
+                              "DC":  0
                           },
                           {
                               "Sub":  "2e601130-5351-4d9d-8e04-252966bad054",
                               "Setting":  "3166bc41-7e98-4e03-b34e-ec0f5f2b218e",
                               "Name":  "Execution Required power request timeout",
                               "AC":  4294967295,
-                              "DC":  300
+                              "DC":  4294967295
                           },
                           {
                               "Sub":  "2e601130-5351-4d9d-8e04-252966bad054",
                               "Setting":  "c36f0eb4-2988-4a70-8eee-0884fc2c2433",
                               "Name":  "IO coalescing timeout",
                               "AC":  0,
-                              "DC":  60000
+                              "DC":  0
                           },
                           {
                               "Sub":  "2e601130-5351-4d9d-8e04-252966bad054",
@@ -252,29 +252,29 @@
                               "Sub":  "2e601130-5351-4d9d-8e04-252966bad054",
                               "Setting":  "d502f7ee-1dc7-4efd-a55d-f04b6f5c0545",
                               "Name":  "Deep Sleep Enabled/Disabled",
-                              "AC":  1,
-                              "DC":  1
+                              "AC":  0,
+                              "DC":  0
                           },
                           {
                               "Sub":  "48672f38-7a9a-4bb2-8bf8-3d85be19de4e",
                               "Setting":  "2bfc24f9-5ea2-4801-8213-3dbae01aa39d",
                               "Name":  "Interrupt Steering Mode",
-                              "AC":  0,
+                              "AC":  4,
                               "DC":  0
                           },
                           {
                               "Sub":  "48672f38-7a9a-4bb2-8bf8-3d85be19de4e",
                               "Setting":  "73cde64d-d720-4bb2-a860-c755afe77ef2",
                               "Name":  "Target Load",
-                              "AC":  50,
-                              "DC":  50
+                              "AC":  10000,
+                              "DC":  10000
                           },
                           {
                               "Sub":  "48672f38-7a9a-4bb2-8bf8-3d85be19de4e",
                               "Setting":  "d6ba4903-386f-4c2c-8adb-5c21b3328d25",
                               "Name":  "Unparked time trigger",
-                              "AC":  100,
-                              "DC":  100
+                              "AC":  0,
+                              "DC":  0
                           },
                           {
                               "Sub":  "4f971e89-eebd-4455-a8de-9e59040e7347",
@@ -287,8 +287,8 @@
                               "Sub":  "4f971e89-eebd-4455-a8de-9e59040e7347",
                               "Setting":  "7648efa3-dd9c-4e3e-b566-50f929386280",
                               "Name":  "Power button action",
-                              "AC":  0,
-                              "DC":  0
+                              "AC":  3,
+                              "DC":  3
                           },
                           {
                               "Sub":  "4f971e89-eebd-4455-a8de-9e59040e7347",
@@ -301,8 +301,8 @@
                               "Sub":  "4f971e89-eebd-4455-a8de-9e59040e7347",
                               "Setting":  "96996bc0-ad50-47ec-923b-6f41874dd9eb",
                               "Name":  "Sleep button action",
-                              "AC":  0,
-                              "DC":  0
+                              "AC":  1,
+                              "DC":  1
                           },
                           {
                               "Sub":  "4f971e89-eebd-4455-a8de-9e59040e7347",
@@ -323,49 +323,49 @@
                               "Setting":  "ee12f906-d277-404b-b6da-e5fa1a576df5",
                               "Name":  "Link State Power Management",
                               "AC":  0,
-                              "DC":  2
+                              "DC":  0
                           },
                           {
                               "Sub":  "54533251-82be-4824-96c1-47b60b740d00",
                               "Setting":  "06cadf0e-64ed-448a-8927-ce7bf90eb35d",
                               "Name":  "Processor performance increase threshold",
-                              "AC":  10,
-                              "DC":  30
+                              "AC":  0,
+                              "DC":  10
                           },
                           {
                               "Sub":  "54533251-82be-4824-96c1-47b60b740d00",
                               "Setting":  "06cadf0e-64ed-448a-8927-ce7bf90eb35e",
                               "Name":  "Processor performance increase threshold for Processor Power Efficiency Class 1",
-                              "AC":  60,
-                              "DC":  90
+                              "AC":  1,
+                              "DC":  10
                           },
                           {
                               "Sub":  "54533251-82be-4824-96c1-47b60b740d00",
                               "Setting":  "0cc5b647-c1df-4637-891a-dec35c318583",
                               "Name":  "Processor performance core parking min cores",
-                              "AC":  0,
-                              "DC":  0
+                              "AC":  100,
+                              "DC":  100
                           },
                           {
                               "Sub":  "54533251-82be-4824-96c1-47b60b740d00",
                               "Setting":  "0cc5b647-c1df-4637-891a-dec35c318584",
                               "Name":  "Processor performance core parking min cores for Processor Power Efficiency Class 1",
-                              "AC":  0,
+                              "AC":  100,
                               "DC":  0
                           },
                           {
                               "Sub":  "54533251-82be-4824-96c1-47b60b740d00",
                               "Setting":  "12a0ab44-fe28-4fa9-b3bd-4b64f44960a6",
                               "Name":  "Processor performance decrease threshold",
-                              "AC":  8,
-                              "DC":  20
+                              "AC":  0,
+                              "DC":  8
                           },
                           {
                               "Sub":  "54533251-82be-4824-96c1-47b60b740d00",
                               "Setting":  "12a0ab44-fe28-4fa9-b3bd-4b64f44960a7",
                               "Name":  "Processor performance decrease threshold for Processor Power Efficiency Class 1",
-                              "AC":  20,
-                              "DC":  30
+                              "AC":  0,
+                              "DC":  8
                           },
                           {
                               "Sub":  "54533251-82be-4824-96c1-47b60b740d00",
@@ -385,36 +385,36 @@
                               "Sub":  "54533251-82be-4824-96c1-47b60b740d00",
                               "Setting":  "1facfc65-a930-4bc5-9f38-504ec097bbc0",
                               "Name":  "Initial performance for Processor Power Efficiency Class 1 when unparked",
-                              "AC":  50,
+                              "AC":  100,
                               "DC":  50
                           },
                           {
                               "Sub":  "54533251-82be-4824-96c1-47b60b740d00",
                               "Setting":  "2430ab6f-a520-44a2-9601-f7f23b5134b1",
                               "Name":  "Processor performance core parking concurrency threshold",
-                              "AC":  97,
+                              "AC":  0,
                               "DC":  97
                           },
                           {
                               "Sub":  "54533251-82be-4824-96c1-47b60b740d00",
                               "Setting":  "2ddd5a84-5a71-437e-912a-db0b8c788732",
                               "Name":  "Processor performance core parking increase time",
-                              "AC":  7,
-                              "DC":  3
+                              "AC":  1,
+                              "DC":  7
                           },
                           {
                               "Sub":  "54533251-82be-4824-96c1-47b60b740d00",
                               "Setting":  "36687f9e-e3a5-4dbf-b1dc-15eb381c6863",
                               "Name":  "Processor energy performance preference policy",
                               "AC":  0,
-                              "DC":  50
+                              "DC":  0
                           },
                           {
                               "Sub":  "54533251-82be-4824-96c1-47b60b740d00",
                               "Setting":  "36687f9e-e3a5-4dbf-b1dc-15eb381c6864",
                               "Name":  "Processor energy performance preference policy for Processor Power Efficiency Class 1",
                               "AC":  0,
-                              "DC":  50
+                              "DC":  0
                           },
                           {
                               "Sub":  "54533251-82be-4824-96c1-47b60b740d00",
@@ -427,8 +427,8 @@
                               "Sub":  "54533251-82be-4824-96c1-47b60b740d00",
                               "Setting":  "3b04d4fd-1cc7-4f23-ab1c-d1337819c4bb",
                               "Name":  "Allow Throttle States",
-                              "AC":  2,
-                              "DC":  2
+                              "AC":  0,
+                              "DC":  0
                           },
                           {
                               "Sub":  "54533251-82be-4824-96c1-47b60b740d00",
@@ -442,14 +442,14 @@
                               "Setting":  "40fbefc7-2e9d-4d25-a185-0cfd8574bac6",
                               "Name":  "Processor performance decrease policy",
                               "AC":  1,
-                              "DC":  2
+                              "DC":  1
                           },
                           {
                               "Sub":  "54533251-82be-4824-96c1-47b60b740d00",
                               "Setting":  "40fbefc7-2e9d-4d25-a185-0cfd8574bac7",
                               "Name":  "Processor performance decrease policy for Processor Power Efficiency Class 1",
                               "AC":  0,
-                              "DC":  0
+                              "DC":  1
                           },
                           {
                               "Sub":  "54533251-82be-4824-96c1-47b60b740d00",
@@ -462,35 +462,35 @@
                               "Sub":  "54533251-82be-4824-96c1-47b60b740d00",
                               "Setting":  "447235c7-6a8d-4cc0-8e24-9eaf70b96e2b",
                               "Name":  "Processor performance core parking parked performance state",
-                              "AC":  0,
-                              "DC":  0
+                              "AC":  1,
+                              "DC":  2
                           },
                           {
                               "Sub":  "54533251-82be-4824-96c1-47b60b740d00",
                               "Setting":  "447235c7-6a8d-4cc0-8e24-9eaf70b96e2c",
                               "Name":  "Processor performance core parking parked performance state for Processor Power Efficiency Class 1",
-                              "AC":  0,
-                              "DC":  0
+                              "AC":  2,
+                              "DC":  2
                           },
                           {
                               "Sub":  "54533251-82be-4824-96c1-47b60b740d00",
                               "Setting":  "45bcc044-d885-43e2-8605-ee0ec6e96b59",
                               "Name":  "Processor performance boost policy",
                               "AC":  100,
-                              "DC":  40
+                              "DC":  100
                           },
                           {
                               "Sub":  "54533251-82be-4824-96c1-47b60b740d00",
                               "Setting":  "465e1f50-b610-473a-ab58-00d1077dc418",
                               "Name":  "Processor performance increase policy",
                               "AC":  2,
-                              "DC":  0
+                              "DC":  2
                           },
                           {
                               "Sub":  "54533251-82be-4824-96c1-47b60b740d00",
                               "Setting":  "465e1f50-b610-473a-ab58-00d1077dc419",
                               "Name":  "Processor performance increase policy for Processor Power Efficiency Class 1",
-                              "AC":  3,
+                              "AC":  2,
                               "DC":  3
                           },
                           {
@@ -518,22 +518,22 @@
                               "Sub":  "54533251-82be-4824-96c1-47b60b740d00",
                               "Setting":  "4b92d758-5a24-4851-a470-815d78aee119",
                               "Name":  "Processor idle demote threshold",
-                              "AC":  40,
-                              "DC":  20
+                              "AC":  0,
+                              "DC":  100
                           },
                           {
                               "Sub":  "54533251-82be-4824-96c1-47b60b740d00",
                               "Setting":  "4bdaf4e9-d103-46d7-a5f0-6280121616ef",
                               "Name":  "Processor performance core parking distribution threshold",
-                              "AC":  90,
-                              "DC":  90
+                              "AC":  0,
+                              "DC":  100
                           },
                           {
                               "Sub":  "54533251-82be-4824-96c1-47b60b740d00",
                               "Setting":  "4d2b0152-7d5c-498b-88e2-34345392a2c5",
                               "Name":  "Processor performance time check interval",
-                              "AC":  15,
-                              "DC":  30
+                              "AC":  5000,
+                              "DC":  15
                           },
                           {
                               "Sub":  "54533251-82be-4824-96c1-47b60b740d00",
@@ -588,42 +588,42 @@
                               "Sub":  "54533251-82be-4824-96c1-47b60b740d00",
                               "Setting":  "60fbe21b-efd9-49f2-b066-8674d8e9f423",
                               "Name":  "Hetero containment policy.",
-                              "AC":  1,
+                              "AC":  0,
                               "DC":  1
                           },
                           {
                               "Sub":  "54533251-82be-4824-96c1-47b60b740d00",
                               "Setting":  "616cdaa5-695e-4545-97ad-97dc2d1bdd88",
                               "Name":  "Latency sensitivity hint min unparked cores/packages",
-                              "AC":  50,
+                              "AC":  100,
                               "DC":  50
                           },
                           {
                               "Sub":  "54533251-82be-4824-96c1-47b60b740d00",
                               "Setting":  "616cdaa5-695e-4545-97ad-97dc2d1bdd89",
                               "Name":  "Latency sensitivity hint min unparked cores/packages for Processor Power Efficiency Class 1",
-                              "AC":  0,
+                              "AC":  100,
                               "DC":  0
                           },
                           {
                               "Sub":  "54533251-82be-4824-96c1-47b60b740d00",
                               "Setting":  "619b7505-003b-4e82-b7a6-4dd29c300971",
                               "Name":  "Latency sensitivity hint processor performance",
-                              "AC":  99,
-                              "DC":  99
+                              "AC":  100,
+                              "DC":  100
                           },
                           {
                               "Sub":  "54533251-82be-4824-96c1-47b60b740d00",
                               "Setting":  "619b7505-003b-4e82-b7a6-4dd29c300972",
                               "Name":  "Latency sensitivity hint processor performance for Processor Power Efficiency Class 1",
-                              "AC":  50,
-                              "DC":  50
+                              "AC":  100,
+                              "DC":  100
                           },
                           {
                               "Sub":  "54533251-82be-4824-96c1-47b60b740d00",
                               "Setting":  "619b7505-003b-4e82-b7a6-4dd29c300973",
                               "Name":  "Latency sensitivity hint processor performance for Processor Power Efficiency Class 2",
-                              "AC":  50,
+                              "AC":  100,
                               "DC":  50
                           },
                           {
@@ -665,14 +665,14 @@
                               "Sub":  "54533251-82be-4824-96c1-47b60b740d00",
                               "Setting":  "6ff13aeb-7897-4356-9999-dd9930af065f",
                               "Name":  "Processor performance decrease time for a containment zone.",
-                              "AC":  1,
+                              "AC":  100,
                               "DC":  1
                           },
                           {
                               "Sub":  "54533251-82be-4824-96c1-47b60b740d00",
                               "Setting":  "71021b41-c749-4d21-be74-a00f335d582b",
                               "Name":  "Processor performance core parking decrease policy",
-                              "AC":  0,
+                              "AC":  1,
                               "DC":  0
                           },
                           {
@@ -700,8 +700,8 @@
                               "Sub":  "54533251-82be-4824-96c1-47b60b740d00",
                               "Setting":  "7b224883-b3cc-4d79-819f-8374152cbe7c",
                               "Name":  "Processor idle promote threshold",
-                              "AC":  60,
-                              "DC":  40
+                              "AC":  100,
+                              "DC":  100
                           },
                           {
                               "Sub":  "54533251-82be-4824-96c1-47b60b740d00",
@@ -721,7 +721,7 @@
                               "Sub":  "54533251-82be-4824-96c1-47b60b740d00",
                               "Setting":  "7f2492b6-60b1-45e5-ae55-773f8cd5caec",
                               "Name":  "Processor performance decrease time for Processor Power Efficiency Class 1",
-                              "AC":  3,
+                              "AC":  100,
                               "DC":  3
                           },
                           {
@@ -743,14 +743,14 @@
                               "Setting":  "893dee8e-2bef-41e0-89c6-b55d0929964c",
                               "Name":  "Minimum processor state",
                               "AC":  100,
-                              "DC":  5
+                              "DC":  100
                           },
                           {
                               "Sub":  "54533251-82be-4824-96c1-47b60b740d00",
                               "Setting":  "893dee8e-2bef-41e0-89c6-b55d0929964d",
                               "Name":  "Minimum processor state for Processor Power Efficiency Class 1",
                               "AC":  100,
-                              "DC":  5
+                              "DC":  100
                           },
                           {
                               "Sub":  "54533251-82be-4824-96c1-47b60b740d00",
@@ -777,8 +777,8 @@
                               "Sub":  "54533251-82be-4824-96c1-47b60b740d00",
                               "Setting":  "943c8cb6-6f93-4227-ad87-e9a3feec08d1",
                               "Name":  "Processor performance core parking overutilization threshold",
-                              "AC":  60,
-                              "DC":  85
+                              "AC":  5,
+                              "DC":  100
                           },
                           {
                               "Sub":  "54533251-82be-4824-96c1-47b60b740d00",
@@ -819,7 +819,7 @@
                               "Sub":  "54533251-82be-4824-96c1-47b60b740d00",
                               "Setting":  "b000397d-9b0b-483d-98c9-692a6060cfbf",
                               "Name":  "Processor performance level increase threshold for Processor Power Efficiency Class 1 processor count increase",
-                              "AC":  255,
+                              "AC":  254,
                               "DC":  255
                           },
                           {
@@ -855,7 +855,7 @@
                               "Setting":  "bae08b81-2d5e-4688-ad6a-13243356654b",
                               "Name":  "Heterogeneous short running thread scheduling policy",
                               "AC":  2,
-                              "DC":  5
+                              "DC":  1
                           },
                           {
                               "Sub":  "54533251-82be-4824-96c1-47b60b740d00",
@@ -882,8 +882,8 @@
                               "Sub":  "54533251-82be-4824-96c1-47b60b740d00",
                               "Setting":  "be337238-0d82-4146-a960-4f3749d470c7",
                               "Name":  "Processor performance boost mode",
-                              "AC":  2,
-                              "DC":  1
+                              "AC":  5,
+                              "DC":  2
                           },
                           {
                               "Sub":  "54533251-82be-4824-96c1-47b60b740d00",
@@ -896,35 +896,35 @@
                               "Sub":  "54533251-82be-4824-96c1-47b60b740d00",
                               "Setting":  "c4581c31-89ab-4597-8e2b-9c9cab440e6b",
                               "Name":  "Processor idle time check",
-                              "AC":  50000,
+                              "AC":  200000,
                               "DC":  50000
                           },
                           {
                               "Sub":  "54533251-82be-4824-96c1-47b60b740d00",
                               "Setting":  "c7be0679-2817-4d69-9d02-519a537ed0c6",
                               "Name":  "Processor performance core parking increase policy",
-                              "AC":  0,
-                              "DC":  0
+                              "AC":  2,
+                              "DC":  2
                           },
                           {
                               "Sub":  "54533251-82be-4824-96c1-47b60b740d00",
                               "Setting":  "cfeda3d0-7697-4566-a922-a9086cd49dfa",
                               "Name":  "Processor autonomous activity window",
-                              "AC":  30000,
-                              "DC":  30000
+                              "AC":  1,
+                              "DC":  45000
                           },
                           {
                               "Sub":  "54533251-82be-4824-96c1-47b60b740d00",
                               "Setting":  "d8edeb9b-95cf-4f95-a73c-b061973693c8",
                               "Name":  "Processor performance decrease time",
-                              "AC":  1,
+                              "AC":  100,
                               "DC":  1
                           },
                           {
                               "Sub":  "54533251-82be-4824-96c1-47b60b740d00",
                               "Setting":  "d8edeb9b-95cf-4f95-a73c-b061973693c9",
                               "Name":  "Processor performance decrease time for Processor Power Efficiency Class 1",
-                              "AC":  2,
+                              "AC":  100,
                               "DC":  2
                           },
                           {
@@ -938,8 +938,8 @@
                               "Sub":  "54533251-82be-4824-96c1-47b60b740d00",
                               "Setting":  "dfd10d17-d5eb-45dd-877a-9a34ddd15c82",
                               "Name":  "Processor performance core parking decrease time",
-                              "AC":  20,
-                              "DC":  10
+                              "AC":  100,
+                              "DC":  20
                           },
                           {
                               "Sub":  "54533251-82be-4824-96c1-47b60b740d00",
@@ -966,7 +966,7 @@
                               "Sub":  "54533251-82be-4824-96c1-47b60b740d00",
                               "Setting":  "f735a673-2066-4f80-a0c5-ddee0cf1bf5d",
                               "Name":  "Processor performance core parking concurrency headroom threshold",
-                              "AC":  20,
+                              "AC":  1,
                               "DC":  20
                           },
                           {
@@ -1001,22 +1001,22 @@
                               "Sub":  "7516b95f-f776-4464-8c53-06167f40cc99",
                               "Setting":  "17aaa29b-8b43-4b94-aafe-35f64daaf1ee",
                               "Name":  "Dim display after",
-                              "AC":  885,
-                              "DC":  285
+                              "AC":  0,
+                              "DC":  0
                           },
                           {
                               "Sub":  "7516b95f-f776-4464-8c53-06167f40cc99",
                               "Setting":  "3c0bc021-c8a8-4e07-a973-6b14cbcb2b7e",
                               "Name":  "Turn off display after",
                               "AC":  0,
-                              "DC":  300
+                              "DC":  0
                           },
                           {
                               "Sub":  "7516b95f-f776-4464-8c53-06167f40cc99",
                               "Setting":  "684c3e69-a4f7-4014-8754-d45179a56167",
                               "Name":  "Advanced Color quality bias",
                               "AC":  1,
-                              "DC":  0
+                              "DC":  1
                           },
                           {
                               "Sub":  "7516b95f-f776-4464-8c53-06167f40cc99",
@@ -1044,7 +1044,7 @@
                               "Setting":  "aded5e82-b909-4619-9949-f5d71dac0bcb",
                               "Name":  "Display brightness",
                               "AC":  100,
-                              "DC":  75
+                              "DC":  100
                           },
                           {
                               "Sub":  "7516b95f-f776-4464-8c53-06167f40cc99",
@@ -1093,7 +1093,7 @@
                               "Setting":  "60c07fe1-0556-45cf-9903-d56e32210242",
                               "Name":  "Standby Budget Grace Period",
                               "AC":  0,
-                              "DC":  900
+                              "DC":  0
                           },
                           {
                               "Sub":  "8619b916-e004-4dd8-9b66-dae86f806698",
@@ -1107,14 +1107,14 @@
                               "Setting":  "82011705-fb95-4d46-8d35-4042b1d20def",
                               "Name":  "User Presence Prediction mode",
                               "AC":  0,
-                              "DC":  1
+                              "DC":  0
                           },
                           {
                               "Sub":  "8619b916-e004-4dd8-9b66-dae86f806698",
                               "Setting":  "9fe527be-1b70-48da-930d-7bcf17b44990",
                               "Name":  "Standby Budget Percent",
                               "AC":  0,
-                              "DC":  5
+                              "DC":  0
                           },
                           {
                               "Sub":  "8619b916-e004-4dd8-9b66-dae86f806698",
@@ -1135,7 +1135,7 @@
                               "Setting":  "c763ee92-71e8-4127-84eb-f6ed043a3e3d",
                               "Name":  "Standby Reserve Grace Period",
                               "AC":  0,
-                              "DC":  300
+                              "DC":  0
                           },
                           {
                               "Sub":  "8619b916-e004-4dd8-9b66-dae86f806698",
@@ -1156,7 +1156,7 @@
                               "Setting":  "03680956-93bc-4294-bba6-4e0f09bb717f",
                               "Name":  "When sharing media",
                               "AC":  1,
-                              "DC":  1
+                              "DC":  0
                           },
                           {
                               "Sub":  "9596fb26-9850-41fd-ac3e-f7c3c00afd4b",
@@ -1177,7 +1177,7 @@
                               "Setting":  "13d09884-f74e-474a-a852-b6bde8ad03a8",
                               "Name":  "Display brightness weight",
                               "AC":  100,
-                              "DC":  70
+                              "DC":  100
                           },
                           {
                               "Sub":  "de830923-a562-41af-a086-e3a2c6bad2da",
@@ -1191,7 +1191,7 @@
                               "Setting":  "e69653ca-cf7f-4f05-aa73-cb833fa90ad4",
                               "Name":  "Charge level",
                               "AC":  0,
-                              "DC":  30
+                              "DC":  20
                           },
                           {
                               "Sub":  "e73a048d-bf27-4f12-9731-8b2076e8891f",

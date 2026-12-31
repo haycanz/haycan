@@ -8,7 +8,7 @@ param([int]$TesteFecharEm = 0, [string]$TestePagina = '', [string]$TesteCaptura 
 
 $ErrorActionPreference = 'Stop'
 # Versão do programa: o build.ps1 usa este número no Haycan.exe e a release do GitHub deve ter a mesma tag (ex.: v1.1.0)
-$AppVersion = '1.2.0'
+$AppVersion = '1.2.1'
 $AppRepo    = 'haycanz/haycan'
 
 # ---------------------------------------------------------------- administrador
@@ -4368,7 +4368,7 @@ if (Test-Path -LiteralPath $whFile) {
 }
 
 if ($powerPlan) {
-    $sub = "Meu plano de energia atual (Desempenho Máximo) com $(@($powerPlan.Configuracoes).Count) configurações: processador sempre em 100%, sem suspensão e sem economia de energia no PCI Express e no USB. " +
+    $sub = "Meu plano de energia atual (FPSHeaven Performance) com $(@($powerPlan.Configuracoes).Count) configurações: processador sempre em 100%, sem suspensão e sem economia de energia no PCI Express e no USB. " +
            "É criado como `"$($powerPlan.Nome)`" e ativado; os seus outros planos continuam disponíveis em Opções de energia."
     $r = Add-Row $PresetPanel (New-Icon 'preset.power' 40 'E') 'Plano de energia — meu plano' $sub `
         (New-Task 'preset-power' 'Preset do plano de energia' 8 @{ File = $powerFile; Guid = $PowerGuid }) $false 'Seu plano atual' 'ok'
