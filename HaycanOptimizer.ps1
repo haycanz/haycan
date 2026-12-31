@@ -8,7 +8,7 @@ param([int]$TesteFecharEm = 0, [string]$TestePagina = '', [string]$TesteCaptura 
 
 $ErrorActionPreference = 'Stop'
 # Versão do programa: o build.ps1 usa este número no Haycan.exe e a release do GitHub deve ter a mesma tag (ex.: v1.1.0)
-$AppVersion = '1.1.8'
+$AppVersion = '1.1.9'
 $AppRepo    = 'haycanz/haycan'
 
 # ---------------------------------------------------------------- administrador
@@ -4752,7 +4752,7 @@ function Start-Debloat([string]$Title) {
     $n = 0; foreach ($t in $tasks) { $n += $t.Ajustes }
     $msg = "$(if ($tasks.Count -eq 1) { '1 opção será aplicada' } else { "$($tasks.Count) opções serão aplicadas" }) ($n ajustes do Windows)."
     # Os avisos mais sérios aparecem inteiros; os outros estão em amarelo na própria lista
-    $serio = @($tasks | Where-Object { $_.Id -in 'uac', 'vbs', 'sac', 'rede' } | ForEach-Object { "  •  $($_.Name): $($_.Aviso)" })
+    $serio = @($tasks | Where-Object { $_.Id -in 'uac', 'vbs', 'sac', 'rede', 'onedrive', 'biometria', 'svcimpressao', 'svcloja', 'svcdiscos', 'edgeupd' } | ForEach-Object { "  •  $($_.Name): $($_.Aviso)" })
     if ($serio.Count) { $msg += "`n`nAtenção:`n$($serio -join "`n")" }
     $msg += "`n`nA barra de tarefas pisca e as janelas do Explorador abertas são fechadas."
     $msg += ' Um ponto de restauração é sempre criado antes.'
