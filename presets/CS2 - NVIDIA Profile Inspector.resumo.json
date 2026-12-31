@@ -4,8 +4,12 @@
         "Valor":  "0"
     },
     {
+        "Nome":  "Configuração interna (0x000F00BA)",
+        "Valor":  "1"
+    },
+    {
         "Nome":  "Texture filtering - Negative LOD bias",
-        "Valor":  "0"
+        "Valor":  "1 (Clamp)"
     },
     {
         "Nome":  "Texture filtering - Trilinear optimization",
@@ -17,7 +21,7 @@
     },
     {
         "Nome":  "Texture filtering - Driver Controlled LOD Bias",
-        "Valor":  "1"
+        "Valor":  "0"
     },
     {
         "Nome":  "Preferred refresh rate",
@@ -25,7 +29,7 @@
     },
     {
         "Nome":  "Maximum pre-rendered frames",
-        "Valor":  "0"
+        "Valor":  "1"
     },
     {
         "Nome":  "Texture filtering - Anisotropic filter optimization",
@@ -37,11 +41,15 @@
     },
     {
         "Nome":  "Shader disk cache maximum size",
-        "Valor":  "Unlimited"
+        "Valor":  "4 GB"
     },
     {
         "Nome":  "Texture filtering - Quality",
         "Valor":  "High performance"
+    },
+    {
+        "Nome":  "Configuração interna (0x00DE429A)",
+        "Valor":  "0"
     },
     {
         "Nome":  "Texture filtering - Anisotropic sample optimization",
@@ -56,12 +64,20 @@
         "Valor":  "1"
     },
     {
+        "Nome":  "NVIDIA Predefined FXAA Usage",
+        "Valor":  "Disallow"
+    },
+    {
         "Nome":  "NVIDIA Predefined Ansel Usage",
         "Valor":  "Disallow"
     },
     {
         "Nome":  "Power management mode",
         "Valor":  "Prefer maximum performance"
+    },
+    {
+        "Nome":  "Enable FXAA",
+        "Valor":  "On"
     },
     {
         "Nome":  "Enable Ansel",
@@ -97,7 +113,7 @@
     },
     {
         "Nome":  "Variable refresh Rate",
-        "Valor":  "Enabled"
+        "Valor":  "Disabled"
     },
     {
         "Nome":  "G-SYNC",
@@ -117,7 +133,11 @@
     },
     {
         "Nome":  "Antialiasing - Line gamma",
-        "Valor":  "16"
+        "Valor":  "0"
+    },
+    {
+        "Nome":  "Configuração interna (0x20BC1A2B)",
+        "Valor":  "0"
     },
     {
         "Nome":  "Threaded optimization",
@@ -126,5 +146,13 @@
     {
         "Nome":  "Triple buffering",
         "Valor":  "Off"
+    },
+    {
+        "Nome":  "Configuração interna (0x50166C5E)",
+        "Valor":  "0"
+    },
+    {
+        "Nome":  "Configuração interna (0xB0CC0875)",
+        "Valor":  "1"
     }
 ]

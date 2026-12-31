@@ -225,9 +225,10 @@
     {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Office\\16.0\\OneNote\\Options\\Other", "n": "EnableCopilotSkittle", "v": 0, "t": "D"},
     {"op": "reg", "k": "HKCU\\Software\\Policies\\Microsoft\\office\\16.0\\common\\ai", "n": "contentsafetyserviceenabled", "v": 0, "t": "D"}
   ] },
-  {"Id": "jogos", "Cat": "Jogos e desempenho", "Titulo": "Prioridade para jogos", "Sub": "Mais CPU e GPU para o jogo, Modo de Jogo ligado e agendamento de GPU por hardware.", "Aviso": "", "Reinicia": true, "Ajustes": 8, "Ops": [
-    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\GameBar", "n": "AutoGameModeEnabled", "v": 1, "t": "D"},
-    {"op": "reg", "k": "HKLM\\System\\CurrentControlSet\\Control\\PriorityControl", "n": "Win32PrioritySeparation", "v": 38, "t": "D"},
+  {"Id": "jogos", "Cat": "Jogos e desempenho", "Titulo": "Prioridade para jogos", "Sub": "Mais CPU e GPU para o jogo, Modo de Jogo desligado e agendamento de GPU por hardware.", "Aviso": "", "Reinicia": true, "Ajustes": 9, "Ops": [
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\GameBar", "n": "AutoGameModeEnabled", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKCU\\Software\\Microsoft\\GameBar", "n": "AllowAutoGameMode", "v": 0, "t": "D"},
+    {"op": "reg", "k": "HKLM\\System\\CurrentControlSet\\Control\\PriorityControl", "n": "Win32PrioritySeparation", "v": 42, "t": "D"},
     {"op": "reg", "k": "HKLM\\Software\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile", "n": "SystemResponsiveness", "v": 20, "t": "D"},
     {"op": "reg", "k": "HKLM\\Software\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games", "n": "Priority", "v": 6, "t": "D"},
     {"op": "reg", "k": "HKLM\\Software\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games", "n": "Scheduling Category", "v": "High", "t": "S"},
@@ -482,6 +483,10 @@
     {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\vds", "n": "Start", "v": 4, "t": "D", "x": 1},
     {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\wbengine", "n": "Start", "v": 4, "t": "D", "x": 1},
     {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\fhsvc", "n": "Start", "v": 4, "t": "D", "x": 1}
+  ] },
+  {"Id": "svchorario", "Cat": "Serviços", "Titulo": "Desligar a sincronização do relógio", "Sub": "Desativa o serviço Horário do Windows e a sincronização com a internet.", "Aviso": "O relógio pode atrasar com o tempo, e hora errada impede sites, logins e anti-cheats de funcionar. Para voltar, deixe o serviço W32Time em Manual e ligue a hora automática nas Configurações.", "Reinicia": true, "Ajustes": 2, "Ops": [
+    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\W32Time", "n": "Start", "v": 4, "t": "D", "x": 1},
+    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\W32Time\\Parameters", "n": "Type", "v": "NoSync", "t": "S", "x": 1}
   ] },
   {"Id": "edgeupd", "Cat": "Serviços", "Titulo": "Desligar a atualização do Edge", "Sub": "Desativa os serviços que atualizam o Edge em segundo plano.", "Aviso": "O Edge e o WebView2, usado por vários apps, ficam sem correções de segurança.", "Reinicia": true, "Ajustes": 3, "Ops": [
     {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\edgeupdate", "n": "Start", "v": 4, "t": "D", "x": 1},
@@ -783,10 +788,10 @@
     {"op": "reg", "k": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\AutoplayHandlers", "n": "DisableAutoplay", "v": null},
     {"op": "reg", "k": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer", "n": "NoDriveTypeAutoRun", "v": null}
   ] },
-  {"Id": "rede", "Cat": "Rede e região", "Titulo": "DNS do Google", "Sub": "Usa os servidores 8.8.8.8 e 8.8.4.4 e tira ajustes do algoritmo de Nagle.", "Aviso": "Troca o DNS atual das placas de rede. Endereços internos de empresa ou escola podem parar de abrir.", "Reinicia": false, "Ajustes": 2, "Ops": [
+  {"Id": "rede", "Cat": "Rede e região", "Titulo": "DNS do OpenDNS", "Sub": "Usa os servidores 208.67.222.222 e 208.67.220.220 e tira ajustes do algoritmo de Nagle.", "Aviso": "Troca o DNS atual das placas de rede. Endereços internos de empresa ou escola podem parar de abrir.", "Reinicia": false, "Ajustes": 2, "Ops": [
     {"op": "sub", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\\Interfaces", "n": "TcpAckFrequency", "v": null},
     {"op": "sub", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\\Interfaces", "n": "TCPNoDelay", "v": null},
-    {"op": "dns", "v": ["8.8.8.8", "8.8.4.4"]}
+    {"op": "dns", "v": ["208.67.222.222", "208.67.220.220"]}
   ] },
   {"Id": "regiao", "Cat": "Rede e região", "Titulo": "Formatos do Brasil", "Sub": "Data dd/mm/aaaa, vírgula decimal, ponto e vírgula nas listas e sistema métrico.", "Aviso": "", "Reinicia": false, "Ajustes": 6, "Ops": [
     {"op": "reg", "k": "HKCU\\Control Panel\\International", "n": "sShortDate", "v": "dd/MM/yyyy", "t": "S"},

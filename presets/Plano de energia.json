@@ -57,7 +57,7 @@
                               "Setting":  "6738e2c4-e8a5-4a42-b16a-e040e769756e",
                               "Name":  "Turn off hard disk after",
                               "AC":  0,
-                              "DC":  0
+                              "DC":  600
                           },
                           {
                               "Sub":  "0012ee47-9041-4b5d-9b77-535fba8b1442",
@@ -148,7 +148,7 @@
                               "Setting":  "29f6c1db-86da-48c5-9fdb-f2b67b1f44da",
                               "Name":  "Sleep after",
                               "AC":  0,
-                              "DC":  600
+                              "DC":  900
                           },
                           {
                               "Sub":  "238c9fa8-0aad-41ed-83f4-97be242c8f20",
@@ -190,7 +190,7 @@
                               "Setting":  "bd3b718a-0680-4d9d-8ab2-e1d2b4ac806d",
                               "Name":  "Allow wake timers",
                               "AC":  0,
-                              "DC":  1
+                              "DC":  0
                           },
                           {
                               "Sub":  "238c9fa8-0aad-41ed-83f4-97be242c8f20",
@@ -204,7 +204,7 @@
                               "Setting":  "0853a681-27c8-4100-a2fd-82013e970683",
                               "Name":  "Hub Selective Suspend Timeout",
                               "AC":  0,
-                              "DC":  50
+                              "DC":  1000
                           },
                           {
                               "Sub":  "2a737441-1930-4402-8d77-b2bebba308a3",
@@ -288,7 +288,7 @@
                               "Setting":  "7648efa3-dd9c-4e3e-b566-50f929386280",
                               "Name":  "Power button action",
                               "AC":  0,
-                              "DC":  3
+                              "DC":  0
                           },
                           {
                               "Sub":  "4f971e89-eebd-4455-a8de-9e59040e7347",
@@ -302,7 +302,7 @@
                               "Setting":  "96996bc0-ad50-47ec-923b-6f41874dd9eb",
                               "Name":  "Sleep button action",
                               "AC":  0,
-                              "DC":  1
+                              "DC":  0
                           },
                           {
                               "Sub":  "4f971e89-eebd-4455-a8de-9e59040e7347",
@@ -330,7 +330,7 @@
                               "Setting":  "06cadf0e-64ed-448a-8927-ce7bf90eb35d",
                               "Name":  "Processor performance increase threshold",
                               "AC":  10,
-                              "DC":  90
+                              "DC":  30
                           },
                           {
                               "Sub":  "54533251-82be-4824-96c1-47b60b740d00",
@@ -343,14 +343,14 @@
                               "Sub":  "54533251-82be-4824-96c1-47b60b740d00",
                               "Setting":  "0cc5b647-c1df-4637-891a-dec35c318583",
                               "Name":  "Processor performance core parking min cores",
-                              "AC":  100,
-                              "DC":  10
+                              "AC":  0,
+                              "DC":  0
                           },
                           {
                               "Sub":  "54533251-82be-4824-96c1-47b60b740d00",
                               "Setting":  "0cc5b647-c1df-4637-891a-dec35c318584",
                               "Name":  "Processor performance core parking min cores for Processor Power Efficiency Class 1",
-                              "AC":  100,
+                              "AC":  0,
                               "DC":  0
                           },
                           {
@@ -358,7 +358,7 @@
                               "Setting":  "12a0ab44-fe28-4fa9-b3bd-4b64f44960a6",
                               "Name":  "Processor performance decrease threshold",
                               "AC":  8,
-                              "DC":  30
+                              "DC":  20
                           },
                           {
                               "Sub":  "54533251-82be-4824-96c1-47b60b740d00",
@@ -406,7 +406,7 @@
                               "Sub":  "54533251-82be-4824-96c1-47b60b740d00",
                               "Setting":  "36687f9e-e3a5-4dbf-b1dc-15eb381c6863",
                               "Name":  "Processor energy performance preference policy",
-                              "AC":  10,
+                              "AC":  0,
                               "DC":  50
                           },
                           {
@@ -442,7 +442,7 @@
                               "Setting":  "40fbefc7-2e9d-4d25-a185-0cfd8574bac6",
                               "Name":  "Processor performance decrease policy",
                               "AC":  1,
-                              "DC":  0
+                              "DC":  2
                           },
                           {
                               "Sub":  "54533251-82be-4824-96c1-47b60b740d00",
@@ -785,7 +785,7 @@
                               "Setting":  "94d3a615-a899-4ac5-ae2b-e4d8f634367f",
                               "Name":  "System cooling policy",
                               "AC":  1,
-                              "DC":  0
+                              "DC":  1
                           },
                           {
                               "Sub":  "54533251-82be-4824-96c1-47b60b740d00",
@@ -883,7 +883,7 @@
                               "Setting":  "be337238-0d82-4146-a960-4f3749d470c7",
                               "Name":  "Processor performance boost mode",
                               "AC":  2,
-                              "DC":  2
+                              "DC":  1
                           },
                           {
                               "Sub":  "54533251-82be-4824-96c1-47b60b740d00",
@@ -1009,7 +1009,7 @@
                               "Setting":  "3c0bc021-c8a8-4e07-a973-6b14cbcb2b7e",
                               "Name":  "Turn off display after",
                               "AC":  0,
-                              "DC":  180
+                              "DC":  300
                           },
                           {
                               "Sub":  "7516b95f-f776-4464-8c53-06167f40cc99",
@@ -1156,21 +1156,21 @@
                               "Setting":  "03680956-93bc-4294-bba6-4e0f09bb717f",
                               "Name":  "When sharing media",
                               "AC":  1,
-                              "DC":  0
+                              "DC":  1
                           },
                           {
                               "Sub":  "9596fb26-9850-41fd-ac3e-f7c3c00afd4b",
                               "Setting":  "10778347-1370-4ee0-8bbd-33bdacaade49",
                               "Name":  "Video playback quality bias",
                               "AC":  1,
-                              "DC":  0
+                              "DC":  1
                           },
                           {
                               "Sub":  "9596fb26-9850-41fd-ac3e-f7c3c00afd4b",
                               "Setting":  "34c7b99f-9a6d-4b3c-8dc7-b6693b78cef4",
                               "Name":  "When playing video",
                               "AC":  0,
-                              "DC":  1
+                              "DC":  0
                           },
                           {
                               "Sub":  "de830923-a562-41af-a086-e3a2c6bad2da",

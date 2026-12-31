@@ -140,7 +140,8 @@
     "UnsyncedUserSettingsStore": {
       "_state": {
         "hdrDynamicRange": "no-limit",
-        "callHeaderHeight": 544
+        "callHeaderHeight": 544,
+        "disableVoiceChannelChangeAlert": true
       },
       "_version": 3
     }

@@ -1011,7 +1011,7 @@
                                                                               {
                                                                                   "Id":  "gaming-game-mode",
                                                                                   "Name":  "Game Mode",
-                                                                                  "IsSelected":  true,
+                                                                                  "IsSelected":  false,
                                                                                   "InputType":  0
                                                                               },
                                                                               {
@@ -1192,7 +1192,7 @@
                                                                                   "Id":  "gaming-dns-server",
                                                                                   "Name":  "DNS Server",
                                                                                   "InputType":  1,
-                                                                                  "SelectedIndex":  0
+                                                                                  "SelectedIndex":  6
                                                                               },
                                                                               {
                                                                                   "Id":  "gaming-virtualization-based-security",

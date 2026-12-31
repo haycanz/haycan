@@ -1,1 +1,1 @@
-{"rate_control":"CBR","cqp":16}
+{"rate_control":"CBR","cqp":16,"lookahead":false}

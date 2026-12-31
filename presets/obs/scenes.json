@@ -99,7 +99,8 @@
                 "id": "compressor_filter",
                 "versioned_id": "compressor_filter",
                 "settings": {
-                    "ratio": 3.0
+                    "ratio": 4.0,
+                    "output_gain": 3.3
                 },
                 "mixers": 255,
                 "sync": 0,
@@ -485,7 +486,7 @@
         },
         {
             "prev_ver": 553648131,
-            "name": "CS2 F9 GRAVAR| END SALVA REPLAY",
+            "name": "CS2 | END SALVA REPLAY",
             "uuid": "7d8090cc-c0d7-48ad-a93d-e632b95b269b",
             "id": "scene",
             "versioned_id": "scene",
@@ -691,11 +692,11 @@
     "groups": [],
     "scene_order": [
         {
-            "name": "CS2 F9 GRAVAR| END SALVA REPLAY"
+            "name": "CS2 | END SALVA REPLAY"
         }
     ],
-    "current_scene": "CS2 F9 GRAVAR| END SALVA REPLAY",
-    "current_program_scene": "CS2 F9 GRAVAR| END SALVA REPLAY",
+    "current_scene": "CS2 | END SALVA REPLAY",
+    "current_program_scene": "CS2 | END SALVA REPLAY",
     "canvases": [],
     "current_transition": "Fade",
     "transition_duration": 300,
