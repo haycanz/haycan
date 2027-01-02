@@ -269,14 +269,6 @@
     {"op": "reg", "k": "HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy", "n": "LetAppsRunInBackground", "v": 2, "t": "D"},
     {"op": "reg", "k": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy", "n": "LetAppsRunInBackground", "v": 2, "t": "D"}
   ] },
-  {"Id": "vbs", "Cat": "Jogos e desempenho", "Titulo": "Desligar VBS e integridade de memória", "Sub": "Pode dar mais FPS ao tirar a proteção por virtualização.", "Aviso": "Reduz a segurança do Windows, e alguns anticheats podem exigir essa proteção ligada.", "Reinicia": true, "Ajustes": 2, "Ops": [
-    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard", "n": "EnableVirtualizationBasedSecurity", "v": 0, "t": "D"},
-    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard", "n": "RequirePlatformSecurityFeatures", "v": 0, "t": "D"},
-    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard", "n": "Locked", "v": 0, "t": "D"},
-    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard\\Scenarios\\HypervisorEnforcedCodeIntegrity", "n": "Enabled", "v": 0, "t": "D"},
-    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard\\Scenarios\\HypervisorEnforcedCodeIntegrity", "n": "Locked", "v": 0, "t": "D"},
-    {"op": "reg", "k": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard\\Scenarios\\HypervisorEnforcedCodeIntegrity", "n": "WasEnabledBy", "v": 0, "t": "D"}
-  ] },
   {"Id": "resposta", "Cat": "Jogos e desempenho", "Titulo": "Windows mais rápido ao responder", "Sub": "Menus sem atraso, programas de inicialização sem espera e menos demora com serviços travados.", "Aviso": "", "Reinicia": false, "Ajustes": 6, "Ops": [
     {"op": "reg", "k": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Serialize", "n": "StartupDelayInMSec", "v": 0, "t": "D"},
     {"op": "reg", "k": "HKCU\\Control Panel\\Desktop", "n": "JPEGImportQuality", "v": 100, "t": "D"},

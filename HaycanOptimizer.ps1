@@ -8,7 +8,7 @@ param([int]$TesteFecharEm = 0, [string]$TestePagina = '', [string]$TesteCaptura 
 
 $ErrorActionPreference = 'Stop'
 # Versão do programa: o build.ps1 usa este número no Haycan.exe e a release do GitHub deve ter a mesma tag (ex.: v1.1.0)
-$AppVersion = '1.2.1'
+$AppVersion = '1.4.0'
 $AppRepo    = 'haycanz/haycan'
 
 # ---------------------------------------------------------------- administrador
@@ -703,114 +703,6 @@ try {
 $AppIcon = Join-Path $IconDir 'haycan.ico'
 function Set-WindowIcon($w) {
     if (Test-Path -LiteralPath $AppIcon) { try { $w.Icon = [Windows.Media.Imaging.BitmapFrame]::Create((New-Object Uri($AppIcon)), 'None', 'OnLoad') } catch {} }
-}
-
-# ---------------------------------------------------------------- jogos e anticheats: o Haycan não fica aberto junto com eles
-# processo (sem .exe) -> nome. Vale em qualquer pasta; os demais jogos são achados pela pasta da loja (GameWatch)
-$GameProcs = @{
-    'faceitclient' = 'FACEIT Anti-Cheat'; 'GCAC' = 'Gamers Club Anti-Cheat'
-    'cs2' = 'Counter-Strike 2'; 'csgo' = 'CS:GO'
-    'VALORANT' = 'VALORANT'; 'VALORANT-Win64-Shipping' = 'VALORANT'
-    'LeagueClient' = 'League of Legends'; 'LeagueClientUx' = 'League of Legends'; 'League of Legends' = 'League of Legends'
-    'TFTClient' = 'Teamfight Tactics'; 'TFTClient-Win64-Shipping' = 'Teamfight Tactics'; 'LoR' = 'Legends of Runeterra'; 'Lion-Win64-Shipping' = '2XKO'
-    'FortniteClient-Win64-Shipping' = 'Fortnite'; 'RocketLeague' = 'Rocket League'; 'FallGuys_client_game' = 'Fall Guys'
-    'r5apex' = 'Apex Legends'; 'r5apex_dx12' = 'Apex Legends'; 'TslGame' = 'PUBG'; 'dota2' = 'Dota 2'; 'RustClient' = 'Rust'
-    'RainbowSix' = 'Rainbow Six Siege'; 'RainbowSix_Vulkan' = 'Rainbow Six Siege'
-    'cod' = 'Call of Duty'; 'BlackOps4' = 'Call of Duty: Black Ops 4'; 'BlackOpsColdWar' = 'Call of Duty: Black Ops Cold War'; 'ModernWarfare' = 'Call of Duty: Modern Warfare'
-    'Overwatch' = 'Overwatch'; 'Wow' = 'World of Warcraft'; 'WowClassic' = 'World of Warcraft Classic'; 'Hearthstone' = 'Hearthstone'
-    'Diablo III64' = 'Diablo III'; 'Diablo IV' = 'Diablo IV'; 'D2R' = 'Diablo II: Resurrected'; 'SC2_x64' = 'StarCraft II'; 'StarCraft' = 'StarCraft'; 'HeroesOfTheStorm_x64' = 'Heroes of the Storm'
-    'GTA5' = 'GTA V'; 'GTA5_Enhanced' = 'GTA V'; 'FiveM' = 'FiveM'; 'RDR2' = 'Red Dead Redemption 2'
-    'RobloxPlayerBeta' = 'Roblox'; 'Minecraft.Windows' = 'Minecraft'
-    'bf1' = 'Battlefield 1'; 'bfv' = 'Battlefield V'; 'BF2042' = 'Battlefield 2042'; 'bf6' = 'Battlefield 6'
-    'FC24' = 'EA Sports FC 24'; 'FC25' = 'EA Sports FC 25'; 'FC26' = 'EA Sports FC 26'; 'TS4_x64' = 'The Sims 4'
-    'EscapeFromTarkov' = 'Escape from Tarkov'; 'EscapeFromTarkovArena' = 'Escape from Tarkov: Arena'
-    'GenshinImpact' = 'Genshin Impact'; 'StarRail' = 'Honkai: Star Rail'; 'ZenlessZoneZero' = 'Zenless Zone Zero'; 'Wuthering Waves' = 'Wuthering Waves'
-    'DeltaForceClient-Win64-Shipping' = 'Delta Force'; 'crossfire' = 'CrossFire'; 'StarCitizen' = 'Star Citizen'; 'osu!' = 'osu!'
-    'WorldOfTanks' = 'World of Tanks'; 'aces' = 'War Thunder'; 'Warframe.x64' = 'Warframe'; 'BlackDesert64' = 'Black Desert'; 'Albion-Online' = 'Albion Online'
-}
-# Pastas onde as lojas instalam os jogos ("trecho=nome" quando a subpasta não diz qual é o jogo)
-$GameDirs = '\steamapps\common\', '\Epic Games\', '\Riot Games\', '\XboxGames\', '\EA Games\', '\Origin Games\', '\Ubisoft Game Launcher\games\',
-    '\GOG Galaxy\Games\', '\GOG Games\', '\Rockstar Games\', '\.minecraft\runtime\=Minecraft', '\Microsoft.4297127D64EC6_8wekyb3d8bbwe\LocalCache\Local\runtime\=Minecraft'
-# Subpastas (começo do nome) que são lojas, ferramentas ou programas, não jogos
-$NotGames = 'Launcher', 'Epic Online Services', 'DirectXRedist', 'UE_', 'Riot Client', 'Social Club', 'GameSave', 'Minecraft Launcher',
-    'Steamworks Shared', 'SteamVR', 'Steam Controller Configs', 'wallpaper_engine', 'Lossless Scaling', 'Soundpad', 'Borderless Gaming', 'Crosshair X',
-    'FPS Monitor', 'DSX', 'Voicemod', 'VTube Studio', 'Virtual Desktop', 'DisplayFusion', 'ShareX', 'OBS Studio', 'Blender', 'Krita', 'Aseprite', 'Godot Engine', '3DMark'
-if (-not ('HaycanOptimizer.GameWatch' -as [type])) {
-    Add-Type -TypeDefinition @'
-using System;
-using System.Collections;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Runtime.InteropServices;
-using System.Text;
-namespace HaycanOptimizer {
-public class GameHit { public int Id; public string Name, Group; }
-public static class GameWatch {
-    // Só lê o caminho do programa (acesso mínimo): não abre a memória do jogo, o que um anticheat poderia estranhar
-    [DllImport("kernel32.dll")] static extern IntPtr OpenProcess(uint access, bool inherit, int pid);
-    [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr h);
-    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] static extern bool QueryFullProcessImageName(IntPtr h, uint flags, StringBuilder path, ref int size);
-    class Entry { public string Proc; public GameHit Hit; }
-    static Dictionary<int, Entry> cache = new Dictionary<int, Entry>();
-    static Dictionary<string, string> names = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-    static string[] dirs = new string[0], skip = new string[0];
-    public static void Setup(IDictionary known, string[] gameDirs, string[] notGames) {
-        names.Clear(); cache.Clear(); dirs = gameDirs; skip = notGames;
-        foreach (DictionaryEntry e in known) names[(string)e.Key] = (string)e.Value;
-    }
-    static string PathOf(int pid) {
-        IntPtr h = OpenProcess(0x1000, false, pid);
-        if (h == IntPtr.Zero) return null;
-        try { StringBuilder sb = new StringBuilder(2048); int n = sb.Capacity; return QueryFullProcessImageName(h, 0, sb, ref n) ? sb.ToString() : null; }
-        finally { CloseHandle(h); }
-    }
-    // Nome do jogo pela pasta, ou null
-    public static string FromPath(string path) {
-        foreach (string d in dirs) {
-            int eq = d.IndexOf('='); string frag = eq < 0 ? d : d.Substring(0, eq);
-            int i = path.IndexOf(frag, StringComparison.OrdinalIgnoreCase);
-            if (i < 0) continue;
-            if (eq >= 0) return d.Substring(eq + 1);
-            string rest = path.Substring(i + frag.Length); int s = rest.IndexOf('\\');
-            if (s <= 0) continue;
-            string game = rest.Substring(0, s); bool no = false;
-            foreach (string k in skip) if (game.StartsWith(k, StringComparison.OrdinalIgnoreCase)) { no = true; break; }
-            if (!no) return game;
-        }
-        return null;
-    }
-    public static GameHit[] Scan() {
-        List<GameHit> hits = new List<GameHit>(); Dictionary<int, Entry> now = new Dictionary<int, Entry>();
-        foreach (Process p in Process.GetProcesses()) {
-            using (p) {
-                int id = p.Id; string proc;
-                try { proc = p.ProcessName; } catch { continue; }
-                Entry e;
-                if (!cache.TryGetValue(id, out e) || e.Proc != proc) {
-                    string label, path = PathOf(id), dir = path == null ? null : FromPath(path);
-                    names.TryGetValue(proc, out label);
-                    e = new Entry(); e.Proc = proc;
-                    if (label != null || dir != null) { e.Hit = new GameHit(); e.Hit.Id = id; e.Hit.Name = label ?? dir; e.Hit.Group = dir ?? label; }
-                }
-                now[id] = e;
-                if (e.Hit != null) hits.Add(e.Hit);
-            }
-        }
-        cache = now;
-        return hits.ToArray();
-    }
-}
-}
-'@
-}
-[HaycanOptimizer.GameWatch]::Setup($GameProcs, [string[]]$GameDirs, [string[]]$NotGames)
-# Já aberto antes do Haycan: a pessoa decide. O que ela aceitou aqui não fecha o programa, até ser fechado e aberto de novo
-$GameOpen = @([HaycanOptimizer.GameWatch]::Scan() | Sort-Object { -not $GameProcs.ContainsValue($_.Name) })
-$script:GameAllowed = @($GameOpen | ForEach-Object { $_.Group } | Select-Object -Unique)
-# Na volta de um reinício da limpeza de shaders não pergunta, para a limpeza não ficar parada
-if ($GameOpen.Count -and $TesteFecharEm -le 0 -and -not (Test-Path -LiteralPath (Join-Path $env:LOCALAPPDATA 'HaycanOptimizer\limpeza-shaders.json'))) {
-    $r = Show-Message "$($GameOpen[0].Name) está aberto. Para evitar problemas com o jogo ou com o anticheat, feche antes de usar o Haycan.`n`nAbrir o Haycan mesmo assim?" 'Jogo ou anticheat aberto' 'YesNo' 'Warning'
-    if ($r -ne 'Yes') { exit }
 }
 
 [xml]$splashXaml = @'
@@ -2244,7 +2136,6 @@ $Apps = @(
     @{ Cat = 'Otimização';             Name = 'Winhance';              Id = 'memstechtips.Winhance' }
     @{ Cat = 'Otimização';             Name = 'NVIDIA Profile Inspector'; Id = 'Orbmu2k.nvidiaProfileInspector' }
     @{ Cat = 'Otimização';             Name = 'Process Lasso';         Id = 'BitSum.ProcessLasso' }
-    @{ Cat = 'Otimização';             Name = 'CapFrameX';             Id = 'CXWorld.CapFrameX' }
     @{ Cat = 'Otimização';             Name = 'MSI Afterburner';       Id = 'Guru3D.Afterburner' }
     @{ Cat = 'Otimização';             Name = 'CPU-Z';                 Id = 'CPUID.CPU-Z' }
     @{ Cat = 'Otimização';             Name = 'DDU';                   Id = 'Wagnardsoft.DisplayDriverUninstaller' }
@@ -2619,6 +2510,7 @@ $Apps = @(
           <RadioButton x:Name="NavDebloat" Style="{StaticResource Nav}" Tag="&#xE74D;" Content="Debloat"/>
           <RadioButton x:Name="NavClean"   Style="{StaticResource Nav}" Tag="&#xEA99;" Content="Limpeza"/>
           <RadioButton x:Name="NavPresets" Style="{StaticResource Nav}" Tag="&#xE7FC;" Content="Presets"/>
+          <RadioButton x:Name="NavBench"   Style="{StaticResource Nav}" Tag="&#xEC4A;" Content="Benchmark"/>
           <RadioButton x:Name="NavEvents"  Style="{StaticResource Nav}" Tag="&#xE7BA;" Content="Eventos"/>
           <RadioButton x:Name="NavPlugins" Style="{StaticResource Nav}" Tag="&#xEA86;" Content="Plugins"/>
           <RadioButton x:Name="NavBackup"  Style="{StaticResource Nav}" Tag="&#xE777;" Content="Backup"/>
@@ -2687,8 +2579,7 @@ $Apps = @(
                     <TextBlock Text="CPU" FontWeight="SemiBold" VerticalAlignment="Center"/>
                   </StackPanel>
                   <TextBlock x:Name="CpuUse" Text="–" FontSize="24" FontWeight="Bold" Margin="0,7,0,0"/>
-                  <TextBlock x:Name="CpuTemp" Text="Em uso" FontSize="12" Foreground="#929292" Margin="0,1,0,0" ToolTip="Temperatura agora e a maior desde que o Haycan foi aberto"/>
-                  <Button x:Name="CpuTempBtn" Style="{StaticResource Link}" Content="Ver temperatura" FontSize="12" Padding="0" Margin="0,1,0,0" HorizontalAlignment="Left" Visibility="Collapsed"/>
+                  <TextBlock Text="Em uso" FontSize="12" Foreground="#929292" Margin="0,1,0,0"/>
                 </StackPanel>
                 <TextBlock x:Name="CpuClock" FontSize="12" Foreground="#929292" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,2,0,0" ToolTip="Média dos núcleos agora, como no Gerenciador de Tarefas"/>
                 <Polyline x:Name="CpuLine" Stroke="#4F8CFF" StrokeThickness="1.8" StrokeLineJoin="Round" Width="48" Height="24" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,0,20"/>
@@ -2716,9 +2607,8 @@ $Apps = @(
                     <TextBlock Text="GPU" FontWeight="SemiBold" VerticalAlignment="Center"/>
                   </StackPanel>
                   <TextBlock x:Name="GpuUse" Text="–" FontSize="24" FontWeight="Bold" Margin="0,7,0,0"/>
-                  <TextBlock x:Name="GpuTemp" Text="Em uso" FontSize="12" Foreground="#929292" Margin="0,1,0,0" ToolTip="Temperatura agora e a maior desde que o Haycan foi aberto"/>
+                  <TextBlock Text="Em uso" FontSize="12" Foreground="#929292" Margin="0,1,0,0"/>
                 </StackPanel>
-                <TextBlock x:Name="GpuClock" FontSize="12" Foreground="#929292" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,2,0,0" ToolTip="Clock do núcleo da placa de vídeo agora"/>
                 <Polyline x:Name="GpuLine" Stroke="#4F8CFF" StrokeThickness="1.8" StrokeLineJoin="Round" Width="48" Height="24" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,0,20"/>
               </Grid>
             </Border>
@@ -2866,7 +2756,7 @@ $Apps = @(
               <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                 <Button x:Name="DbNoneBtn" Style="{StaticResource Btn}" Content="Limpar" Margin="0,0,8,0"/>
                 <Button x:Name="DbApplyBtn" Style="{StaticResource Btn}" Content="Aplicar selecionados" Margin="0,0,8,0"/>
-                <Button x:Name="DbRecBtn" Style="{StaticResource Primary}" ToolTip="Aplica as opções do meu preset, menos desligar o VBS">
+                <Button x:Name="DbRecBtn" Style="{StaticResource Primary}" ToolTip="Aplica as opções do meu preset">
                   <StackPanel Orientation="Horizontal">
                     <TextBlock Text="&#xE735;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" VerticalAlignment="Center" Margin="0,0,8,0"/>
                     <TextBlock Text="Recomendado"/>
@@ -2963,6 +2853,46 @@ $Apps = @(
             </DockPanel>
           </Border>
           <StackPanel x:Name="CleanPanel"/>
+        </StackPanel>
+      </ScrollViewer>
+
+      <!-- Benchmark -->
+      <ScrollViewer x:Name="PageBench" Grid.Row="1" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
+        <StackPanel Margin="36,0,36,24">
+          <TextBlock Text="Benchmark" Style="{StaticResource H1}"/>
+          <TextBlock Text="Roda o mapa CS2 FPS BENCHMARK DUST2 sozinho, grava cada run com o PresentMon e junta todas em uma média." Style="{StaticResource Sub}" Margin="0,4,0,14"/>
+          <Border x:Name="BmSetup" Style="{StaticResource Card}" Margin="0,0,0,12" Padding="20,16">
+            <StackPanel>
+              <DockPanel>
+                <Button x:Name="BmStartBtn" DockPanel.Dock="Right" Style="{StaticResource Primary}" Padding="20,10" VerticalAlignment="Bottom">
+                  <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="&#xE768;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <TextBlock Text="Iniciar benchmark"/>
+                  </StackPanel>
+                </Button>
+                <WrapPanel x:Name="BmFields"/>
+              </DockPanel>
+              <TextBlock x:Name="BmHint" Foreground="#858585" FontSize="12" Margin="0,14,0,0" TextWrapping="Wrap" LineHeight="17"/>
+            </StackPanel>
+          </Border>
+          <Border x:Name="BmRunCard" Style="{StaticResource Card}" BorderBrush="#4F8CFF" Margin="0,0,0,12" Padding="20,16" Visibility="Collapsed">
+            <DockPanel>
+              <Button x:Name="BmStopBtn" DockPanel.Dock="Right" Style="{StaticResource Btn}" Content="Cancelar (F8)" VerticalAlignment="Center"/>
+              <StackPanel Margin="0,0,20,0">
+                <TextBlock x:Name="BmPhase" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                <ProgressBar x:Name="BmProgress" Height="6" Margin="0,10,0,0" Minimum="0" Maximum="100"/>
+                <TextBlock x:Name="BmLeft" Foreground="#929292" FontSize="12" Margin="0,8,0,0"/>
+              </StackPanel>
+            </DockPanel>
+          </Border>
+          <Border x:Name="BmCompare" Style="{StaticResource Card}" Margin="0,0,0,12" Padding="20,16" Visibility="Collapsed"/>
+          <DockPanel Margin="0,6,0,10">
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="Resultados" FontSize="17" FontWeight="SemiBold"/>
+              <TextBlock x:Name="BmListSub" Foreground="#929292" FontSize="12" Margin="0,2,0,0"/>
+            </StackPanel>
+          </DockPanel>
+          <StackPanel x:Name="BmList"/>
         </StackPanel>
       </ScrollViewer>
 
@@ -3161,7 +3091,7 @@ $Apps = @(
 $win = [Windows.Markup.XamlReader]::Load((New-Object System.Xml.XmlNodeReader $xaml))
 $win.FontFamily = $UiFont
 $win.Height = [Math]::Min($win.Height, [Windows.SystemParameters]::WorkArea.Height)   # telas baixas
-foreach ($n in 'FindBar','FindHint','FindBox','FindPanel','FindList','FindNone','UpdBar','UpdBtn','UpdTitle','UpdSub','HeroTitle','HeroIcon','HeroSub','CpuUse','CpuLine','CpuClock','GpuClock','RamUse','RamClock','RamSub','RamLine','CpuTemp','CpuTempBtn','GpuUse','GpuTemp','GpuLine','DiskUse','DiskSub','DiskBar','NavDebloat','PageDebloat','DbPanel','DbTotal','DbSub','DbNoneBtn','DbApplyBtn','DbRecBtn','RootBorder','NavHome','NavDrivers','NavApps','NavPresets','NavPlugins','NavBackup','NavClean','NavEvents','NavLog','PageEvents','EvRefreshBtn','EvCount','EvP1','EvP7','EvP30','EvLAll','EvLSys','EvLApp','EvCrit','EvErr','EvGroup','EvHide','EvList','EvEmpty','EvEmptyIcon','EvEmptyText','EvNoSel','EvInfo','EvMsgBtn','EvMsgBtnText','EvSearchBtn','EvTitle','EvSev','EvSevText','EvMeta','EvCause','EvFix','EvClue','EvClueText','EvMsg','PageClean','CleanPanel','CleanTotal','CleanSub','CleanScanBtn','CleanBtn','SideCount','SideDetail','SideLabel','SidePill',
+foreach ($n in 'FindBar','FindHint','FindBox','FindPanel','FindList','FindNone','UpdBar','UpdBtn','UpdTitle','UpdSub','HeroTitle','HeroIcon','HeroSub','CpuUse','CpuLine','CpuClock','RamUse','RamClock','RamSub','RamLine','GpuUse','GpuLine','DiskUse','DiskSub','DiskBar','NavDebloat','PageDebloat','DbPanel','DbTotal','DbSub','DbNoneBtn','DbApplyBtn','DbRecBtn','RootBorder','NavHome','NavDrivers','NavApps','NavPresets','NavPlugins','NavBackup','NavClean','NavBench','NavEvents','NavLog','PageBench','BmSetup','BmFields','BmStartBtn','BmHint','BmRunCard','BmStopBtn','BmPhase','BmProgress','BmLeft','BmCompare','BmListSub','BmList','PageEvents','EvRefreshBtn','EvCount','EvP1','EvP7','EvP30','EvLAll','EvLSys','EvLApp','EvCrit','EvErr','EvGroup','EvHide','EvList','EvEmpty','EvEmptyIcon','EvEmptyText','EvNoSel','EvInfo','EvMsgBtn','EvMsgBtnText','EvSearchBtn','EvTitle','EvSev','EvSevText','EvMeta','EvCause','EvFix','EvClue','EvClueText','EvMsg','PageClean','CleanPanel','CleanTotal','CleanSub','CleanScanBtn','CleanBtn','SideCount','SideDetail','SideLabel','SidePill',
                'MinBtn','MaxBtn','CloseBtn','PageHome','PageDrivers','PageApps','PagePresets','PagePlugins','PageBackup','PageLog',
                'CpuIcon','CpuText','CpuSub','BoardIcon','BoardText','BoardSub','BoardBtn','GpuIcon','GpuText','GpuSub',
                'HomeStatus','RestoreCb','ScanBtn','DriverPanel','WUPanel','AppPanel','AllBtn','NoneBtn','SearchBox','SearchHint',
@@ -4022,7 +3952,7 @@ function New-HotkeyField([string]$Caption, [string]$Kind, [string]$Tip) {
         $st = $s.Tag
         if (-not $st.Rec) { return }
         $e.Handled = $true
-        $k = if ($e.Key -eq 'System') { $e.SystemKey } else { $e.Key }
+        $k = switch ($e.Key) { 'System' { $e.SystemKey } 'DeadCharProcessed' { $e.DeadCharProcessedKey } 'ImeProcessed' { $e.ImeProcessedKey } default { $e.Key } }
         if ($k -in 'LeftCtrl', 'RightCtrl', 'LeftShift', 'RightShift', 'LeftAlt', 'RightAlt', 'LWin', 'RWin') { return }
         if ($k -eq 'Escape') { Stop-HotkeyRec $s; return }
         $o = ConvertTo-ObsKey $k
@@ -4727,7 +4657,7 @@ function Update-DebloatTotal {
     $sel = @($script:DbChecks | Where-Object { $_.IsChecked })
     $n = 0; foreach ($c in $sel) { $n += $c.Tag.Ajustes }
     $DbTotal.Text = if ($sel.Count -eq 1) { '1 opção selecionada' } else { "$($sel.Count) opções selecionadas" }
-    $DbSub.Text = if ($sel.Count) { "$n ajustes do Windows · de $($script:DbChecks.Count) opções" } else { "Escolha abaixo ou use o Recomendado, que aplica o meu preset, menos desligar o VBS." }
+    $DbSub.Text = if ($sel.Count) { "$n ajustes do Windows · de $($script:DbChecks.Count) opções" } else { "Escolha abaixo ou use o Recomendado, que aplica o meu preset." }
 }
 try {
     $dbItems = @((Get-Content -LiteralPath $DebloatFile -Raw -Encoding UTF8 | ConvertFrom-Json).Itens)
@@ -4752,7 +4682,7 @@ function Start-Debloat([string]$Title) {
     $n = 0; foreach ($t in $tasks) { $n += $t.Ajustes }
     $msg = "$(if ($tasks.Count -eq 1) { '1 opção será aplicada' } else { "$($tasks.Count) opções serão aplicadas" }) ($n ajustes do Windows)."
     # Os avisos mais sérios aparecem inteiros; os outros estão em amarelo na própria lista
-    $serio = @($tasks | Where-Object { $_.Id -in 'uac', 'vbs', 'sac', 'rede', 'onedrive', 'biometria', 'svcimpressao', 'svcloja', 'svcdiscos', 'svchorario', 'edgeupd' } | ForEach-Object { "  •  $($_.Name): $($_.Aviso)" })
+    $serio = @($tasks | Where-Object { $_.Id -in 'uac', 'sac', 'rede', 'onedrive', 'biometria', 'svcimpressao', 'svcloja', 'svcdiscos', 'svchorario', 'edgeupd' } | ForEach-Object { "  •  $($_.Name): $($_.Aviso)" })
     if ($serio.Count) { $msg += "`n`nAtenção:`n$($serio -join "`n")" }
     $msg += "`n`nA barra de tarefas pisca e as janelas do Explorador abertas são fechadas."
     $msg += ' Um ponto de restauração é sempre criado antes.'
@@ -4774,8 +4704,7 @@ function Complete-Debloat {
 }
 $DbRecBtn.Add_Click({
     if ($script:Job) { return }
-    # Desligar o VBS reduz a segurança e pode barrar anticheats: só entra se a pessoa marcar e usar o Aplicar
-    foreach ($c in $script:DbChecks) { $c.IsChecked = ($c.Tag.Id -ne 'vbs') }
+    foreach ($c in $script:DbChecks) { $c.IsChecked = $true }
     Start-Debloat 'Debloat recomendado'
 })
 $DbApplyBtn.Add_Click({ Start-Debloat 'Debloat' })
@@ -5472,7 +5401,550 @@ foreach ($c in $EvP1, $EvP7, $EvP30, $EvLAll, $EvLSys, $EvLApp) { $c.Add_Checked
 foreach ($c in $EvCrit, $EvErr, $EvGroup, $EvHide) { $c.Add_Checked({ Update-EvList }); $c.Add_Unchecked({ Update-EvList }) }
 $NavEvents.Add_Checked({ if ($null -eq $script:EvAll -and -not $script:EvPs) { Start-EvLoad } })
 
-$Pages = @{ NavHome = $PageHome; NavDrivers = $PageDrivers; NavApps = $PageApps; NavPresets = $PagePresets; NavDebloat = $PageDebloat; NavPlugins = $PagePlugins; NavBackup = $PageBackup; NavClean = $PageClean; NavEvents = $PageEvents; NavLog = $PageLog }
+# ---------------------------------------------------------------- aba Benchmark (motor, métricas e gráfico em lib\Benchmark.cs)
+$BmDir = Join-Path $env:LOCALAPPDATA 'HaycanOptimizer\benchmarks'
+$BmMap = '3240880604'   # CS2 FPS BENCHMARK DUST2, na Oficina Steam
+$BmWarmups = 1; $BmLoad = 10; $BmSeconds = 105   # aquecimento, carregamento e gravação (o mapa dura de 105 a 107 s)
+$BmPmUrl = 'https://github.com/GameTechDev/PresentMon/releases/download/v2.6.0/PresentMon-2.6.0-x64.exe'
+$BmPmSha = 'b2a706bc6ad475749e3b7e3409263aa1e6906d45bdcf993f6dbc0f660188f1af'
+$BmPt  = [Globalization.CultureInfo]::GetCultureInfo('pt-BR')
+$BmColors = '#4F8CFF', '#E0762F', '#1FA98A', '#9B59D0'   # uma cor fixa por resultado comparado (até 4)
+# Good: 1 = maior é melhor, -1 = menor é melhor, 0 = depende do caso
+$BmMetrics = @(
+    @{ Key = 'AvgFps';     Label = 'FPS médio';       Fmt = '{0:N1}';    Good = 1;  Tip = 'Quadros gravados divididos pelo tempo total.' }
+    @{ Key = 'Low1';       Label = '1% low';          Fmt = '{0:N1}';    Good = 1;  Tip = 'Média de FPS do 1% de quadros mais lentos.' }
+    @{ Key = 'PcLat';      Label = 'Latência do PC';  Fmt = '{0:N2} ms'; Good = -1; Tip = 'Do PC receber o comando do mouse ou teclado até o quadro ir para o monitor.' }
+    @{ Key = 'StutterPct'; Label = 'Stuttering time'; Fmt = '{0:N2}%';   Good = -1; Tip = 'Parte do tempo gasta em quadros 2,5 vezes mais lentos que a média móvel.' }
+    @{ Key = 'GpuWait';    Label = 'GPU wait';        Fmt = '{0:N2} ms'; Good = 0;  Tip = 'Tempo que a GPU ficou parada no meio de um quadro, por quadro.' }
+    @{ Key = 'GpuBusy';    Label = 'GPU busy';        Fmt = '{0:N2} ms'; Good = -1; Tip = 'Tempo que a GPU trabalhou em cada quadro.' }
+    @{ Key = 'GpuLat';     Label = 'GPU latency';     Fmt = '{0:N2} ms'; Good = 0;  Tip = 'Do começo do quadro na CPU até a GPU começar a trabalhar nele.' }
+    @{ Key = 'MaxFrame';   Label = 'Pior quadro';     Fmt = '{0:N1} ms'; Good = -1; Tip = 'O frame time mais alto da gravação.' }
+)
+$script:BmRun   = $null                             # BenchRunner em andamento
+$script:BmCards = @{}                               # id -> @{ Meta; Card; Slot; Check; Open; Title; Arrow }
+$script:BmCmp   = New-Object Collections.ArrayList  # @{ Id; Color }, na ordem em que foram marcados
+$script:BmReady = $false
+
+function Format-Bm([string]$Fmt, $Value) { if ($null -eq $Value) { '–' } else { [string]::Format($BmPt, $Fmt, [double]$Value) } }
+function Format-BmTime([double]$Seconds) {
+    $m = [Math]::Floor($Seconds / 60); $s = [int][Math]::Floor($Seconds % 60)
+    if ($m) { '{0} min {1:00} s' -f $m, $s } else { "$s s" }
+}
+# PowerShell 5.1 não lê NaN de volta do JSON: sem medida vira null
+function ConvertTo-BmTable($M) {
+    $h = [ordered]@{ Frames = $M.Frames; Seconds = [Math]::Round($M.Seconds, 2) }
+    foreach ($k in 'AvgFps', 'Low1', 'PcLat', 'StutterPct', 'StutterSec', 'GpuWait', 'GpuBusy', 'GpuLat', 'CpuBusy', 'MaxFrame') {
+        $h[$k] = $(if ([double]::IsNaN($M.$k)) { $null } else { [Math]::Round($M.$k, 4) })
+    }
+    [pscustomobject]$h
+}
+function Save-BmMeta($Meta) {
+    [IO.File]::WriteAllText((Join-Path $BmDir "$($Meta.Id).json"), ($Meta | ConvertTo-Json -Depth 5), (New-Object Text.UTF8Encoding $false))
+}
+function Add-BmResult($Runs, [string]$Name, [datetime]$Date, [hashtable]$Extra) {
+    New-Item -ItemType Directory -Force -Path $BmDir | Out-Null
+    $id = '{0:yyyyMMdd-HHmmss}-{1}' -f $Date, [guid]::NewGuid().ToString('N').Substring(0, 6)
+    $meta = [ordered]@{ Id = $id; Name = $Name; Date = $Date.ToString('s')
+        Total = ConvertTo-BmTable ([HaycanOptimizer.Bench]::Compute($Runs))
+        Runs = @(foreach ($r in $Runs) { ConvertTo-BmTable ([HaycanOptimizer.Bench]::Compute(@($r))) }) }
+    foreach ($k in $Extra.Keys) { $meta[$k] = $Extra[$k] }
+    $meta = [pscustomobject]$meta
+    [HaycanOptimizer.Bench]::Save((Join-Path $BmDir "$id.dat"), $Runs)
+    Save-BmMeta $meta
+    $meta
+}
+# O vírgula no retorno impede o PowerShell de desmontar a lista de uma run só
+function Read-BmRuns([string]$Id) { , [HaycanOptimizer.Bench]::Load((Join-Path $BmDir "$Id.dat")) }
+
+# ---- Gráfico com escolha da run, corte de picos e zoom. Usado no resultado aberto e na comparação
+function New-BmChart($Items) {   # Items: @{ Name; Color; Runs }
+    $wrap = New-Object Windows.Controls.StackPanel
+    $bar = New-Object Windows.Controls.DockPanel; $bar.Margin = '0,16,0,4'
+    $right = New-Object Windows.Controls.StackPanel; $right.Orientation = 'Horizontal'; $right.VerticalAlignment = 'Top'
+    [Windows.Controls.DockPanel]::SetDock($right, 'Right')
+    $chart = New-Object HaycanOptimizer.FrameChart
+    $chart.Height = 260; $chart.Font = $UiFont
+    [Windows.Automation.AutomationProperties]::SetName($chart, 'Gráfico do frame time em milissegundos')
+
+    $reset = New-Object Windows.Controls.Button
+    $reset.Style = $win.FindResource('Btn'); $reset.Content = 'Ver tudo'; $reset.Padding = '12,6'; $reset.FontSize = 12; $reset.Margin = '0,0,8,8'; $reset.Visibility = 'Hidden'
+    $reset.Tag = $chart; $reset.Add_Click({ param($s) $s.Tag.ResetZoom() })
+    $chart.Tag = $reset
+    $chart.Add_ViewChanged({ param($s) $s.Tag.Visibility = $(if ($s.Zoomed) { 'Visible' } else { 'Hidden' }) })
+    [void]$right.Children.Add($reset)
+    $clipBox = New-Object Windows.Controls.Border; $clipBox.Style = $win.FindResource('SegBox'); $clipBox.Margin = '0,0,0,8'
+    $clip = New-Object Windows.Controls.CheckBox
+    $clip.Style = $win.FindResource('Chip'); $clip.Tag = '#4F8CFF'; $clip.Content = 'Cortar picos'
+    $clip.ToolTip = 'Limita a escala a 3 vezes a média, para ver melhor a linha quando há um pico muito alto'
+    $clip.DataContext = $chart
+    $clip.Add_Click({ param($s) $s.DataContext.ClipPeaks = [bool]$s.IsChecked; $s.DataContext.InvalidateVisual() })
+    $clipBox.Child = $clip; [void]$right.Children.Add($clipBox)
+    [void]$bar.Children.Add($right)
+
+    $max = ($Items | ForEach-Object { $_.Runs.Count } | Measure-Object -Maximum).Maximum
+    $segs = New-Object Windows.Controls.WrapPanel
+    if ($max -gt 1) {
+        $grp = 'bm' + [guid]::NewGuid().ToString('N')
+        foreach ($n in 0..$max) {
+            $rb = New-Object Windows.Controls.RadioButton
+            $rb.Style = $win.FindResource('Seg'); $rb.GroupName = $grp; $rb.Content = $(if ($n) { "Run $n" } else { 'Todas as runs' })
+            $rb.IsChecked = -not $n; $rb.Tag = @{ Chart = $chart; Items = $Items; Run = $n }
+            $rb.Add_Checked({ param($s) Set-BmChartRun $s.Tag.Chart $s.Tag.Items $s.Tag.Run })
+            [void]$segs.Children.Add($rb)
+        }
+        $box = New-Object Windows.Controls.Border; $box.Style = $win.FindResource('SegBox'); $box.HorizontalAlignment = 'Left'; $box.Child = $segs
+        [void]$bar.Children.Add($box)
+    } else {
+        $t = New-Text 'Frame time' 13 '#F5F5F5' 'SemiBold'; $t.VerticalAlignment = 'Center'; [void]$bar.Children.Add($t)
+    }
+    [void]$wrap.Children.Add($bar)
+    [void]$wrap.Children.Add($chart)
+    $foot = if ($Items.Count -gt 1) { 'Frame time em ms (menor é melhor). Linha cheia: média móvel de 0,5 s; ao fundo: cada quadro.' }
+            else { 'Frame time em ms (menor é melhor). Azul: cada quadro; branco: média móvel de 0,5 s.' }
+    $ft = New-Text "$foot Arraste para ampliar um trecho; dois cliques voltam ao normal." 11.5 '#858585'; $ft.Margin = '2,8,0,0'
+    [void]$wrap.Children.Add($ft)
+    Set-BmChartRun $chart $Items 0
+    $wrap
+}
+# Run 0 = todas coladas. Cada run ocupa o mesmo espaço em todos os resultados, para o trajeto do mapa ficar alinhado
+function Set-BmChartRun($Chart, $Items, [int]$Run) {
+    $max = ($Items | ForEach-Object { $_.Runs.Count } | Measure-Object -Maximum).Maximum
+    $idx = if ($Run) { @($Run - 1) } else { @(0..($max - 1)) }
+    [double[]]$slots = foreach ($i in $idx) { ($Items | ForEach-Object { if ($i -lt $_.Runs.Count) { $_.Runs[$i].Seconds } } | Measure-Object -Maximum).Maximum + 0.01 }
+    [HaycanOptimizer.ChartSeries[]]$series = foreach ($it in $Items) {
+        [HaycanOptimizer.BenchRun[]]$sel = foreach ($i in $idx) { if ($i -lt $it.Runs.Count) { $it.Runs[$i] } }
+        if ($sel) { New-Object HaycanOptimizer.ChartSeries -ArgumentList $it.Name, $it.Color, $sel, $slots }
+    }
+    $Chart.SetData($series, $slots, $(if ($Run) { $Run } else { 1 }))
+}
+
+# ---- Tabela: primeira coluna com os nomes, demais alinhadas à direita. Células: texto ou @{ Text; Color; Bold; Sub; SubColor; Dot }
+function New-BmTable($Head, $Rows) {
+    $g = New-Object Windows.Controls.Grid; $g.Margin = '0,16,0,0'
+    for ($c = 0; $c -lt $Head.Count; $c++) {
+        $cd = New-Object Windows.Controls.ColumnDefinition
+        $cd.Width = New-Object Windows.GridLength -ArgumentList $(if ($c) { 1 } else { 1.25 }), ([Windows.GridUnitType]::Star); $g.ColumnDefinitions.Add($cd)
+    }
+    $r = 0
+    foreach ($row in (, $Head) + $Rows) {
+        $rd = New-Object Windows.Controls.RowDefinition; $rd.Height = 'Auto'; $g.RowDefinitions.Add($rd)
+        $line = New-Object Windows.Controls.Border; $line.BorderBrush = '#222222'; $line.BorderThickness = $(if ($r) { '0,1,0,0' } else { '0' })
+        [Windows.Controls.Grid]::SetRow($line, $r); [Windows.Controls.Grid]::SetColumnSpan($line, $Head.Count); [void]$g.Children.Add($line)
+        for ($c = 0; $c -lt $row.Count; $c++) {
+            $v = $row[$c]; if ($v -isnot [hashtable]) { $v = @{ Text = [string]$v } }
+            $sp = New-Object Windows.Controls.StackPanel; $sp.Orientation = 'Horizontal'; $sp.Margin = '0,7,6,7'
+            $sp.HorizontalAlignment = $(if ($c) { 'Right' } else { 'Left' })
+            if ($v.Dot) {
+                $d = New-Object Windows.Controls.Border; $d.Width = 10; $d.Height = 10; $d.CornerRadius = 3; $d.Background = $v.Dot; $d.Margin = '0,0,7,0'; $d.VerticalAlignment = 'Center'
+                [void]$sp.Children.Add($d)
+            }
+            $color = if ($v.Color) { $v.Color } elseif (-not $r) { '#858585' } elseif ($c) { '#F5F5F5' } else { '#AFAFAF' }
+            $t = New-Text $v.Text $(if ($r) { 12.5 } else { 11.5 }) $color $(if ($v.Bold -or -not $r) { 'SemiBold' } else { 'Normal' })
+            $t.TextWrapping = 'NoWrap'; $t.TextTrimming = 'CharacterEllipsis'; if ($v.Tip) { $t.ToolTip = $v.Tip }; if ($v.Dot) { $t.MaxWidth = 130 }
+            [void]$sp.Children.Add($t)
+            if ($v.Sub) { $s = New-Text $v.Sub 11.5 $v.SubColor 'SemiBold'; $s.Margin = '8,0,0,0'; $s.VerticalAlignment = 'Center'; [void]$sp.Children.Add($s) }
+            [Windows.Controls.Grid]::SetRow($sp, $r); [Windows.Controls.Grid]::SetColumn($sp, $c); [void]$g.Children.Add($sp)
+        }
+        $r++
+    }
+    $g
+}
+
+# ---- Resultado aberto: nome, métricas, gráfico e cada run
+function Open-BmDetail($Ui) {
+    $m = $Ui.Meta
+    $sp = New-Object Windows.Controls.StackPanel; $sp.Margin = '0,14,0,2'
+    try { $runs = Read-BmRuns $m.Id } catch {
+        [void]$sp.Children.Add((New-Text "Não foi possível abrir os quadros deste resultado: $($_.Exception.Message)" 12 '#F5B451'))
+        $runs = $null
+    }
+
+    $tiles = New-Object Windows.Controls.Primitives.UniformGrid; $tiles.Columns = 4; $tiles.Margin = '0,0,-8,0'
+    foreach ($d in $BmMetrics) {
+        $b = New-Object Windows.Controls.Border; $b.Background = '#1A1A1A'; $b.CornerRadius = 10; $b.Padding = '14,10'; $b.Margin = '0,0,8,8'; $b.ToolTip = $d.Tip
+        $s = New-Object Windows.Controls.StackPanel
+        [void]$s.Children.Add((New-Text $d.Label 12 '#929292'))
+        $v = New-Text (Format-Bm $d.Fmt $m.Total.($d.Key)) 20 '#F5F5F5' 'Bold'; $v.Margin = '0,3,0,0'; $v.TextWrapping = 'NoWrap'
+        [void]$s.Children.Add($v); $b.Child = $s; [void]$tiles.Children.Add($b)
+    }
+    [void]$sp.Children.Add($tiles)
+    foreach ($w in @($m.Warnings | Where-Object { $_ })) { $n = New-Text $w 12 '#F5B451'; $n.Margin = '0,4,0,0'; [void]$sp.Children.Add($n) }
+
+    if ($runs) { [void]$sp.Children.Add((New-BmChart @(@{ Name = 'Frame time'; Color = $BmColors[0]; Runs = $runs }))) }
+
+    $all = @($m.Runs)
+    if ($all.Count -gt 1) {
+        $cols = @($BmMetrics | Where-Object { $_.Key -ne 'MaxFrame' })
+        $rows = @(for ($i = 0; $i -lt $all.Count; $i++) { , (@("Run $($i + 1)") + @($cols | ForEach-Object { Format-Bm $_.Fmt $all[$i].($_.Key) })) })
+        $rows += , (@(@{ Text = 'Runs juntas'; Color = '#F5F5F5'; Bold = $true }) + @($cols | ForEach-Object { @{ Text = Format-Bm $_.Fmt $m.Total.($_.Key); Bold = $true } }))
+        [void]$sp.Children.Add((New-BmTable (@('') + @($cols | ForEach-Object { @{ Text = $_.Label; Tip = $_.Tip } })) $rows))
+    }
+
+    $foot = New-Object Windows.Controls.DockPanel; $foot.Margin = '0,16,0,0'
+    $del = New-Object Windows.Controls.Button; $del.Style = $win.FindResource('Btn'); $del.Content = 'Apagar'; $del.Padding = '14,7'; $del.FontSize = 12; $del.Tag = $m.Id
+    [Windows.Controls.DockPanel]::SetDock($del, 'Right'); $del.Add_Click({ param($s) Remove-BmResult $s.Tag })
+    [void]$foot.Children.Add($del)
+    $lb = New-Text 'Nome' 12 '#929292'; $lb.VerticalAlignment = 'Center'; $lb.Margin = '0,0,10,0'; [void]$foot.Children.Add($lb)
+    $box = New-BmTextBox $m.Name 280; $box.Tag = $m.Id; $box.HorizontalAlignment = 'Left'
+    [Windows.Automation.AutomationProperties]::SetName($box, 'Nome do resultado')
+    $box.Add_LostKeyboardFocus({ param($s) Rename-BmResult $s.Tag $s.Text })
+    $box.Add_KeyDown({ param($s, $e) if ($e.Key -eq 'Return') { Rename-BmResult $s.Tag $s.Text } })
+    [void]$foot.Children.Add($box)
+    [void]$sp.Children.Add($foot)
+    $Ui.Slot.Child = $sp; $Ui.Open = $true; $Ui.Arrow.Text = [string][char]0xE70E
+}
+function Close-BmDetail($Ui) { $Ui.Slot.Child = $null; $Ui.Open = $false; $Ui.Arrow.Text = [string][char]0xE70D }
+function Switch-BmDetail([string]$Id) {
+    $ui = $script:BmCards[$Id]; $open = $ui.Open
+    foreach ($u in $script:BmCards.Values) { if ($u.Open) { Close-BmDetail $u } }   # um aberto por vez
+    if (-not $open) { Open-BmDetail $ui }
+}
+function Rename-BmResult([string]$Id, [string]$Name) {
+    $ui = $script:BmCards[$Id]; $Name = $Name.Trim()
+    if (-not $ui -or -not $Name -or $Name -eq $ui.Meta.Name) { return }
+    $ui.Meta.Name = $Name; $ui.Title.Text = $Name
+    try { Save-BmMeta $ui.Meta } catch { Write-Log "Aviso: não consegui salvar o nome do benchmark: $($_.Exception.Message)" }
+    Update-BmCompare
+}
+function Remove-BmResult([string]$Id) {
+    $ui = $script:BmCards[$Id]
+    if ((Show-Message "Apagar o resultado `"$($ui.Meta.Name)`"? Não dá para desfazer." 'Benchmark' 'YesNo' 'Warning') -ne 'Yes') { return }
+    try { foreach ($x in 'json', 'dat') { $f = Join-Path $BmDir "$Id.$x"; if (Test-Path -LiteralPath $f) { Remove-Item -LiteralPath $f -Force } } }
+    catch { [void](Show-Message "Não foi possível apagar: $($_.Exception.Message)" 'Benchmark' 'OK' 'Error'); return }
+    $ui.Check.IsChecked = $false   # também sai da comparação
+    $BmList.Children.Remove($ui.Card); $script:BmCards.Remove($Id)
+    Update-BmListSub
+}
+function New-BmTextBox([string]$Text, [double]$Width) {
+    $t = New-Object Windows.Controls.TextBox
+    $t.Text = $Text; $t.Width = $Width; $t.Height = 34; $t.Padding = '8,0'; $t.VerticalContentAlignment = 'Center'; $t.MaxLength = 60
+    $t.Background = '#111111'; $t.BorderBrush = '#2E2E2E'; $t.Foreground = '#F5F5F5'; $t.CaretBrush = '#F5F5F5'
+    $t
+}
+
+# ---- Lista
+function Add-BmCard($Meta) {
+    $card = New-Object Windows.Controls.Border; $card.Style = $win.FindResource('Card'); $card.Margin = '0,0,0,8'
+    $sp = New-Object Windows.Controls.StackPanel
+    $g = New-Object Windows.Controls.Grid; $g.Background = 'Transparent'; $g.Cursor = 'Hand'; $g.Tag = $Meta.Id
+    foreach ($w in '*', 'Auto', 'Auto', 'Auto', 'Auto') { $cd = New-Object Windows.Controls.ColumnDefinition; $cd.Width = $w; $g.ColumnDefinitions.Add($cd) }
+    $tx = New-Object Windows.Controls.StackPanel; $tx.VerticalAlignment = 'Center'
+    $title = New-Text $Meta.Name 14 '#F5F5F5' 'SemiBold'; $title.TextWrapping = 'NoWrap'; $title.TextTrimming = 'CharacterEllipsis'
+    $n = @($Meta.Runs).Count
+    $parts = @(([datetime]$Meta.Date).ToString('dd/MM/yyyy HH:mm'); $(if ($n -eq 1) { '1 run' } else { "$n runs" }); $Meta.Gpu) | Where-Object { $_ }
+    $sub = New-Text ($parts -join '  ·  ') 12 '#858585'; $sub.Margin = '0,3,0,0'; $sub.TextWrapping = 'NoWrap'; $sub.TextTrimming = 'CharacterEllipsis'
+    [void]$tx.Children.Add($title); [void]$tx.Children.Add($sub); [void]$g.Children.Add($tx)
+    $c = 1
+    foreach ($d in $BmMetrics[0], $BmMetrics[1]) {
+        $v = New-Object Windows.Controls.StackPanel; $v.Margin = '24,0,0,0'; $v.MinWidth = 62; $v.VerticalAlignment = 'Center'
+        $a = New-Text (Format-Bm $d.Fmt $Meta.Total.($d.Key)) 16 '#F5F5F5' 'Bold'; $a.HorizontalAlignment = 'Right'
+        $b = New-Text $d.Label 11 '#858585'; $b.HorizontalAlignment = 'Right'
+        [void]$v.Children.Add($a); [void]$v.Children.Add($b); [Windows.Controls.Grid]::SetColumn($v, $c++); [void]$g.Children.Add($v)
+    }
+    $box = New-Object Windows.Controls.Border; $box.Style = $win.FindResource('SegBox'); $box.Margin = '24,0,0,0'; $box.VerticalAlignment = 'Center'
+    $cb = New-Object Windows.Controls.CheckBox; $cb.Style = $win.FindResource('Chip'); $cb.Content = 'Comparar'; $cb.Tag = $BmColors[0]; $cb.DataContext = $Meta.Id
+    $cb.Add_Checked({ param($s) Set-BmCompare $s $true }); $cb.Add_Unchecked({ param($s) Set-BmCompare $s $false })
+    $box.Child = $cb; [Windows.Controls.Grid]::SetColumn($box, 3); [void]$g.Children.Add($box)
+    $arrow = New-Object Windows.Controls.TextBlock; $arrow.Text = [string][char]0xE70D; $arrow.FontFamily = 'Segoe Fluent Icons, Segoe MDL2 Assets'; $arrow.FontSize = 11
+    $arrow.Foreground = '#858585'; $arrow.VerticalAlignment = 'Center'; $arrow.Margin = '16,0,0,0'; [Windows.Controls.Grid]::SetColumn($arrow, 4); [void]$g.Children.Add($arrow)
+    $g.Add_MouseLeftButtonUp({ param($s, $e) $e.Handled = $true; Switch-BmDetail $s.Tag })
+    $slot = New-Object Windows.Controls.Border
+    [void]$sp.Children.Add($g); [void]$sp.Children.Add($slot); $card.Child = $sp
+    $BmList.Children.Insert(0, $card)
+    $script:BmCards[$Meta.Id] = @{ Meta = $Meta; Card = $card; Slot = $slot; Check = $cb; Open = $false; Title = $title; Arrow = $arrow }
+}
+function Update-BmListSub {
+    $n = $script:BmCards.Count
+    $BmListSub.Text = if (-not $n) { 'Nenhum resultado ainda. Inicie um benchmark para começar.' } else { 'Clique em um resultado para ver o gráfico. Marque dois ou mais em Comparar.' }
+}
+
+# ---- Comparação (até 4). O primeiro marcado é a referência das diferenças
+function Set-BmCompare($Check, [bool]$On) {
+    $id = $Check.DataContext
+    if ($On) {
+        $free = @($BmColors | Where-Object { @($script:BmCmp | ForEach-Object { $_.Color }) -notcontains $_ })
+        if (-not $free.Count) { $Check.IsChecked = $false; [void](Show-Message 'Dá para comparar até 4 resultados por vez. Desmarque um deles primeiro.' 'Benchmark'); return }
+        $Check.Tag = $free[0]; [void]$script:BmCmp.Add(@{ Id = $id; Color = $free[0] })
+    } else {
+        $x = @($script:BmCmp | Where-Object { $_.Id -eq $id })
+        if (-not $x.Count) { return }
+        $script:BmCmp.Remove($x[0])
+    }
+    Update-BmCompare
+}
+function Update-BmCompare {
+    $BmCompare.Child = $null
+    if ($script:BmCmp.Count -lt 2) { $BmCompare.Visibility = 'Collapsed'; return }
+    $sp = New-Object Windows.Controls.StackPanel
+    try {
+        $items = @(foreach ($c in $script:BmCmp) { $m = $script:BmCards[$c.Id].Meta; @{ Name = $m.Name; Color = $c.Color; Meta = $m; Runs = (Read-BmRuns $c.Id) } })
+        $dp = New-Object Windows.Controls.DockPanel
+        $clr = New-Object Windows.Controls.Button; $clr.Style = $win.FindResource('Btn'); $clr.Content = 'Limpar'; $clr.Padding = '12,6'; $clr.FontSize = 12
+        $clr.Add_Click({ foreach ($c in @($script:BmCmp)) { $script:BmCards[$c.Id].Check.IsChecked = $false } })
+        [Windows.Controls.DockPanel]::SetDock($clr, 'Right'); [void]$dp.Children.Add($clr)
+        $tt = New-Object Windows.Controls.StackPanel
+        [void]$tt.Children.Add((New-Text 'Comparação' 17 '#F5F5F5' 'SemiBold'))
+        $s = New-Text "Diferenças em relação a `"$($items[0].Name)`"." 12 '#929292'; $s.Margin = '0,2,0,0'; [void]$tt.Children.Add($s)
+        [void]$dp.Children.Add($tt); [void]$sp.Children.Add($dp)
+
+        # Barras de FPS médio e 1% low, na mesma escala
+        $top = ($items | ForEach-Object { $_.Meta.Total.AvgFps } | Measure-Object -Maximum).Maximum
+        foreach ($d in $BmMetrics[0], $BmMetrics[1]) {
+            $h = New-Text $d.Label 12 '#929292' 'SemiBold'; $h.Margin = '0,14,0,4'; [void]$sp.Children.Add($h)
+            foreach ($it in $items) {
+                $g = New-Object Windows.Controls.Grid; $g.Margin = '0,0,0,4'
+                $v = [double]$it.Meta.Total.($d.Key)
+                foreach ($w in @(170, 'Pixel'), @([Math]::Max(0.001, $v), 'Star'), @([Math]::Max(0, $top - $v), 'Star'), @(64, 'Pixel')) {
+                    $cd = New-Object Windows.Controls.ColumnDefinition; $cd.Width = New-Object Windows.GridLength -ArgumentList $w[0], ([Windows.GridUnitType]$w[1]); $g.ColumnDefinitions.Add($cd)
+                }
+                $nm = New-Text $it.Name 12 '#CECECE'; $nm.TextWrapping = 'NoWrap'; $nm.TextTrimming = 'CharacterEllipsis'; $nm.Margin = '0,0,12,0'; $nm.VerticalAlignment = 'Center'; [void]$g.Children.Add($nm)
+                $b = New-Object Windows.Controls.Border; $b.Height = 16; $b.CornerRadius = '0,4,4,0'; $b.Background = $it.Color; [Windows.Controls.Grid]::SetColumn($b, 1); [void]$g.Children.Add($b)
+                $vt = New-Text (Format-Bm $d.Fmt $v) 12.5 '#F5F5F5' 'SemiBold'; $vt.Margin = '8,0,-60,0'; $vt.TextWrapping = 'NoWrap'; $vt.VerticalAlignment = 'Center'
+                [Windows.Controls.Grid]::SetColumn($vt, 2); [Windows.Controls.Grid]::SetColumnSpan($vt, 2); [void]$g.Children.Add($vt)
+                [void]$sp.Children.Add($g)
+            }
+        }
+
+        $rows = @(foreach ($d in $BmMetrics) {
+            $ref = $items[0].Meta.Total.($d.Key)
+            $cells = @(@{ Text = $d.Label; Tip = $d.Tip })
+            foreach ($it in $items) {
+                $v = $it.Meta.Total.($d.Key); $cell = @{ Text = Format-Bm $d.Fmt $v }
+                if ($it -ne $items[0] -and $null -ne $v -and $ref) {
+                    $p = 100 * ($v - $ref) / $ref
+                    $cell.Sub = [string]::Format($BmPt, '{0:+0.0;-0.0;0.0}%', $p)
+                    # Abaixo de 1% costuma ser variação normal entre testes
+                    $cell.SubColor = if (-not $d.Good -or [Math]::Abs($p) -lt 1) { '#929292' } elseif ($p * $d.Good -gt 0) { '#4ADE80' } else { '#F87171' }
+                }
+                $cells += $cell
+            }
+            , $cells
+        })
+        $head = @('') + @($items | ForEach-Object { @{ Text = $_.Name; Dot = $_.Color; Color = '#CECECE'; Tip = $_.Name } })
+        [void]$sp.Children.Add((New-BmTable $head $rows))
+        $n = New-Text 'Verde: melhor que a referência. Vermelho: pior. Cinza: diferença menor que 1% ou métrica que depende do caso.' 11.5 '#858585'; $n.Margin = '0,8,0,0'; [void]$sp.Children.Add($n)
+        [void]$sp.Children.Add((New-BmChart $items))
+    } catch { [void]$sp.Children.Add((New-Text "Não foi possível comparar: $($_.Exception.Message)" 12 '#F5B451')) }
+    $BmCompare.Child = $sp
+    # Aparece acima da lista: rola até ela quando abre
+    if ($BmCompare.Visibility -ne 'Visible') { $BmCompare.Visibility = 'Visible'; $BmCompare.UpdateLayout(); $BmCompare.BringIntoView() }
+}
+
+function Get-BmDriver($Gpu) { if (-not $Gpu) { '' } elseif ($Gpu.Vendor -eq 'NVIDIA') { ConvertTo-NvidiaVersion $Gpu.DriverVersion } else { [string]$Gpu.DriverVersion } }
+# ---- Configuração do teste (fica salva no config.json)
+function New-BmField([string]$Caption) {
+    $sp = New-Object Windows.Controls.StackPanel; $sp.Margin = '0,0,24,0'
+    $t = New-Text $Caption 12 '#929292'; $t.Margin = '0,0,0,6'; [void]$sp.Children.Add($t)
+    [void]$BmFields.Children.Add($sp)
+    $sp
+}
+function Add-BmStepper([string]$Caption, [string]$Key, [int]$Min, [int]$Max, [int]$Step, [string]$Tip) {
+    $sp = New-BmField $Caption; $sp.ToolTip = $Tip
+    $row = New-Object Windows.Controls.StackPanel; $row.Orientation = 'Horizontal'
+    $box = New-BmTextBox ([string]$script:BmCfg.$Key) 54; $box.HorizontalContentAlignment = 'Center'; $box.MaxLength = 3; $box.Margin = '4,0'
+    $box.Tag = @{ Key = $Key; Min = $Min; Max = $Max }
+    [Windows.Automation.AutomationProperties]::SetName($box, $Caption)
+    $box.Add_LostKeyboardFocus({ param($s) Set-BmNumber $s $s.Text })
+    foreach ($d in (-$Step), $Step) {
+        $b = New-Object Windows.Controls.Button; $b.Style = $win.FindResource('Btn'); $b.Width = 34; $b.Height = 34; $b.Padding = '0'; $b.Content = $(if ($d -lt 0) { [string][char]0x2212 } else { '+' }); $b.FontSize = 15
+        [Windows.Automation.AutomationProperties]::SetName($b, "$(if ($d -lt 0) { 'Diminuir' } else { 'Aumentar' }): $Caption")
+        $b.Tag = @{ Box = $box; Step = $d }
+        $b.Add_Click({ param($s) $x = $s.Tag; $n = 0; [void][int]::TryParse($x.Box.Text, [ref]$n); Set-BmNumber $x.Box ($n + $x.Step) })
+        if ($d -gt 0) { [void]$row.Children.Add($box) }
+        [void]$row.Children.Add($b)
+    }
+    [void]$sp.Children.Add($row)
+}
+function Set-BmNumber($Box, $Value) {
+    $o = $Box.Tag; $n = 0
+    if (-not [int]::TryParse([string]$Value, [ref]$n)) { $n = [int]$script:BmCfg.($o.Key) }   # texto inválido: volta ao valor anterior
+    $n = [Math]::Max($o.Min, [Math]::Min($o.Max, $n))
+    $Box.Text = [string]$n
+    if ($script:BmCfg.($o.Key) -ne $n) { $script:BmCfg.($o.Key) = $n; Save-BmConfig }
+    Update-BmHint
+}
+function Save-BmConfig {
+    $script:Config | Add-Member -NotePropertyName Bench -NotePropertyValue $script:BmCfg -Force
+    try { Save-Config } catch { Write-Log "Aviso: não consegui salvar as opções do benchmark: $($_.Exception.Message)" }
+}
+function Update-BmHint {
+    $t = ($BmWarmups + $script:BmCfg.Runs) * [HaycanOptimizer.BenchRunner]::CycleSeconds($BmLoad, $BmSeconds)
+    $BmHint.Text = "Cerca de $(Format-BmTime $t), com uma run de aquecimento antes. Deixe o CS2 aberto no menu principal e não use o mouse nem o teclado durante o teste. O jogo fica sem som até o fim. F8 cancela."
+}
+function Initialize-Bench {
+    if ($script:BmReady) { return }
+    Add-Type -Path (Join-Path $Root 'lib\Benchmark.cs') -ReferencedAssemblies 'System.Web.Extensions', 'PresentationCore', 'PresentationFramework', 'WindowsBase', 'System.Xaml'
+    $script:BmReady = $true
+    $script:BmCfg = [pscustomobject]@{ Runs = 5 }
+    $saved = $script:Config.Bench
+    if ($saved) { foreach ($p in $saved.PSObject.Properties) { if ($script:BmCfg.PSObject.Properties[$p.Name] -and $null -ne $p.Value) { $script:BmCfg.($p.Name) = $p.Value } } }
+
+    $sp = New-BmField 'Nome do teste (opcional)'; $script:BmName = New-BmTextBox '' 210; $script:BmName.ToolTip = 'Ex.: HAGS desligado. Ajuda a achar depois, na comparação'; [void]$sp.Children.Add($script:BmName)
+    Add-BmStepper 'Runs gravadas' 'Runs' 1 30 1 'Todas entram juntas na média'
+    Update-BmHint
+
+    if (Test-Path -LiteralPath $BmDir) {
+        $metas = foreach ($f in Get-ChildItem -LiteralPath $BmDir -Filter '*.json' -File) {
+            try { $m = Get-Content -LiteralPath $f.FullName -Raw -Encoding UTF8 | ConvertFrom-Json; if ($m.Id -eq $f.BaseName -and $m.Total) { $m } }
+            catch { Write-Log "Aviso: benchmark $($f.Name) ilegível: $($_.Exception.Message)" }
+        }
+        foreach ($m in @($metas | Sort-Object Date)) { Add-BmCard $m }
+    }
+    Update-BmListSub
+}
+$NavBench.Add_Checked({
+    try { Initialize-Bench } catch { $BmStartBtn.IsEnabled = $false; $BmListSub.Text = "A aba não abriu: $($_.Exception.Message)"; Write-Log "ERRO no benchmark: $($_.Exception.Message)" }
+})
+
+# ---- Execução
+# O próprio Haycan não pode atrapalhar a medição: os contadores de uso param durante o teste
+function Set-BmQuiet([bool]$On) {
+    if ($On) { [HaycanOptimizer.PcStats]::Stop(); $statTimer.Stop() }
+    else { [HaycanOptimizer.PcStats]::Start(); $statTimer.Start() }
+}
+# Nome do anticheat de terceiros aberto, ou nada
+function Get-BmAnticheat {
+    $names = @{ faceitclient = 'FACEIT Anti-Cheat'; GCAC = 'Gamers Club Anti-Cheat' }
+    foreach ($n in $names.Keys) { $p = [Diagnostics.Process]::GetProcessesByName($n); if ($p.Count) { $p | ForEach-Object { $_.Dispose() }; return $names[$n] } }
+}
+# ---- Console do CS2: a tecla e a opção ficam gravadas no perfil da Steam, então ninguém precisa informar
+# Pasta do perfil: a conta aberta na Steam ou, com ela fechada, a usada por último no CS2
+function Find-BmUserCfg {
+    $k = Get-ItemProperty 'HKCU:\Software\Valve\Steam' -ErrorAction SilentlyContinue
+    if (-not $k.SteamPath) { return $null }
+    $u = Join-Path $k.SteamPath 'userdata'
+    $id = (Get-ItemProperty 'HKCU:\Software\Valve\Steam\ActiveProcess' -ErrorAction SilentlyContinue).ActiveUser
+    if ($id) { return (Join-Path $u "$([BitConverter]::ToUInt32([BitConverter]::GetBytes([int]$id), 0))\730\local\cfg") }
+    $f = @(Get-Item -Path (Join-Path $u '*\730\local\cfg\cs2_user_convars_0_slot0.vcfg') -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending)[0]
+    if ($f) { $f.DirectoryName }
+}
+# Lê e grava byte a byte (Latin-1): nada além da linha alterada muda no arquivo
+$BmRaw = [Text.Encoding]::GetEncoding(28591)
+function Read-BmBinds([string]$File) {
+    $h = @{}
+    if (Test-Path -LiteralPath $File) {
+        $t = [regex]::Match([IO.File]::ReadAllText($File, $BmRaw), '"bindings"\s*\{([^{}]*)').Groups[1].Value
+        foreach ($m in [regex]::Matches($t, '(?m)^\s*"([^"\r\n]+)"\s*"([^"\r\n]*)"')) { $h[$m.Groups[1].Value] = $m.Groups[2].Value }
+    }
+    $h
+}
+# Ok = console ativado e com uma tecla que dá para enviar. O arquivo do perfil só tem o que difere do padrão do jogo
+function Get-BmConsole([string]$Dir, [string]$GameCfg) {
+    $r = @{ Dir = $Dir; Found = $false; Enabled = $false; Vk = 0; Free = ''; Ok = $false }
+    if (-not $Dir) { return $r }
+    $cv = Join-Path $Dir 'cs2_user_convars_0_slot0.vcfg'; $ky = Join-Path $Dir 'cs2_user_keys_0_slot0.vcfg'
+    $r.Found = (Test-Path -LiteralPath $cv) -and (Test-Path -LiteralPath $ky)
+    if (-not $r.Found) { return $r }
+    $r.Enabled = [IO.File]::ReadAllText($cv, $BmRaw) -match '(?m)^\s*"con_enable"\s*"(true|1)"'
+    $b = @{ '`' = 'toggleconsole' }
+    foreach ($f in (Join-Path $GameCfg 'user_keys_default.vcfg'), $ky) { $x = Read-BmBinds $f; foreach ($k in $x.Keys) { $b[$k] = $x[$k] } }
+    foreach ($k in @('`') + @($b.Keys | Sort-Object)) { if ($b[$k] -eq 'toggleconsole' -and ($v = [HaycanOptimizer.GameInput]::VkFromCs2($k))) { $r.Vk = $v; break } }
+    $r.Free = @('`', 'F11', 'F9', 'F7', 'F6', 'INS', 'HOME', 'END' | Where-Object { -not $b[$_] -or $b[$_] -eq '<unbound>' })[0]
+    $r.Ok = $r.Enabled -and $r.Vk
+    $r
+}
+function Set-BmConsole($Con) {
+    $bak = Join-Path $BmDir 'cs2-antes'; New-Item -ItemType Directory -Force -Path $bak | Out-Null
+    $edit = {
+        param($name, $block, $key, $value)
+        $f = Join-Path $Con.Dir $name; $t = [IO.File]::ReadAllText($f, $BmRaw)
+        $line = "`"$key`"`t`t`"$value`""; $re = New-Object regex ('(?m)^([ \t]*)"' + [regex]::Escape($key) + '"[ \t]*"[^"\r\n]*"')
+        $n = if ($re.IsMatch($t)) { $re.Replace($t, { param($m) $m.Groups[1].Value + $line }.GetNewClosure(), 1) }
+             else { (New-Object regex ('"' + $block + '"\s*\{(\r?\n)')).Replace($t, { param($m) $m.Value + "`t`t" + $line + $m.Groups[1].Value }.GetNewClosure(), 1) }
+        if ($n -eq $t) { throw "o arquivo $name tem um formato diferente do esperado" }
+        $b = Join-Path $bak $name; if (-not (Test-Path -LiteralPath $b)) { Copy-Item -LiteralPath $f -Destination $b }   # guarda o original uma vez
+        [IO.File]::WriteAllText($f, $n, $BmRaw)
+    }
+    if (-not $Con.Enabled) { & $edit 'cs2_user_convars_0_slot0.vcfg' 'convars' 'con_enable' 'true' }
+    if (-not $Con.Vk) { if (-not $Con.Free) { throw 'nenhuma tecla livre para o console' }; & $edit 'cs2_user_keys_0_slot0.vcfg' 'bindings' $Con.Free 'toggleconsole' }
+}
+function Start-Bench {
+    if ($script:BmRun) { return }
+    if ($script:Job) { [void](Show-Message 'Espere a tarefa atual terminar.' 'Benchmark'); return }
+    $pm = Join-Path $Root 'lib\PresentMon-2.6.0-x64.exe'
+    $ac = Get-BmAnticheat
+    if ($ac) { [void](Show-Message "$ac está aberto. Feche antes de iniciar: o benchmark envia teclas ao CS2, e um anticheat pode estranhar isso." 'Benchmark' 'OK' 'Warning'); return }
+    $cfg = Find-Cs2CfgDir
+    if (-not $cfg) {
+        if ((Show-Message "O CS2 não está instalado neste PC.`n`nAbrir a instalação pela Steam?" 'Benchmark' 'YesNo' 'Question') -eq 'Yes') { Start-AsUser 'steam://install/730' }
+        return
+    }
+    $open = [bool][HaycanOptimizer.BenchRunner]::FindGame('cs2')
+    try {
+        $con = Get-BmConsole (Find-BmUserCfg) $cfg
+        # O CS2 regrava estes arquivos ao fechar: só dá para mudar com ele fechado
+        if (-not $con.Ok -and -not $open -and $con.Found) { Set-BmConsole $con; $con = Get-BmConsole $con.Dir $cfg; Write-Log 'Console ativado nas opções do CS2 para o benchmark.' }
+    } catch { Write-Log "ERRO ao preparar o console do CS2: $($_.Exception.Message)"; [void](Show-Message "Não consegui ativar o console do CS2: $($_.Exception.Message)" 'Benchmark' 'OK' 'Error'); return }
+    if (-not $open) {
+        if ((Show-Message "O CS2 está fechado.`n`nAbrir agora? Quando ele chegar ao menu principal, volte aqui e clique em Iniciar benchmark." 'Benchmark' 'YesNo' 'Question') -eq 'Yes') { Start-AsUser 'steam://rungameid/730' }
+        return
+    }
+    if (-not $con.Ok) {
+        [void](Show-Message "O console do CS2 está desativado, e o benchmark precisa dele.`n`nFeche o CS2 e clique em Iniciar benchmark de novo: o Haycan ativa o console e abre o jogo." 'Benchmark' 'OK' 'Warning'); return
+    }
+    $c = $script:BmCfg
+    $msg = "O Haycan vai para o CS2 e faz tudo sozinho: uma run de aquecimento e $($c.Runs) gravada(s).`n`n" +
+           "O CS2 precisa estar no menu principal, fora de partida. Não use o mouse nem o teclado até terminar. F8 cancela."
+    if ((Show-Message "$msg`n`nIniciar?" 'Benchmark' 'YesNo' 'Question') -ne 'Yes') { return }
+
+    $r = New-Object HaycanOptimizer.BenchRunner
+    $r.PresentMon = $pm; $r.PresentMonUrl = $BmPmUrl; $r.PresentMonSha256 = $BmPmSha
+    $r.MapDir = Join-Path ($cfg -replace '\\common\\[^\\]+\\game\\csgo\\cfg$', '') "workshop\content\730\$BmMap"
+    $r.TempDir = Join-Path $BmDir 'tmp'; $r.Command = "map_workshop $BmMap de_dust2"
+    $r.ConsoleVk = $con.Vk; $r.Warmups = $BmWarmups; $r.Runs = $c.Runs; $r.LoadSec = $BmLoad; $r.CaptureSec = $BmSeconds
+    $script:BmTotal = ($BmWarmups + $c.Runs) * [HaycanOptimizer.BenchRunner]::CycleSeconds($BmLoad, $BmSeconds)
+    Write-Log "Benchmark: $BmWarmups aquecimento e $($c.Runs) run(s) de $BmSeconds s."
+    $BmSetup.Visibility = 'Collapsed'; $BmRunCard.Visibility = 'Visible'; $BmStopBtn.IsEnabled = $true
+    Set-Busy $true; Set-BmQuiet $true
+    $script:BmPhaseLog = ''; $script:BmTicks = 0
+    $script:BmRun = $r; $r.Start()
+    Update-BmRun; $bmTimer.Start()
+}
+function Update-BmRun {
+    $r = $script:BmRun
+    if ($r.Phase -ne $script:BmPhaseLog) { $script:BmPhaseLog = $r.Phase; $BmPhase.Text = $r.Phase }
+    if ($r.Preparing) { $BmProgress.Value = 0; $BmLeft.Text = 'Só na primeira vez. O teste começa em seguida.' }
+    else {
+        $BmProgress.Value = [Math]::Min(99, 100 * $r.Elapsed / $script:BmTotal)
+        $BmLeft.Text = "Faltam cerca de $(Format-BmTime ([Math]::Max(1, $script:BmTotal - $r.Elapsed)))"
+    }
+    # Anticheat aberto no meio do teste: para de enviar teclas
+    if (-not $r.Done -and $script:BmTicks++ % 4 -eq 0 -and ($ac = Get-BmAnticheat)) { Write-Log "$ac aberto: benchmark cancelado."; $r.Cancel() }
+    if ($r.Done) { $bmTimer.Stop(); Complete-Bench }
+}
+function Complete-Bench {
+    $r = $script:BmRun; $script:BmRun = $null
+    $BmRunCard.Visibility = 'Collapsed'; $BmSetup.Visibility = 'Visible'
+    Set-Busy $false; Set-BmQuiet $false
+    if ($win.WindowState -eq 'Minimized') { $win.WindowState = 'Normal' }
+    $win.Topmost = $true; [void]$win.Activate(); $win.Topmost = $false
+    $n = $r.Results.Count
+    if ($r.Error) { Write-Log "ERRO no benchmark: $($r.Error)" } elseif ($r.Cancelled) { Write-Log 'Benchmark cancelado.' } else { Write-Log "Benchmark concluído: $n run(s)." }
+    if ($r.Error -or $r.Cancelled) {
+        $msg = if ($r.Error) { "O benchmark parou: $($r.Error)." } else { 'Benchmark cancelado.' }
+        if ($r.MapFailed) {
+            if ((Show-Message "$msg`n`nAbrir a página do mapa? Clique em Inscrever-se, espere a Steam baixar e inicie de novo." 'Benchmark' 'YesNo' 'Warning') -eq 'Yes') { Start-AsUser "https://steamcommunity.com/sharedfiles/filedetails/?id=$BmMap" }
+            return
+        }
+        if (-not $n) { [void](Show-Message $msg 'Benchmark' 'OK' $(if ($r.Error) { 'Error' } else { 'Information' })); return }
+        if ((Show-Message "$msg`n`n$n run(s) já tinham sido gravadas. Salvar o resultado só com elas?" 'Benchmark' 'YesNo' 'Question') -ne 'Yes') { return }
+    }
+    try {
+        $now = Get-Date; $g = @($hw.Gpus | Sort-Object { $_.Vendor -eq 'Intel' })[0]
+        $name = $script:BmName.Text.Trim(); if (-not $name) { $name = "CS2 $($now.ToString('dd/MM HH:mm'))" }
+        $runs = $r.Results.ToArray()
+        $meta = Add-BmResult $runs $name $now @{ Source = 'haycan'; Cpu = $hw.CpuName; Gpu = $g.Name; Driver = Get-BmDriver $g; Warmups = $r.Warmups; Warnings = @($r.Warnings) }
+        Add-BmCard $meta; Update-BmListSub
+        Switch-BmDetail $meta.Id
+    } catch { Write-Log "ERRO ao salvar o benchmark: $($_.Exception.Message)"; [void](Show-Message "Não foi possível salvar o resultado: $($_.Exception.Message)" 'Benchmark' 'OK' 'Error'); return }
+}
+$bmTimer = New-Object Windows.Threading.DispatcherTimer
+$bmTimer.Interval = [TimeSpan]::FromMilliseconds(500)
+$bmTimer.Add_Tick({ Update-BmRun })
+$BmStartBtn.Add_Click({ [Windows.Input.Keyboard]::ClearFocus(); Start-Bench })
+$BmStopBtn.Add_Click({ if ($script:BmRun) { $BmStopBtn.IsEnabled = $false; $script:BmRun.Cancel() } })
+
+$Pages = @{ NavHome = $PageHome; NavDrivers = $PageDrivers; NavApps = $PageApps; NavPresets = $PagePresets; NavDebloat = $PageDebloat; NavPlugins = $PagePlugins; NavBackup = $PageBackup; NavClean = $PageClean; NavBench = $PageBench; NavEvents = $PageEvents; NavLog = $PageLog }
 function Show-Page([string]$Nav) {
     foreach ($k in $Pages.Keys) { $Pages[$k].Visibility = $(if ($k -eq $Nav) { 'Visible' } else { 'Collapsed' }) }
     (Get-Variable -Name $Nav -ValueOnly).IsChecked = $true
@@ -5491,6 +5963,7 @@ $FindPages = @(
     @{ Nav = 'NavDebloat'; Words = 'otimizar privacidade desempenho ajustes do windows' }
     @{ Nav = 'NavClean';   Words = 'limpar espaço em disco temporários shaders' }
     @{ Nav = 'NavPresets'; Words = 'configurações perfis' }
+    @{ Nav = 'NavBench';   Words = 'fps teste desempenho presentmon frame time cs2 1% low comparar'; Skip = $true }
     @{ Nav = 'NavEvents';  Words = 'erros falhas tela azul travamento visualizador de eventos'; Skip = $true }
     @{ Nav = 'NavPlugins'; Words = 'extensões adobe premiere after effects' }
     @{ Nav = 'NavBackup';  Words = 'exportar restaurar cópia' }
@@ -5812,6 +6285,10 @@ $InstallBtn.Add_Click({
 
 $win.Add_Closing({
     param($s, $e)
+    if ($script:BmRun) {
+        if ((Show-Message 'Um benchmark está rodando. Cancelar e fechar?' 'Atenção' 'YesNo' 'Warning') -ne 'Yes') { $e.Cancel = $true; return }
+        $script:BmRun.Cancel(); [void]$script:BmRun.Wait(10000)   # espera o PresentMon encerrar a gravação
+    }
     if ($script:Job) {
         $r = (Show-Message ('Uma instalação está em andamento. Fechar mesmo assim?') ('Atenção') ('YesNo') ('Warning'))
         if ($r -ne 'Yes') { $e.Cancel = $true }
@@ -5920,15 +6397,42 @@ public static class PcStats {
         if (PdhGetFormattedCounterValue(perf, 0x8200, IntPtr.Zero, out p) != 0 || PdhGetFormattedCounterValue(freq, 0x8200, IntPtr.Zero, out f) != 0) return 0;
         return p.Value * f.Value / 100;
     }
+    // Uso da GPU pelo mesmo contador do Gerenciador de Tarefas: sem driver e sem biblioteca de sensores
+    [StructLayout(LayoutKind.Sequential)] struct PdhItem { public IntPtr Name; public PdhValue Value; }
+    [DllImport("pdh.dll", CharSet = CharSet.Unicode)] static extern uint PdhGetFormattedCounterArrayW(IntPtr counter, uint format, ref uint size, out uint count, IntPtr items);
+    static IntPtr gpuQuery, gpu;
+    static void OpenGpu() {
+        if (PdhOpenQueryW(null, IntPtr.Zero, out gpuQuery) != 0) { gpuQuery = IntPtr.Zero; return; }
+        if (PdhAddEnglishCounterW(gpuQuery, @"\GPU Engine(*engtype_3D)\Utilization Percentage", IntPtr.Zero, out gpu) != 0) { PdhCloseQuery(gpuQuery); gpuQuery = IntPtr.Zero; return; }
+        PdhCollectQueryData(gpuQuery);
+    }
+    // %, ou -1 sem leitura. Soma os programas em cada motor 3D e fica com o motor mais ocupado (com duas placas, a que está trabalhando)
+    static double ReadGpu() {
+        uint size = 0, count;
+        if (gpuQuery == IntPtr.Zero || PdhCollectQueryData(gpuQuery) != 0) return -1;
+        if (PdhGetFormattedCounterArrayW(gpu, 0x200, ref size, out count, IntPtr.Zero) != 0x800007D2 || size == 0) return -1;
+        IntPtr buf = Marshal.AllocHGlobal((int)size);
+        try {
+            if (PdhGetFormattedCounterArrayW(gpu, 0x200, ref size, out count, buf) != 0) return -1;
+            System.Collections.Generic.Dictionary<string, double> sum = new System.Collections.Generic.Dictionary<string, double>(); double max = 0;
+            for (int i = 0; i < count; i++) {
+                PdhItem it = (PdhItem)Marshal.PtrToStructure(new IntPtr(buf.ToInt64() + i * Marshal.SizeOf(typeof(PdhItem))), typeof(PdhItem));
+                string n = Marshal.PtrToStringUni(it.Name); int k = n.IndexOf("luid_");   // pid_123_luid_..._eng_0_engtype_3D
+                if (k < 0 || it.Value.Status > 1) continue;
+                double v; sum.TryGetValue(n.Substring(k), out v); v += it.Value.Value; sum[n.Substring(k)] = v; if (v > max) max = v;
+            }
+            return Math.Min(100, max);
+        } finally { Marshal.FreeHGlobal(buf); }
+    }
     static long idle0, busy0; static Timer timer; static int running;
-    // cpu %, memória %, memória usada, memória total, disco %, disco livre, clock da cpu em MHz
+    // cpu %, memória %, memória usada, memória total, disco %, disco livre, clock da cpu em MHz, gpu % (-1 = sem leitura)
     public static volatile double[] Last;
-    public static void Start() { long k, u; GetSystemTimes(out idle0, out k, out u); busy0 = k + u; try { OpenClock(); } catch { query = IntPtr.Zero; } timer = new Timer(Tick, null, 700, 1500); }
+    public static void Start() { long k, u; GetSystemTimes(out idle0, out k, out u); busy0 = k + u; try { OpenClock(); } catch { query = IntPtr.Zero; } try { OpenGpu(); } catch { gpuQuery = IntPtr.Zero; } timer = new Timer(Tick, null, 700, 1500); }
     public static void Stop() { if (timer != null) timer.Dispose(); }
     static void Tick(object o) {
         if (Interlocked.Exchange(ref running, 1) == 1) return;
         try {
-            double[] r = new double[7]; long i, k, u;
+            double[] r = new double[8]; long i, k, u;
             GetSystemTimes(out i, out k, out u); long all = k + u - busy0;
             if (all > 0) r[0] = Math.Max(0, Math.Min(100, 100.0 * (all - (i - idle0)) / all));
             idle0 = i; busy0 = k + u;
@@ -5936,7 +6440,7 @@ public static class PcStats {
             r[1] = m.Load; r[2] = m.Total - m.Avail; r[3] = m.Total;
             DriveInfo d = new DriveInfo(Path.GetPathRoot(Environment.SystemDirectory));
             r[4] = 100.0 * (d.TotalSize - d.TotalFreeSpace) / d.TotalSize; r[5] = d.TotalFreeSpace;
-            r[6] = ReadClock();
+            r[6] = ReadClock(); r[7] = ReadGpu();
             Last = r;
         } catch {} finally { running = 0; }
     }
@@ -5951,94 +6455,7 @@ function Update-Spark($Line, $Hist, [double]$Value) {
     for ($i = 0; $i -lt $Hist.Count; $i++) { $pts.Add((New-Object Windows.Point((($i + 20 - $Hist.Count) * 48 / 19), (22 - 20 * $Hist[$i] / 100)))) }
     $Line.Points = $pts
 }
-# Uso e clock da GPU e temperaturas (LibreHardwareMonitor, pasta lib), lidos em outro runspace também com a janela minimizada:
-# assim a máxima vale para o jogo que estiver aberto. A temperatura da CPU só existe com o driver PawnIO instalado
-$SensorScript = {
-    param($Lib)
-    try {
-        if (-not ('HaycanOptimizer.LibResolver' -as [type])) {
-            Add-Type -TypeDefinition @"
-using System; using System.IO; using System.Reflection;
-namespace HaycanOptimizer { public static class LibResolver { public static void Use(string dir) {
-    AppDomain.CurrentDomain.AssemblyResolve += delegate(object s, ResolveEventArgs e) {
-        string p = Path.Combine(dir, new AssemblyName(e.Name).Name + ".dll"); return File.Exists(p) ? Assembly.LoadFrom(p) : null; }; } } }
-"@
-            [HaycanOptimizer.LibResolver]::Use($Lib)
-        }
-        [void][Reflection.Assembly]::LoadFrom((Join-Path $Lib 'LibreHardwareMonitorLib.dll'))
-        $pc = New-Object LibreHardwareMonitor.Hardware.Computer
-        $pc.IsCpuEnabled = $true; $pc.IsGpuEnabled = $true
-        $pc.Open()
-        # Primeiro sensor com valor, na ordem dos nomes; sem nome conhecido, o maior do tipo
-        function Get-Sensor($Hw, [string]$Type, [string[]]$Names, [double]$Min) {
-            $list = @($Hw.Sensors | Where-Object { "$($_.SensorType)" -eq $Type -and $null -ne $_.Value -and $_.Value -ge $Min })
-            foreach ($n in $Names) { foreach ($x in $list) { if ($x.Name -eq $n) { return [double]$x.Value } } }
-            if ($Type -eq 'Temperature' -and $list.Count) { return [double]($list | Measure-Object Value -Maximum).Maximum }
-            $null
-        }
-        $cpu = @($pc.Hardware | Where-Object { "$($_.HardwareType)" -eq 'Cpu' })[0]
-        $gpus = @($pc.Hardware | Where-Object { "$($_.HardwareType)" -like 'Gpu*' })
-        foreach ($g in $gpus) { $g.Update() }
-        # Com vídeo integrado e placa dedicada, fica a dedicada: NVIDIA, depois AMD, e a de mais memória
-        $gpu = @($gpus | Sort-Object { switch ("$($_.HardwareType)") { 'GpuNvidia' { 0 } 'GpuAmd' { 1 } default { 2 } } },
-                                     { -[double](@($_.Sensors | Where-Object Name -eq 'GPU Memory Total')[0].Value) })[0]
-        while (-not $sens.Stop) {
-            try {
-                if ($cpu) {
-                    $cpu.Update()
-                    $c = Get-Sensor $cpu 'Temperature' @('Core (Tctl/Tdie)', 'Core (Tdie)', 'Core (Tctl)', 'CPU Package', 'Core Max') 1
-                    $sens.Cpu = $c
-                    if ($c -and $c -lt 130 -and $c -gt $sens.CpuMax) { $sens.CpuMax = $c }
-                }
-                if ($gpu) {
-                    $gpu.Update()
-                    $sens.GpuUse = Get-Sensor $gpu 'Load' @('GPU Core', 'D3D 3D') 0
-                    $sens.GpuClock = Get-Sensor $gpu 'Clock' @('GPU Core') 1
-                    $c = Get-Sensor $gpu 'Temperature' @('GPU Core', 'GPU Hot Spot') 1
-                    $sens.Gpu = $c
-                    if ($c -and $c -lt 130 -and $c -gt $sens.GpuMax) { $sens.GpuMax = $c }
-                }
-            } catch { $sens.Error = $_.Exception.Message }
-            $sens.Reads++
-            for ($i = 0; $i -lt 10 -and -not $sens.Stop; $i++) { Start-Sleep -Milliseconds 200 }
-        }
-        $pc.Close()
-    } catch { $sens.Error = $_.Exception.Message; $sens.Reads = 99 }
-}
-function Start-Sensors {
-    if ($script:Sens) { $script:Sens.Stop = $true }
-    $script:Sens = [hashtable]::Synchronized(@{ Stop = $false; Reads = 0; Cpu = $null; CpuMax = 0.0; Gpu = $null; GpuMax = 0.0; GpuUse = $null; GpuClock = $null; Error = $null })
-    $rs = [runspacefactory]::CreateRunspace(); $rs.Open()
-    $rs.SessionStateProxy.SetVariable('sens', $script:Sens)
-    $ps = [powershell]::Create(); $ps.Runspace = $rs
-    [void]$ps.AddScript($SensorScript.ToString()).AddArgument((Join-Path $Root 'lib'))
-    [void]$ps.BeginInvoke()
-    $script:SensErr = $false
-}
-function Format-Temp($Now, $Max) { '{0:N0} °C  ·  máx. {1:N0} °C' -f $Now, $Max }
 function Format-Clock($MHz) { if ($MHz -ge 1000) { '{0:N2} GHz' -f ($MHz / 1000) } elseif ($MHz -gt 0) { '{0:N0} MHz' -f $MHz } else { '' } }
-function Update-Sensors {
-    $x = $script:Sens
-    if (-not $x -or -not $x.Reads) { return }
-    if ($x.Error -and -not $script:SensErr) { $script:SensErr = $true; Write-Log "Aviso: falha ao ler os sensores: $($x.Error)" }
-    if ($null -ne $x.GpuUse) { $GpuUse.Text = '{0:N0}%' -f $x.GpuUse; Update-Spark $GpuLine $script:StatHist.Gpu $x.GpuUse }
-    $GpuClock.Text = Format-Clock $x.GpuClock
-    $GpuTemp.Text = if ($x.Gpu) { Format-Temp $x.Gpu $x.GpuMax } elseif ($null -ne $x.GpuUse) { 'Em uso' } else { 'Sem leitura' }
-    # Algumas leituras de tolerância antes de concluir que a CPU não informa a temperatura
-    $semPawn = -not $x.Cpu -and $x.Reads -ge 3 -and -not (Test-Path 'HKLM:\SYSTEM\CurrentControlSet\Services\PawnIO')
-    $CpuTempBtn.Visibility = $(if ($semPawn) { 'Visible' } else { 'Collapsed' })
-    $CpuTemp.Visibility = $(if ($semPawn) { 'Collapsed' } else { 'Visible' })
-    $CpuTemp.Text = if ($x.Cpu) { Format-Temp $x.Cpu $x.CpuMax } else { 'Em uso' }
-}
-$CpuTempBtn.Add_Click({
-    if ($script:Job) { [void](Show-Message 'Espere a tarefa atual terminar.' 'Temperatura da CPU'); return }
-    $msg = "O Windows não mostra a temperatura do processador sozinho. Para isso é preciso instalar o PawnIO, um driver gratuito, de código aberto e assinado, usado por programas como o LibreHardwareMonitor e o Fan Control.`n`n" +
-           "Anticheats: o FACEIT bloqueava versões antigas; segundo o autor, isso foi corrigido na 2.1.0. Outros anticheats podem ter regras próprias. Dá para remover em Aplicativos instalados.`n`nInstalar o PawnIO agora?"
-    if ((Show-Message $msg 'Temperatura da CPU' 'YesNo' 'Question') -ne 'Yes') { return }
-    if (-not $wingetPath) { Start-Process 'https://github.com/namazso/PawnIO.Setup/releases/latest'; return }
-    $script:AfterWork = { Start-Sensors }
-    Start-Work 'install' @(New-Task 'winget' 'PawnIO (temperatura da CPU)' 5 @{ Id = 'namazso.PawnIO'; AsUser = $false }) $true
-})
 $script:StatLast = $null
 function Update-Stats {
     $s = [HaycanOptimizer.PcStats]::Last
@@ -6049,32 +6466,13 @@ function Update-Stats {
     $RamUse.Text = '{0:N0}%' -f $s[1]; Update-Spark $RamLine $script:StatHist.Ram $s[1]
     $RamSub.Text = "$(Format-Bytes $s[2]) de $(Format-Bytes $s[3])"
     $DiskUse.Text = '{0:N0}%' -f $s[4]; $DiskSub.Text = "$(Format-Bytes $s[5]) livres"; $DiskBar.Value = $s[4]
-    Update-Sensors
+    if ($s[7] -ge 0) { $GpuUse.Text = '{0:N0}%' -f $s[7]; Update-Spark $GpuLine $script:StatHist.Gpu $s[7] }
 }
 [HaycanOptimizer.PcStats]::Start()
-Start-Sensors
 $statTimer = New-Object Windows.Threading.DispatcherTimer
 $statTimer.Interval = [TimeSpan]::FromMilliseconds(500)
 $statTimer.Add_Tick({ if ($win.WindowState -ne 'Minimized') { Update-Stats } })
 $statTimer.Start()
-
-# Fecha o Haycan quando um jogo ou anticheat é aberto. Com uma tarefa em andamento, espera terminar: parar no meio poderia deixar algo pela metade
-$script:GameWaiting = $false
-$gameTimer = New-Object Windows.Threading.DispatcherTimer
-$gameTimer.Interval = [TimeSpan]::FromSeconds(1)
-$gameTimer.Add_Tick({
-    $open = @([HaycanOptimizer.GameWatch]::Scan())
-    $script:GameAllowed = @($script:GameAllowed | Where-Object { @($open | ForEach-Object { $_.Group }) -contains $_ })
-    $new = @($open | Where-Object { $script:GameAllowed -notcontains $_.Group })
-    if (-not $new.Count) { $script:GameWaiting = $false; return }
-    if ($script:Job) {
-        if (-not $script:GameWaiting) { $script:GameWaiting = $true; Write-Log "$($new[0].Name) aberto: o Haycan vai fechar assim que a tarefa atual terminar." }
-        return
-    }
-    $gameTimer.Stop()
-    $win.Close()
-})
-$gameTimer.Start()
 
 # Título da Visão geral conforme a situação dos drivers
 Update-Hero
@@ -6108,4 +6506,4 @@ $win.Add_ContentRendered({ $splash.Close(); $win.Activate() })
 # Limpeza de shaders em andamento (o PC reiniciou no meio): continua de onde parou
 if ($TesteFecharEm -le 0) { $win.Add_ContentRendered({ Resume-ShaderClean }) }
 [void]$win.ShowDialog()
-$timer.Stop(); $statTimer.Stop(); $gameTimer.Stop(); [HaycanOptimizer.PcStats]::Stop(); $script:Sens.Stop = $true
+$timer.Stop(); $statTimer.Stop(); [HaycanOptimizer.PcStats]::Stop()

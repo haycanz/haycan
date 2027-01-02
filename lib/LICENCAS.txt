@@ -1,12 +1,6 @@
-﻿Leitura de temperatura e uso da CPU e da GPU.
+﻿Gravação dos quadros na aba Benchmark.
 
-LibreHardwareMonitorLib 0.9.6 (sem alterações) - MPL 2.0
-  https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/tree/v0.9.6
-  Inclui módulos do PawnIO - LGPL 2.1 - https://github.com/namazso/PawnIO.Modules
-RAMSPDToolkit, DiskInfoToolkit - MPL 2.0 - https://github.com/Blacktempel
-BlackSharp.Core - https://github.com/Blacktempel
-HidSharp - Apache 2.0 - https://www.zer7.com/software/hidsharp
-System.*, Microsoft.* - MIT - https://github.com/dotnet
+PresentMon 2.6.0 (sem alterações, assinado pela Intel) - MIT
+  Copyright (C) 2017-2024 Intel Corporation - https://github.com/GameTechDev/PresentMon/tree/v2.6.0
 
-Textos das licenças: https://www.mozilla.org/MPL/2.0/  https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html
-https://www.apache.org/licenses/LICENSE-2.0  https://opensource.org/license/mit
+Texto da licença: https://opensource.org/license/mit
