@@ -8,7 +8,7 @@ param([int]$TesteFecharEm = 0, [string]$TestePagina = '', [string]$TesteCaptura 
 
 $ErrorActionPreference = 'Stop'
 # Versão do programa: o build.ps1 usa este número no Haycan.exe e a release do GitHub deve ter a mesma tag (ex.: v1.1.0)
-$AppVersion = '1.4.0'
+$AppVersion = '1.4.1'
 $AppRepo    = 'haycanz/haycan'
 
 # ---------------------------------------------------------------- administrador
@@ -2126,9 +2126,6 @@ $Apps = @(
     @{ Cat = 'Meus programas';         Name = 'Deck';                  Id = 'portable.deck'; Kind = 'portable'
        Url = 'https://drive.usercontent.google.com/download?id=1WDJjfL5H271VZocKD5kepQKUVA29qNk9&export=download&confirm=t'
        Folder = 'Deck'; Exe = 'deck.exe' }
-    @{ Cat = 'Meus programas';         Name = 'AutoD2 Benchmark';      Id = 'portable.autod2benchmark'; Kind = 'portable'
-       Url = 'https://drive.usercontent.google.com/download?id=1K4VDoouwegql23Eje5Huwb_KvEztwTxR&export=download&confirm=t'
-       Folder = 'AutoD2Benchmark'; Exe = 'AutoD2Benchmark.exe' }
     @{ Cat = 'Meus programas';         Name = 'Campath Automático';    Id = 'portable.campath'; Kind = 'portable'
        Repo = 'haycanz/campath'; AssetPattern = '^CampathAutomatico-v[\d.]+-win64\.zip$'; Zip = $true
        Folder = 'CampathAutomatico'; Exe = 'CampathAutomatico.exe'
