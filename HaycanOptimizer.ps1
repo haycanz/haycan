@@ -8,7 +8,7 @@ param([int]$TesteFecharEm = 0, [string]$TestePagina = '', [string]$TesteCaptura 
 
 $ErrorActionPreference = 'Stop'
 # Versão do programa: o build.ps1 usa este número no Haycan.exe e a release do GitHub deve ter a mesma tag (ex.: v1.1.0)
-$AppVersion = '1.4.1'
+$AppVersion = '1.4.2'
 $AppRepo    = 'haycanz/haycan'
 
 # ---------------------------------------------------------------- administrador
@@ -1318,6 +1318,25 @@ $Worker = {
         Log "Assinatura digital conferida: $($s.SignerCertificate.GetNameInfo('SimpleName', $false))"
     }
 
+    # Arquivo da versão mais recente de um repositório do GitHub
+    function Get-RepoAsset([string]$Repo, [string]$Pattern) {
+        $rel = Invoke-RestMethod "https://api.github.com/repos/$Repo/releases/latest" -Headers @{ 'User-Agent' = $UA }
+        $asset = @($rel.assets | Where-Object { $_.name -match $Pattern })[0]
+        if (-not $asset) { throw "a versão $($rel.tag_name) no GitHub não tem o arquivo esperado" }
+        Log "Versão mais recente no GitHub: $($rel.tag_name)"
+        $asset
+    }
+    # Confere com o SHA-256 que o próprio GitHub publica. -Required: sem ele, não aceita o arquivo
+    function Assert-RepoHash([string]$File, $Asset, [switch]$Required) {
+        if ([string]$Asset.digest -match '^sha256:([0-9a-fA-F]{64})$') {
+            if ((Get-FileHash -LiteralPath $File -Algorithm SHA256).Hash -ne $Matches[1]) {
+                Remove-Item -LiteralPath $File -Force
+                throw 'o arquivo baixado não confere com o publicado no GitHub'
+            }
+            Log 'Arquivo conferido com o SHA-256 publicado no GitHub.'
+        } elseif ($Required) { throw 'o GitHub não informou o SHA-256 do arquivo; ele não foi executado' }
+    }
+
     function Invoke-Installer([string]$File, [string[]]$ArgList) {
         $p = if ($ArgList) { Start-Process -FilePath $File -ArgumentList $ArgList -Wait -PassThru }
              else          { Start-Process -FilePath $File -Wait -PassThru }
@@ -1571,7 +1590,9 @@ $Worker = {
                     } catch { Log "   Não consegui ler a página oficial; usando o link conhecido." }
                 }
                 if ($t.Process -and (Get-Process $t.Process -ErrorAction SilentlyContinue)) { throw "feche o $($t.Name) antes de instalar" }
+                if ($t.Repo) { $asset = Get-RepoAsset $t.Repo $t.AssetPattern; $url = $asset.browser_download_url }
                 $f = Save-File $url ([IO.Path]::GetFileName(([Uri]$url).AbsolutePath))
+                if ($t.Repo) { Assert-RepoHash $f $asset -Required }
                 $hdr = New-Object byte[] 2
                 $fs = [IO.File]::OpenRead($f); [void]$fs.Read($hdr, 0, 2); $fs.Close()
                 if ($hdr[0] -ne 0x4D -or $hdr[1] -ne 0x5A) { throw 'o arquivo baixado não é um instalador (.exe)' }
@@ -1579,7 +1600,8 @@ $Worker = {
                 if ($prod -ne $t.Product) { throw "o instalador baixado não é o esperado (produto: '$prod')" }
                 Status "Instalando $($t.Name)..." -1
                 $c = Invoke-Installer $f @('/S')
-                Log "$($t.Name) instalado (código $c)."
+                if ($c) { throw "o instalador retornou o código $c" }
+                Log "$($t.Name) instalado."
                 if ($t.Notice -and -not $sync.Notices.Contains($t.Notice)) { [void]$sync.Notices.Add($t.Notice) }
             }
             'plugin-vc' {
@@ -1897,24 +1919,13 @@ $Worker = {
             'portable' {
                 $url = $t.Url
                 if ($t.Repo) {
-                    $rel = Invoke-RestMethod "https://api.github.com/repos/$($t.Repo)/releases/latest" -Headers @{ 'User-Agent' = $UA }
-                    $want = if ($t.AssetPattern) { $t.AssetPattern } else { "^$([regex]::Escape($t.Exe))$" }
-                    $asset = @($rel.assets | Where-Object { $_.name -match $want })[0]
-                    if (-not $asset) { throw "a versão $($rel.tag_name) no GitHub não tem o arquivo esperado" }
+                    $asset = Get-RepoAsset $t.Repo $(if ($t.AssetPattern) { $t.AssetPattern } else { "^$([regex]::Escape($t.Exe))$" })
                     $url = $asset.browser_download_url
-                    Log "Versão mais recente no GitHub: $($rel.tag_name)"
                 }
                 $dest = Get-PortablePath $t.Folder $t.Exe
                 $dir = Split-Path $dest
                 $tmp = Save-File $url $(if ($t.Zip) { "$($t.Folder -replace '\s', '').zip" } else { $t.Exe })
-                # Programas do GitHub: confere com o SHA-256 que o próprio GitHub publica
-                if ($t.Repo -and [string]$asset.digest -match '^sha256:([0-9a-fA-F]{64})$') {
-                    if ((Get-FileHash -LiteralPath $tmp -Algorithm SHA256).Hash -ne $Matches[1]) {
-                        Remove-Item -LiteralPath $tmp -Force
-                        throw 'o arquivo baixado não confere com o publicado no GitHub'
-                    }
-                    Log 'Arquivo conferido com o SHA-256 publicado no GitHub.'
-                }
+                if ($t.Repo) { Assert-RepoHash $tmp $asset }
                 $hdr = New-Object byte[] 2
                 $fs = [IO.File]::OpenRead($tmp); [void]$fs.Read($hdr, 0, 2); $fs.Close()
                 $magic = if ($t.Zip) { @(0x50, 0x4B) } else { @(0x4D, 0x5A) }   # "PK" (zip) ou "MZ" (exe)
@@ -2509,7 +2520,7 @@ $Apps = @(
           <RadioButton x:Name="NavPresets" Style="{StaticResource Nav}" Tag="&#xE7FC;" Content="Presets"/>
           <RadioButton x:Name="NavBench"   Style="{StaticResource Nav}" Tag="&#xEC4A;" Content="Benchmark"/>
           <RadioButton x:Name="NavEvents"  Style="{StaticResource Nav}" Tag="&#xE7BA;" Content="Eventos"/>
-          <RadioButton x:Name="NavPlugins" Style="{StaticResource Nav}" Tag="&#xEA86;" Content="Plugins"/>
+          <RadioButton x:Name="NavPlugins" Style="{StaticResource Nav}" Tag="&#xE78A;" Content="Edição"/>
           <RadioButton x:Name="NavBackup"  Style="{StaticResource Nav}" Tag="&#xE777;" Content="Backup"/>
           <RadioButton x:Name="NavLog"     Style="{StaticResource Nav}" Tag="&#xE9D9;" Content="Registro"/>
         </StackPanel>
@@ -2780,7 +2791,7 @@ $Apps = @(
               </StackPanel>
             </Button>
             <StackPanel>
-              <TextBlock Text="Plugins" Style="{StaticResource H1}"/>
+              <TextBlock Text="Edição" Style="{StaticResource H1}"/>
               <TextBlock Text="Plugins e extensões do Premiere Pro e do After Effects instalados sozinhos. Reinicie o programa da Adobe depois." Style="{StaticResource Sub}"/>
             </StackPanel>
           </DockPanel>
@@ -4353,8 +4364,9 @@ $hasPremiere = [bool](Get-ChildItem -Path (Join-Path $env:ProgramFiles 'Adobe') 
 $hasAe = [bool]$aeDirs.Count
 
 [void](Add-Section $PluginPanel 'Premiere Pro e After Effects')
-$thr = @(foreach ($k in 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*') {
-    Get-ItemProperty $k -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -eq 'Threshold App' } })[0]
+$plugApps = @(foreach ($k in 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*') {
+    Get-ItemProperty $k -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -in 'Threshold App', 'PrimeMod' } })
+$thr = @($plugApps | Where-Object { $_.DisplayName -eq 'Threshold App' })[0]
 $badge, $kind = if ($thr) { "Instalado $($thr.DisplayVersion)", 'ok' } elseif (-not ($hasPremiere -or $hasAe)) { 'Premiere/After Effects não encontrado', 'warn' } else { 'Grátis', 'info' }
 [void](Add-Row $PluginPanel (New-Icon 'plugin.threshold' 40 'T') 'Threshold App (Threshold Editor)' `
     'Gerenciador da Threshold Editor: com a sua conta, instala e atualiza as extensões (KPrime, PrimeLevel, PrimeNotes, PrimeSearch...) e os efeitos e transições da pasta Threshold. Baixa sempre a versão mais recente do site oficial.' `
@@ -4363,6 +4375,12 @@ $badge, $kind = if ($thr) { "Instalado $($thr.DisplayVersion)", 'ok' } elseif (-
         Notice = 'Threshold App: abra o app, entre na sua conta e escolha as extensões e efeitos para instalar.' }) $false $badge $kind)
 
 [void](Add-Section $PluginPanel 'Adobe Premiere Pro')
+$pmod = @($plugApps | Where-Object { $_.DisplayName -eq 'PrimeMod' })[0]
+$badge, $kind = if ($pmod) { "Instalado $($pmod.DisplayVersion)", 'ok' } elseif (-not $hasPremiere) { 'Premiere Pro não encontrado', 'warn' } else { 'Grátis', 'info' }
+[void](Add-Row $PluginPanel (New-Icon 'plugin.primemod' 40 'PM') 'PrimeMod (Threshold Editor)' `
+    'Mods para o Premiere em um painel só, cada um com o seu interruptor: curvas, texto animado, puppet, expressões, temas, minimapa e outros. Premiere 2020 ou mais novo. É um protótipo, sem assinatura digital: trabalhe em uma cópia do projeto.' `
+    (New-Task 'plugin-setup' 'PrimeMod' 6 @{ Repo = 'CakeDev4k/primemod'; AssetPattern = '^PrimeMod_[\d.]+_x64-setup\.exe$'; Product = 'PrimeMod'; Process = 'primemod'
+        Notice = 'PrimeMod: com o Premiere fechado, abra o app PrimeMod e escolha os mods. Depois, no Premiere, ligue cada um em Janela > Extensões > PrimeMod.' }) $false $badge $kind)
 if (-not (Add-PluginZipRows $PluginDir 'pr' 'adobe-premiere' 'Pr' 'Premiere Pro' $hasPremiere)) {
     [void](Add-Row $PluginPanel (New-Icon 'adobe-premiere' 40 'Pr') 'Nenhum plugin na pasta' 'Coloque os .zip dos plugins na pasta plugins\premiere do programa (botão Abrir pasta) e abra o programa de novo.' $null $false)
 }
@@ -5962,7 +5980,7 @@ $FindPages = @(
     @{ Nav = 'NavPresets'; Words = 'configurações perfis' }
     @{ Nav = 'NavBench';   Words = 'fps teste desempenho presentmon frame time cs2 1% low comparar'; Skip = $true }
     @{ Nav = 'NavEvents';  Words = 'erros falhas tela azul travamento visualizador de eventos'; Skip = $true }
-    @{ Nav = 'NavPlugins'; Words = 'extensões adobe premiere after effects' }
+    @{ Nav = 'NavPlugins'; Words = 'plugins vídeo extensões adobe premiere after effects' }
     @{ Nav = 'NavBackup';  Words = 'exportar restaurar cópia' }
     @{ Nav = 'NavLog';     Words = 'log histórico detalhes erros'; Skip = $true }
 )
